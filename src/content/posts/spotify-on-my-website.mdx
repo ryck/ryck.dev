@@ -79,11 +79,11 @@ If any of the `SPOTIFY_*` variables are missing, it logs a warning and returns `
 
 ## Now playing
 
-The server side is one [server function](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions) that asks Spotify what's playing:
+The server side is one [server function](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions) that asks Spotify what's playing, and if nothing is, what played last:
 
 ```ts
-export const getNowPlaying = createServerFn({ method: "GET" }).handler(
-  async (): Promise<NowPlaying | null> => {
+export const getListening = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Listening | null> => {
     // Let Vercel's CDN share one answer between visitors for a few seconds
     setResponseHeader(
       "Cache-Control",
@@ -92,17 +92,31 @@ export const getNowPlaying = createServerFn({ method: "GET" }).handler(
 
     const token = await getAccessToken()
     if (!token) return null
+    const now = await currentlyPlaying(token)
+    if (now) return { ...now, playedAt: null }
 
-    const response = await fetch(
-      "https://api.spotify.com/v1/me/player/currently-playing",
-      { headers: { Authorization: `Bearer ${token}` } }
-    )
-    // 204 means nothing is playing
-    if (response.status !== 200) return null
+    // Nothing playing: the last track played, and when
+    const { items } = await spotify(token, "/me/player/recently-played?limit=1")
     // …
   }
 )
 ```
+
+`currentlyPlaying` is the call that asks what's on:
+
+```ts
+async function currentlyPlaying(token: string): Promise<NowPlaying | null> {
+  const response = await fetch(
+    "https://api.spotify.com/v1/me/player/currently-playing",
+    { headers: { Authorization: `Bearer ${token}` } }
+  )
+  // 204 means nothing is playing
+  if (response.status !== 200) return null
+  // …
+}
+```
+
+`playedAt` is `null` while it's playing, and that's what decides the "Live" badge and the equalizer.
 
 Two things in there took a while to learn:
 
@@ -130,7 +144,7 @@ const [track, setTrack] = useState<Track | null>(null)
 useEffect(() => {
   let cancelled = false
   const update = () =>
-    getNowPlaying()
+    getListening()
       .then((next) => !cancelled && setTrack(next))
       .catch(() => !cancelled && setTrack(null))
 
@@ -151,12 +165,10 @@ Now it's [TanStack Query](https://tanstack.com/query):
 
 ```tsx
 const { data: track } = useQuery({
-  queryKey: ["spotify", "now-playing"],
-  queryFn: () => getNowPlaying(),
+  queryKey: ["spotify", "listening"],
+  queryFn: () => getListening(),
   refetchInterval: POLL_INTERVAL,
 })
-
-if (!track) return null
 ```
 
 Query is a cache for data that lives somewhere else, here Spotify, by way of my server. You tell it where the data comes from and how fresh it should be, and it decides when to fetch. What I get without writing any of it:
@@ -165,9 +177,9 @@ Query is a cache for data that lives somewhere else, here Spotify, by way of my 
 - **Coming back catches up straight away.** Switch back to the tab and it refetches then, instead of waiting up to 30 seconds for the next tick.
 - **Nothing lands on a card that's gone.** Leave the page and Query stops listening for the answer. No `cancelled` flag.
 - **A blip doesn't hide the card.** If the request fails, say on a train with no signal, Query tries again three times, waiting longer each time, and keeps showing the last track meanwhile. The old version hid the card on the first failure.
-- **One request, however many cards.** Anything else that asks for `["spotify", "now-playing"]` gets the same data from the same request. There's only one card today, but a second one wouldn't double the calls.
+- **One request, however many cards.** Anything else that asks for `["spotify", "listening"]` gets the same data from the same request. There's only one card today, but a second one wouldn't double the calls.
 
-`queryFn` is the server function itself, so the types come for free. `getNowPlaying` returns `NowPlaying | null` on the server, and `track` is that type in the component, without saying so anywhere. Change the shape on the server and the card stops compiling.
+`queryFn` is the server function itself, so the types come for free. `getListening` returns `Listening | null` on the server, and `track` is that type in the component, without saying so anywhere. Change the shape on the server and the card stops compiling.
 
 It is one more dependency for one component, which is the case against it. But polling is the kind of thing that's easy to write and hard to get right, and the next piece of live data on the site gets all of this for a few lines.
 
