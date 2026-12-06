@@ -1,4 +1,5 @@
 import type { FlightStats } from "../src/lib/flights"
+import type { Reading } from "../src/lib/hardcover"
 import type { HealthToday } from "../src/lib/health"
 import type { NowWatching } from "../src/lib/plex"
 import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
@@ -42,6 +43,19 @@ export const nowWatching: NowWatching = {
   details: "S2 E3 · Who Is Alive?",
   poster: art,
   progress: 0.4,
+}
+
+export const reading: Reading = {
+  title: "Killing Floor",
+  author: "Lee Child",
+  cover: art,
+  url: "https://hardcover.app/",
+  page: 212,
+  pages: 532,
+  progress: 0.4,
+  // Just now, so it's live
+  readAt: new Date().toISOString(),
+  finishedAt: null,
 }
 
 export const gitHubStats: GitHubStats = {

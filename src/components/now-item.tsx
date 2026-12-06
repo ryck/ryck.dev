@@ -20,6 +20,11 @@ export const POLL_INTERVAL = 30_000
 export const insetMeter =
   "absolute inset-x-1.5 bottom-1.5 [&_[data-slot=meter-track]]:bg-black/50 [&_[data-slot=meter-track]]:backdrop-blur-sm"
 
+const day = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+})
 const when = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -82,7 +87,10 @@ export function Status({ verb, date }: { verb: string; date: string | null }) {
   return (
     <Badge>
       <span className="sr-only">{verb} </span>
-      <time dateTime={date}>{when.format(new Date(date))}</time>
+      <time dateTime={date}>
+        {/* A date with no time, like a book's finish, is just the day */}
+        {(/^\d{4}-\d{2}-\d{2}$/.test(date) ? day : when).format(new Date(date))}
+      </time>
     </Badge>
   )
 }

@@ -7,15 +7,17 @@ import {
   Status,
 } from "@/components/now-item"
 import { ListeningCard } from "@/components/now-playing"
+import { ReadingCard, isReadingNow } from "@/components/now-reading"
 import { WatchingCard } from "@/components/now-watching"
 import { TerminalSection } from "@/components/terminal"
 import { site } from "@/content/site"
+import { getReading } from "@/lib/hardcover"
 import { shareMeta } from "@/lib/og"
 import { getWatching } from "@/lib/plex"
 import { getListening } from "@/lib/spotify"
 
 const description =
-  "What I'm listening to and watching right now, or the last thing I did."
+  "What I'm listening to, watching and reading right now, or the last thing I finished."
 
 export const Route = createFileRoute("/now")({
   head: () => ({
@@ -34,13 +36,21 @@ export const Route = createFileRoute("/now")({
 })
 
 function Now() {
-  // Fetched after load, like the home page's cards, so Spotify and Plex never
+  // Fetched after load, like the home page's cards, so Spotify, Plex and Hardcover never
   // slow down the page. Polling pauses while the tab is hidden
   const listening = useQuery({
     queryKey: ["spotify", "listening"],
     queryFn: () => getListening(),
     refetchInterval: POLL_INTERVAL,
   })
+  const reading = useQuery({
+    queryKey: ["hardcover", "reading"],
+    queryFn: () => getReading(),
+    refetchInterval: POLL_INTERVAL,
+  })
+  // As of the last check, so it updates with each one
+  const readingNow =
+    !!reading.data && isReadingNow(reading.data, reading.dataUpdatedAt)
   const watching = useQuery({
     queryKey: ["plex", "watching"],
     queryFn: () => getWatching(),
@@ -52,8 +62,8 @@ function Now() {
       <section className="flex flex-col gap-3 pt-18 pb-4">
         <h1 className="text-4xl font-semibold tracking-tight">Now</h1>
         <p className="text-base text-muted-foreground">
-          What I'm listening to and watching, live from Spotify and Plex. When
-          nothing's on, it's the last thing I played.
+          What I'm listening to, watching and reading, live from Spotify, Plex
+          and my Kindle. When nothing's on, it's the last thing I finished.
         </p>
       </section>
 
@@ -99,6 +109,32 @@ function Now() {
           />
         ) : (
           <Nothing>Plex isn't answering right now.</Nothing>
+        )}
+      </TerminalSection>
+
+      <TerminalSection
+        label="Reading"
+        command="hardcover --now-reading"
+        className="pt-14"
+        action={
+          reading.data && (
+            <Status
+              verb={reading.data.finishedAt ? "Finished" : "Last read"}
+              date={
+                readingNow
+                  ? null
+                  : (reading.data.finishedAt ?? reading.data.readAt)
+              }
+            />
+          )
+        }
+      >
+        {reading.isPending ? (
+          <NowLoading media="h-24 w-16" />
+        ) : reading.data ? (
+          <ReadingCard book={reading.data} live={readingNow} />
+        ) : (
+          <Nothing>Hardcover isn't answering right now.</Nothing>
         )}
       </TerminalSection>
     </main>

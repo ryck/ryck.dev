@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import { mocked } from "storybook/test"
-import { nowPlaying, nowWatching } from "../../../.storybook/fixtures"
+import { nowPlaying, nowWatching, reading } from "../../../.storybook/fixtures"
 import { page } from "../../../.storybook/router"
 import { light, mobile } from "../../../.storybook/scenarios"
+import { getReading } from "@/lib/hardcover"
 import { getWatching } from "@/lib/plex"
 import { getListening } from "@/lib/spotify"
 import { Route } from "@/routes/now"
@@ -15,7 +16,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Playing on Spotify and Plex right now (from the fixtures in .storybook/preview.tsx). */
+/** Playing on Spotify and Plex, and a book being read, right now (from the fixtures in .storybook/preview.tsx). */
 export const Default: Story = {}
 
 /** Nothing on, so each shows the last thing played, with when. */
@@ -30,14 +31,31 @@ export const LastPlayed: Story = {
       progress: 1,
       watchedAt: "2026-12-05T19:02:00Z",
     })
+    mocked(getReading).mockResolvedValue({
+      ...reading,
+      progress: 1,
+      readAt: null,
+      finishedAt: "2026-11-28",
+    })
   },
 }
 
-/** Neither service answers. */
+/** A book in progress, but no page turned lately, so it shows when it was last read. */
+export const ReadingPaused: Story = {
+  beforeEach: () => {
+    mocked(getReading).mockResolvedValue({
+      ...reading,
+      readAt: "2026-12-05T22:40:00Z",
+    })
+  },
+}
+
+/** None of the services answer. */
 export const Unavailable: Story = {
   beforeEach: () => {
     mocked(getListening).mockResolvedValue(null)
     mocked(getWatching).mockResolvedValue(null)
+    mocked(getReading).mockResolvedValue(null)
   },
 }
 

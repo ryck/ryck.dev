@@ -7,6 +7,7 @@ import {
   healthToday,
   nowPlaying,
   nowWatching,
+  reading,
   npmStats,
   spotifyStats,
 } from "./fixtures"
@@ -14,6 +15,7 @@ import { pageError, storyRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
 import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
+import { getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
 import { getNowWatching, getWatching } from "../src/lib/plex"
 import {
@@ -53,6 +55,7 @@ const preview: Preview = {
     mocked(getNowPlaying).mockResolvedValue(nowPlaying)
     mocked(getNowWatching).mockResolvedValue(nowWatching)
     mocked(getListening).mockResolvedValue({ ...nowPlaying, playedAt: null })
+    mocked(getReading).mockResolvedValue(reading)
     mocked(getWatching).mockResolvedValue({ ...nowWatching, watchedAt: null })
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
     mocked(getHealthStats).mockResolvedValue(healthToday)
