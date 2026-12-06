@@ -14,6 +14,7 @@ import { mdxComponents } from "@/components/mdx/mdx-components"
 import { PostList } from "@/components/post-list"
 import { ShareMenu } from "@/components/share-menu"
 import {
+  PageContentsAside,
   PageContentsBar,
   PageContentsBody,
   usePageContents,
@@ -186,7 +187,10 @@ function Post() {
     <>
       <div aria-hidden="true" className="reading-progress" />
       <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
-        <article lang={post.lang}>
+        <article lang={post.lang} className="relative">
+          {/* Level with the title: the header's padding, the breadcrumb and
+              the gap below it */}
+          <PageContentsAside {...contents} className="top-23" />
           <header className="flex flex-col gap-4 pt-14 pb-8">
             <Breadcrumb>
               <BreadcrumbList>
@@ -268,7 +272,11 @@ function Post() {
 
           {series && <PostSeries {...series} />}
 
-          <PageContentsBody {...contents} className="typeset typeset-post pt-2">
+          <PageContentsBody
+            {...contents}
+            aside={false}
+            className="typeset typeset-post pt-2"
+          >
             <Suspense>
               <PostContent slug={post.slug} />
             </Suspense>

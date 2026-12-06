@@ -46,15 +46,49 @@ export function PageContentsBar({ toc, activeId }: PageContentsProps) {
 }
 
 /**
+ * The contents in the margin on wide screens, following the page down. It
+ * fills the nearest positioned parent, from `className`'s top if given.
+ */
+export function PageContentsAside({
+  toc,
+  activeId,
+  className,
+}: PageContentsProps & { className?: string }) {
+  if (toc.length === 0) return null
+  return (
+    <aside
+      className={cn(
+        "absolute start-full top-0 bottom-0 ms-10 hidden w-52 2xl:block print:hidden",
+        className
+      )}
+    >
+      <TableOfContents
+        items={toc}
+        activeId={activeId}
+        className="sticky top-[calc(var(--header-height)+2rem)]"
+      >
+        <TableOfContentsHeader lang="en" className="mt-2" />
+        <TableOfContentsList />
+      </TableOfContents>
+    </aside>
+  )
+}
+
+/**
  * The page's body, with its contents in the margin beside it on wide screens,
- * following it down the page.
+ * unless `aside` is false because the page puts them somewhere else.
  */
 export function PageContentsBody({
   toc,
   activeId,
+  aside = true,
   className,
   children,
-}: PageContentsProps & { className?: string; children: ReactNode }) {
+}: PageContentsProps & {
+  aside?: boolean
+  className?: string
+  children: ReactNode
+}) {
   return (
     <div className="relative">
       <div
@@ -66,18 +100,7 @@ export function PageContentsBody({
       >
         {children}
       </div>
-      {toc.length > 0 && (
-        <aside className="absolute start-full top-0 ms-10 hidden h-full w-52 2xl:block print:hidden">
-          <TableOfContents
-            items={toc}
-            activeId={activeId}
-            className="sticky top-[calc(var(--header-height)+2rem)]"
-          >
-            <TableOfContentsHeader lang="en" className="mt-2" />
-            <TableOfContentsList />
-          </TableOfContents>
-        </aside>
-      )}
+      {aside && <PageContentsAside toc={toc} activeId={activeId} />}
     </div>
   )
 }

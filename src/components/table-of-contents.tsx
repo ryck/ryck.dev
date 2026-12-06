@@ -37,7 +37,8 @@ const tableOfContentsStyles = {
   icon: "size-3.5 shrink-0",
   separator: "mb-3 opacity-30",
   track: "text-muted-foreground/25",
-  activeTrack: "text-foreground",
+  // The line and dots reached so far are in the site's accent
+  activeTrack: "text-primary",
   item: "relative z-[1] block w-fit scroll-m-4 rounded-sm py-1 pr-2 text-[0.8125rem] leading-5 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
   itemActive: "text-foreground",
   itemTrail: "text-foreground",
@@ -331,7 +332,7 @@ function TableOfContentsList({
                   className={cn(
                     "transition-[r,color,opacity] duration-300 motion-reduce:transition-none",
                     isReached
-                      ? "fill-foreground text-foreground"
+                      ? "fill-primary text-primary"
                       : "fill-background stroke-current text-muted-foreground/35"
                   )}
                   strokeWidth="1"
@@ -409,7 +410,7 @@ function TableOfContentsList({
                     cx={metric.x}
                     cy={y}
                     r="3"
-                    className="fill-background stroke-current text-foreground"
+                    className="fill-background stroke-current text-primary"
                     strokeWidth="1.5"
                   />
                 )
@@ -528,7 +529,8 @@ function TableOfContentsProgress({
         strokeDashoffset={offset}
         strokeLinecap="round"
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        className="transition-all duration-300"
+        // In the site's accent, like the desktop contents' line
+        className="stroke-primary transition-all duration-300"
       />
     </svg>
   )
