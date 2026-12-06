@@ -43,6 +43,7 @@ export const nowWatching: NowWatching = {
   title: "Severance",
   details: "S2 E3 · Who Is Alive?",
   poster: art,
+  runtime: "52m",
   progress: 0.4,
 }
 

@@ -6,6 +6,8 @@ export type NowWatching = {
   /** The episode for a show, the year and director for a film. */
   details: string
   poster: string | null
+  /** How long it is, like "1h 44m". */
+  runtime: string | null
   /** How far in, from 0 to 1. */
   progress: number
 }
@@ -27,6 +29,8 @@ type Session = {
   year?: number
   /** The release date, YYYY-MM-DD; history has this rather than the year. */
   originallyAvailableAt?: string
+  /** Where its full details are, like "/library/metadata/4474". */
+  key?: string
   /** When it was watched, in seconds; history only. */
   viewedAt?: number
   thumb?: string
@@ -99,12 +103,20 @@ function describe(session: Session) {
 const isVideo = (item: Session) =>
   item.type === "movie" || item.type === "episode"
 
+/** A length in milliseconds as "1h 44m", or "52m" under an hour. */
+function runtime(ms: number) {
+  const minutes = Math.round(ms / 60_000)
+  const hours = Math.floor(minutes / 60)
+  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`
+}
+
 async function toWatching(session: Session): Promise<NowWatching> {
   const { title, details, thumb } = describe(session)
   return {
     title,
     details,
     poster: thumb ? await getPoster(thumb).catch(() => null) : null,
+    runtime: session.duration ? runtime(session.duration) : null,
     progress:
       session.duration && session.viewOffset
         ? Math.min(session.viewOffset / session.duration, 1)
@@ -162,8 +174,17 @@ export const getWatching = createServerFn({ method: "GET" }).handler(
       }
       const last = data.MediaContainer.Metadata?.find(isVideo)
       if (!last?.viewedAt) return null
+      // History leaves out the length and director; the library has them
+      const details = last.key ? await plex(last.key) : null
+      const full = details?.ok
+        ? (
+            (await details.json()) as {
+              MediaContainer: { Metadata?: Array<Session> }
+            }
+          ).MediaContainer.Metadata?.[0]
+        : undefined
       return {
-        ...(await toWatching(last)),
+        ...(await toWatching({ ...last, ...full })),
         // It was finished, or as far as it got isn't in the history
         progress: 1,
         watchedAt: new Date(last.viewedAt * 1000).toISOString(),

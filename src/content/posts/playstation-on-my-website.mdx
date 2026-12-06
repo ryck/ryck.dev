@@ -1,0 +1,156 @@
+---
+title: PlayStation on my website
+publishedAt: '2026-12-06'
+published: true
+summary: How my Now page shows the game I'm playing on my PS5, or the last one I played, with how long I've spent in it, by way of the API the PlayStation app uses and a token copied from a cookie.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - playstation
+  - api
+lang: en
+series: Building a website in 2026
+---
+
+The [Now](/now) page has the game I'm playing on my PS5, or the last one I played: the name, the game's icon, and how long I've spent in it, like "PS5 · 30h 42m played". While I'm playing, a little gamepad next to it has its buttons pressed.
+
+It sits under [what I'm listening to](/blog/spotify-on-my-website), what I'm watching on Plex and [what I'm reading](/blog/kindle-on-my-website). It's also the only one of the four with no badge and no date.
+
+## There's no API, officially
+
+Sony doesn't have a public API for PlayStation Network. What it has is the API its own apps use: the PlayStation app on your phone knows your trophies, your games, how long you've played them, and whether your friends are online and what they're playing. All of that comes from somewhere.
+
+[psn-api](https://github.com/achievements-app/psn-api) is a library that wraps it. It's typed, maintained, and has functions for everything the card needs:
+
+- `getBasicPresence`, for whether I'm online and what I'm playing.
+- `getUserPlayedGames`, for every game I've played, with the time spent in each.
+
+Being unofficial, it can break whenever Sony changes the app. That's the price of there being no proper API, and it's why the card fails quietly: if PSN doesn't answer, the section says so and the rest of the page carries on.
+
+## Signing in with a cookie
+
+The API needs a login, and there's no "make an app, get a key" page like Spotify's. Instead, psn-api starts from the **NPSSO**, a token from the cookie playstation.com sets when you log in:
+
+1. Log in at [playstation.com](https://www.playstation.com/).
+2. In the same browser, open `https://ca.account.sony.com/api/v1/ssocookie`.
+3. Copy the `npsso` value it shows.
+
+That goes in an environment variable, `PSN_NPSSO`, locally and on Vercel. It's your account's login, so it's treated like a password: it never goes in the code, or anywhere a visitor can see it.
+
+It also runs out, after about two months, or when you log out of playstation.com. Then the card says PlayStation isn't answering, and I get a new one the same way.
+
+### Tokens, kept between requests
+
+The NPSSO isn't sent with every request. It's swapped for an access token, which lasts an hour, and a refresh token, which lasts days and gets a new access token without the NPSSO. The server keeps them between requests, the same way it keeps [Spotify's](/blog/spotify-on-my-website#access-tokens-reused):
+
+```ts
+// Sony's tokens last an hour, with a refresh token good for days, so they're
+// kept between requests rather than signing in with the NPSSO every time
+let tokens: { access: string; refresh: string; expiresAt: number } | null = null
+
+async function authorize() {
+  if (tokens && Date.now() < tokens.expiresAt) {
+    return { accessToken: tokens.access }
+  }
+  // …
+  const signIn = async () =>
+    exchangeAccessCodeForAuthTokens(await exchangeNpssoForAccessCode(npsso))
+  const auth = tokens
+    ? await exchangeRefreshTokenForAuthTokens(tokens.refresh).catch(signIn)
+    : await signIn()
+  // …
+}
+```
+
+If the refresh token is refused, it signs in with the NPSSO again. If anything else fails, the tokens are thrown away, so the next request starts from scratch instead of trying the same bad token forever.
+
+## Two questions at once
+
+The card needs two answers: what's on right now, and what I've played. They don't depend on each other, so they're asked at the same time:
+
+```ts
+const [presence, played] = await Promise.all([
+  getBasicPresence(auth, "me"),
+  getUserPlayedGames(auth, "me", { limit: 10, offset: 0 }),
+])
+const live = presence.basicPresence.gameTitleInfoList?.[0]
+```
+
+`gameTitleInfoList` only exists while a game is running. When it's there, that's the game. When it isn't, it's the first one in the played list, which is sorted by when I last played.
+
+### The same game, under different IDs
+
+Presence says which game by its title ID, like `PPSA01547_00`. To get the play time, the card looks for that game in the played list. A simple `===` can miss it, because the same game can have several title IDs, one per region or edition. PSN groups them as a **concept**, so the card checks those too:
+
+```ts
+const title = live
+  ? played.titles.find(
+      ({ titleId, concept }) =>
+        titleId === live.npTitleId ||
+        concept.titleIds.includes(live.npTitleId)
+    )
+  : played.titles[0]
+```
+
+GTA VI, for example, has three title IDs, and the concept's ID is what the PlayStation Store uses too, so the card links to `store.playstation.com/concept/…`. A game I've only just started might not be in the list yet, so then it links to a store search for its name instead.
+
+### Play time
+
+PSN gives the time played as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations), like `PT30H42M35S`. The card only wants hours and minutes:
+
+```ts
+/** "PT30H42M35S" as "30h 42m played". */
+function playtime(duration: string) {
+  const [, hours = "0", minutes = "0"] =
+    /PT(?:(\d+)H)?(?:(\d+)M)?/.exec(duration) ?? []
+  return Number(hours) ? `${hours}h ${minutes}m played` : `${minutes}m played`
+}
+```
+
+The console comes from the game's category: `ps5_native_game` is PS5, and `ps4_game` is PS4, which is how a PS4 game I started in 2016 can show up on a PS5 with 234 hours on it.
+
+### The icon
+
+The game's icon comes at full size, about 300KB, for a card that shows it at 64px. Sony's image server resizes it if you ask, so the card asks for 128px, twice the size so it's sharp on a retina screen, and gets about 11KB:
+
+```ts
+// The icon shows at 64px; twice that stays sharp on retina screens
+const COVER_WIDTH = 128
+// …
+cover: cover && `${cover}?w=${COVER_WIDTH}`,
+```
+
+### A minute of caching
+
+Like Hardcover's, the answer is cached by Vercel's CDN for a minute. A game session lasts hours, so a minute late doesn't matter, and it keeps an API that isn't meant for me from seeing more of me than the PlayStation app would.
+
+## No badge, no date
+
+The other three cards say "Live" while something's on. This one doesn't, and I took the date off too. A game isn't like a song: I play it for weeks, an evening at a time, and "4 Dec, 16:54" says less about it than "30h 42m played". So the card says what I'm playing, how much, and nothing about when.
+
+What's left of "live" is the gamepad. While a game is running, its two buttons are pressed at random, a bigger dot for a pressed button:
+
+```ts
+const interval = setInterval(() => {
+  for (const button of buttonsRef.current) {
+    // A pressed button is a bigger dot
+    button?.setAttribute("stroke-width", Math.random() < 0.35 ? "3.5" : "2")
+  }
+}, PRESS_INTERVAL)
+```
+
+It's [Lucide's gamepad](https://lucide.dev/icons/gamepad-2), drawn inline so the buttons can be reached. Lucide draws them as lines with no length and round ends, which is a dot, so a wider stroke is a bigger dot. Like the [equalizer](/blog/spotify-on-my-website) and the page turning, it's `aria-hidden`, and it stands still with [less motion](/blog/light-dark-and-less-motion) turned on.
+
+## And the Switch 2?
+
+I have a Switch 2 as well, and it isn't on the page. Nintendo has no public API at all. There are unofficial tools that pretend to be Nintendo's phone apps, but they need a second account, a third-party service to sign in, and they're against Nintendo's terms. For a card on my website, that's too much.
+
+## What I learnt
+
+- **No public API isn't no API.** If an app on your phone shows it, it comes from somewhere, and someone has probably wrapped it.
+- **An unofficial API has to be allowed to fail.** The card is built to say "not answering" rather than break the page, because one day it will.
+- **IDs aren't always one per thing.** One game, three title IDs. Look for the group, not the ID.
+- **Ask for the image size you need.** 11KB instead of 300KB, for one query parameter.
+- **Not every card needs the same badge.** "Live" and a date are right for a song. For a game, the hours say more.

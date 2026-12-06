@@ -25,6 +25,7 @@ export function NowItem({
   media,
   title,
   details,
+  extra,
   live,
 }: {
   /** Makes the card a link, like `<a href=… />`. */
@@ -32,6 +33,8 @@ export function NowItem({
   media: ReactNode
   title: string
   details: string
+  /** A third line, for the cards whose image is taller. */
+  extra?: string | null
   /** Shown beside the card while it's playing, like the equalizer. */
   live?: ReactNode
 }) {
@@ -53,6 +56,11 @@ export function NowItem({
         {details && (
           <ItemDescription className="truncate text-sm">
             {details}
+          </ItemDescription>
+        )}
+        {extra && (
+          <ItemDescription className="truncate text-sm">
+            {extra}
           </ItemDescription>
         )}
       </ItemContent>

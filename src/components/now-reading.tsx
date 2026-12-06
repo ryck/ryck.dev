@@ -34,7 +34,8 @@ export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
         </ItemMedia>
       }
       title={book.title}
-      details={[book.author, book.series].filter(Boolean).join(" · ")}
+      details={book.author}
+      extra={book.series}
       live={live && <PageTurn />}
     />
   )
