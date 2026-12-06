@@ -1,5 +1,6 @@
 import type { FlightStats } from "../src/lib/flights"
 import type { HealthToday } from "../src/lib/health"
+import type { NowWatching } from "../src/lib/plex"
 import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
 import type { GitHubStats, NpmStats } from "../src/lib/stats"
 
@@ -32,6 +33,15 @@ export const nowPlaying: NowPlaying = {
   album: "Kid A",
   albumArt: art,
   url: "https://open.spotify.com/",
+  progressMs: 151_000,
+  durationMs: 251_000,
+}
+
+export const nowWatching: NowWatching = {
+  title: "Severance",
+  details: "S2 E3 · Who Is Alive?",
+  poster: art,
+  progress: 0.4,
 }
 
 export const gitHubStats: GitHubStats = {

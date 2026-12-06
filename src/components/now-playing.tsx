@@ -1,21 +1,20 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRightIcon } from "lucide-react"
+import {
+  NowItem,
+  POLL_INTERVAL,
+  Status,
+  insetMeter,
+} from "@/components/now-item"
 import { TerminalSection } from "@/components/terminal"
 import { BarVisualizer } from "@/components/ui/bar-visualizer"
 import type { BarVisualizerActions } from "@/components/ui/bar-visualizer"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item"
+import { ItemMedia } from "@/components/ui/item"
+import { Meter } from "@/components/ui/meter"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { getNowPlaying } from "@/lib/spotify"
+import type { NowPlaying as Track } from "@/lib/spotify"
 
-const POLL_INTERVAL = 30_000
 const BAR_COUNT = 4
 const NOISE_INTERVAL = 140
 // Shown with reduced motion: still reads as an equalizer, but doesn't move
@@ -23,9 +22,8 @@ const RESTING_LEVELS = [0.55, 1, 0.75, 0.45]
 
 /** Shows what Rick is listening to on Spotify; renders nothing when nothing is playing. */
 export function NowPlaying() {
-  // Fetched after load so the Spotify API never slows down the page. Polling
-  // pauses while the tab is hidden, and refetches when it's shown again
-  const { data: track } = useQuery({
+  // Fetched after load so the Spotify API never slows down the page
+  const { data: track, dataUpdatedAt } = useQuery({
     queryKey: ["spotify", "now-playing"],
     queryFn: () => getNowPlaying(),
     refetchInterval: POLL_INTERVAL,
@@ -38,34 +36,76 @@ export function NowPlaying() {
       label="Now playing"
       command="spotify --now-playing"
       className="py-8"
+      action={<Status verb="Last played" date={null} />}
     >
-      <Item
-        data-reveal
-        variant="outline"
-        className="rounded-xl px-4 py-3"
-        render={
-          <a href={track.url} target="_blank" rel="noopener noreferrer" />
-        }
-      >
-        <ItemMedia variant="image" className="size-11 rounded-md">
+      <ListeningCard track={track} playedAt={null} since={dataUpdatedAt} />
+    </TerminalSection>
+  )
+}
+
+/**
+ * A Spotify track: while it's playing (`playedAt` null), with how far in on
+ * the cover and the equalizer beside it.
+ */
+export function ListeningCard({
+  track,
+  playedAt,
+  since,
+}: {
+  track: Track
+  playedAt: string | null
+  /** When Spotify said how far in it was. */
+  since: number
+}) {
+  return (
+    <NowItem
+      link={<a href={track.url} target="_blank" rel="noopener noreferrer" />}
+      media={
+        <ItemMedia variant="image" className="relative size-16 rounded-md">
           {track.albumArt && (
             <img src={track.albumArt} alt={`${track.album} cover`} />
           )}
+          {!playedAt && (
+            <TrackProgress
+              progressMs={track.progressMs}
+              durationMs={track.durationMs}
+              since={since}
+            />
+          )}
         </ItemMedia>
-        <ItemContent className="min-w-0">
-          <ItemTitle className="text-sm">
-            <span className="truncate">{track.title}</span>
-            <ArrowUpRightIcon className="size-3.5 shrink-0 text-muted-foreground group-hover/item:text-primary motion-safe:transition-transform motion-safe:group-hover/item:translate-x-0.5 motion-safe:group-hover/item:-translate-y-0.5" />
-          </ItemTitle>
-          <ItemDescription className="truncate text-sm">
-            {track.artists}
-          </ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <NoiseBars />
-        </ItemActions>
-      </Item>
-    </TerminalSection>
+      }
+      title={track.title}
+      details={track.artists}
+      live={!playedAt && <NoiseBars />}
+    />
+  )
+}
+
+/**
+ * How far into the track, moving on every second from where Spotify said it
+ * was, so it doesn't jump between checks.
+ */
+function TrackProgress({
+  progressMs,
+  durationMs,
+  since,
+}: {
+  progressMs: number
+  durationMs: number
+  since: number
+}) {
+  const [now, setNow] = useState(since)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const played = Math.min(progressMs + Math.max(now - since, 0), durationMs)
+  return (
+    <Meter
+      value={Math.round((played / durationMs) * 100)}
+      aria-label="Played"
+      className={insetMeter}
+    />
   )
 }
 
@@ -74,7 +114,7 @@ export function NowPlaying() {
  * The visualizer's release smoothing makes them jump up and fall back like a
  * real equalizer, and it stops painting while off screen.
  */
-function NoiseBars() {
+export function NoiseBars() {
   const actionsRef = useRef<BarVisualizerActions>(null)
   const reducedMotion = useReducedMotion()
 

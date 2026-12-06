@@ -7,6 +7,9 @@ export type NowPlaying = {
   album: string
   albumArt: string | null
   url: string
+  /** How far in, in milliseconds, when it was asked. */
+  progressMs: number
+  durationMs: number
 }
 
 type CachedToken = { value: string; expiresAt: number }
@@ -62,48 +65,105 @@ async function getAccessToken() {
 
 type CurrentlyPlaying = {
   is_playing: boolean
+  progress_ms: number | null
   item: {
     name: string
+    duration_ms: number
     artists?: Array<{ name: string }>
     album?: { name: string; images: Array<{ url: string; width: number }> }
     external_urls: { spotify: string }
   } | null
 }
 
+async function currentlyPlaying(token: string): Promise<NowPlaying | null> {
+  const response = await fetch(
+    "https://api.spotify.com/v1/me/player/currently-playing",
+    { headers: { Authorization: `Bearer ${token}` } }
+  )
+  // 204 means nothing is playing
+  if (response.status !== 200) return null
+
+  const data = (await response.json()) as CurrentlyPlaying
+  if (!data.is_playing || !data.item) return null
+
+  const images = data.item.album?.images ?? []
+  // Spotify lists covers largest first; take the smallest that's still sharp at 44px
+  const albumArt =
+    images.filter((image) => image.width >= 88).at(-1) ?? images[0]
+
+  return {
+    title: data.item.name,
+    artists: (data.item.artists ?? []).map(({ name }) => name).join(", "),
+    album: data.item.album?.name ?? "",
+    albumArt: albumArt?.url ?? null,
+    url: data.item.external_urls.spotify,
+    progressMs: data.progress_ms ?? 0,
+    durationMs: data.item.duration_ms,
+  }
+}
+
+// Let Vercel's CDN share one answer between visitors for a few seconds
+const shareBriefly = () =>
+  setResponseHeader(
+    "Cache-Control",
+    "public, s-maxage=15, stale-while-revalidate=15"
+  )
+
 /** The track playing on Spotify right now, or null when nothing is playing. */
 export const getNowPlaying = createServerFn({ method: "GET" }).handler(
   async (): Promise<NowPlaying | null> => {
-    // Let Vercel's CDN share one answer between visitors for a few seconds
-    setResponseHeader(
-      "Cache-Control",
-      "public, s-maxage=15, stale-while-revalidate=15"
-    )
+    shareBriefly()
+    try {
+      const token = await getAccessToken()
+      return token ? await currentlyPlaying(token) : null
+    } catch {
+      return null
+    }
+  }
+)
 
+/** A track, and when it was played; null while it's still playing. */
+export type Listening = NowPlaying & { playedAt: string | null }
+
+/**
+ * The track playing on Spotify right now, or else the last one played, or
+ * null when Spotify isn't connected.
+ */
+export const getListening = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Listening | null> => {
+    shareBriefly()
     try {
       const token = await getAccessToken()
       if (!token) return null
+      const now = await currentlyPlaying(token)
+      if (now) return { ...now, playedAt: null }
 
-      const response = await fetch(
-        "https://api.spotify.com/v1/me/player/currently-playing",
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      // 204 means nothing is playing
-      if (response.status !== 200) return null
-
-      const data = (await response.json()) as CurrentlyPlaying
-      if (!data.is_playing || !data.item) return null
-
-      const images = data.item.album?.images ?? []
-      // Spotify lists covers largest first; take the smallest that's still sharp at 44px
-      const albumArt =
-        images.filter((image) => image.width >= 88).at(-1) ?? images[0]
-
+      const { items } = await spotify<{
+        items: Array<{
+          played_at: string
+          track: {
+            name: string
+            artists: Array<{ name: string }>
+            album: { name: string; images: Array<SpotifyImage> }
+            duration_ms: number
+            external_urls: { spotify: string }
+          }
+        }>
+      }>(token, "/me/player/recently-played?limit=1")
+      const last = items[0]
+      if (!last) return null
+      const images = last.track.album.images
       return {
-        title: data.item.name,
-        artists: (data.item.artists ?? []).map(({ name }) => name).join(", "),
-        album: data.item.album?.name ?? "",
-        albumArt: albumArt?.url ?? null,
-        url: data.item.external_urls.spotify,
+        title: last.track.name,
+        artists: last.track.artists.map(({ name }) => name).join(", "),
+        album: last.track.album.name,
+        albumArt:
+          (images.filter((image) => image.width >= 88).at(-1) ?? images[0])
+            ?.url ?? null,
+        url: last.track.external_urls.spotify,
+        progressMs: last.track.duration_ms,
+        durationMs: last.track.duration_ms,
+        playedAt: last.played_at,
       }
     } catch {
       return null

@@ -3,6 +3,7 @@ import {
   ChartColumnIcon,
   FolderIcon,
   HouseIcon,
+  HeadphonesIcon,
   NotebookPenIcon,
   ShapesIcon,
   WrenchIcon,
@@ -24,6 +25,7 @@ export const pages = [
   { to: "/stats", label: "Stats", icon: ChartColumnIcon, hotkey: "nav.stats" },
   { to: "/icons", label: "Icons", icon: ShapesIcon, hotkey: "nav.icons" },
   { to: "/uses", label: "Uses", icon: WrenchIcon, hotkey: "nav.uses" },
+  { to: "/now", label: "Now", icon: HeadphonesIcon, hotkey: "nav.now" },
 ] as const satisfies ReadonlyArray<{
   to: string
   label: string

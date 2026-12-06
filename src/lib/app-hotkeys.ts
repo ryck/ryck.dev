@@ -37,6 +37,10 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["G", "U"],
     meta: { name: "Go to uses", group: "Navigation" },
   },
+  "nav.now": {
+    hotkey: ["G", "N"],
+    meta: { name: "Go to now", group: "Navigation" },
+  },
   "nav.top": {
     hotkey: ["G", "G"],
     meta: { name: "Scroll to top", group: "Navigation" },

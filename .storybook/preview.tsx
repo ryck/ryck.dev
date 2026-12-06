@@ -6,6 +6,7 @@ import {
   gitHubStats,
   healthToday,
   nowPlaying,
+  nowWatching,
   npmStats,
   spotifyStats,
 } from "./fixtures"
@@ -14,7 +15,12 @@ import { pageError, storyRouter } from "./router"
 import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
 import { getHealthStats } from "../src/lib/health"
-import { getNowPlaying, getSpotifyStats } from "../src/lib/spotify"
+import { getNowWatching, getWatching } from "../src/lib/plex"
+import {
+  getListening,
+  getNowPlaying,
+  getSpotifyStats,
+} from "../src/lib/spotify"
 import { getGitHubStats, getNpmStats } from "../src/lib/stats"
 
 /**
@@ -45,6 +51,9 @@ const preview: Preview = {
     mocked(getGitHubStats).mockResolvedValue(gitHubStats)
     mocked(getNpmStats).mockResolvedValue(npmStats)
     mocked(getNowPlaying).mockResolvedValue(nowPlaying)
+    mocked(getNowWatching).mockResolvedValue(nowWatching)
+    mocked(getListening).mockResolvedValue({ ...nowPlaying, playedAt: null })
+    mocked(getWatching).mockResolvedValue({ ...nowWatching, watchedAt: null })
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
     mocked(getHealthStats).mockResolvedValue(healthToday)
     mocked(getFlightStats).mockResolvedValue(flightStats)
