@@ -224,12 +224,13 @@ html {
 }
 ```
 
-The theme change's diagonal wipe and the page cross-fades are view transitions. They're drawn on `<html>`, so their selectors go on `html` itself:
+The theme change's wipe and the page cross-fades are view transitions. They're drawn on `<html>`, so their selectors go on `html` itself:
 
 ```css
 html[data-motion="full"][data-theme-transition]::view-transition-new(root) {
-  mask: url("./theme-reveal-mask.svg") top left / 0 no-repeat;
-  animation: theme-reveal 1.5s both;
+  mask: linear-gradient(to bottom, #000 45%, transparent 55%) 0 100% / 100%
+    250% no-repeat;
+  animation: theme-reveal 1s ease-in-out both;
 }
 ```
 

@@ -522,21 +522,30 @@
       animation-duration: 150ms;
     }
 
-    /* A theme change wipes the new theme in diagonally from the top left,
-       over a still snapshot of the old one. Effect by @rds_agi, via chanhdai.com */
+    /* A theme change wipes the new theme in over a still snapshot of the old
+       one: dark falls from the top, light rises from the bottom. The mask is
+       a gradient two and a half times the page's height, opaque at one end
+       and with a soft edge in the middle, slid along so the edge sweeps over
+       the page. Being CSS, there's no image to load before the first wipe */
     html[data-motion="full"][data-theme-transition]::view-transition-old(root) {
       animation: none;
       z-index: -1;
     }
 
     html[data-motion="full"][data-theme-transition]::view-transition-new(root) {
-      mask: url("./theme-reveal-mask.svg") top left / 0 no-repeat;
-      animation: theme-reveal 1.5s both;
+      mask: linear-gradient(to bottom, #000 45%, transparent 55%) 0 100% / 100%
+        250% no-repeat;
+      animation: theme-reveal 1s ease-in-out both;
+    }
+
+    html[data-motion="full"][data-theme-transition="light"]::view-transition-new(root) {
+      mask-image: linear-gradient(to top, #000 45%, transparent 55%);
+      animation-direction: reverse;
     }
 
     @keyframes theme-reveal {
       to {
-        mask-size: 200vmax;
+        mask-position: 0 0%;
       }
     }
   }

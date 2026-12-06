@@ -27,6 +27,8 @@ export function getThemeChoice(): ThemeChoice {
   return choice === "light" || choice === "dark" ? choice : "system"
 }
 
+let themeTransition: ViewTransition | undefined
+
 export function setTheme(choice: ThemeChoice) {
   const root = document.documentElement
   const dark = choice === "system" ? systemIsDark() : choice === "dark"
@@ -42,12 +44,18 @@ export function setTheme(choice: ThemeChoice) {
   }
 
   if (animate) {
-    // Marks this transition as a theme change, so page changes keep their
-    // own cross-fade
-    root.dataset.themeTransition = ""
-    document
-      .startViewTransition(apply)
-      .finished.finally(() => delete root.dataset.themeTransition)
+    // Marks this transition as a theme change, and which way it wipes, so
+    // page changes keep their own cross-fade
+    root.dataset.themeTransition = dark ? "dark" : "light"
+    const transition = document.startViewTransition(apply)
+    themeTransition = transition
+    // A quick second toggle cancels this one; only the latest clears the mark,
+    // or the second would lose its wipe halfway
+    transition.finished.finally(() => {
+      if (themeTransition !== transition) return
+      themeTransition = undefined
+      delete root.dataset.themeTransition
+    })
   } else {
     apply()
   }
