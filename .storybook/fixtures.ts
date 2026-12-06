@@ -48,10 +48,9 @@ export const nowWatching: NowWatching = {
 export const reading: Reading = {
   title: "Killing Floor",
   author: "Lee Child",
+  series: "Jack Reacher #1",
   cover: art,
   url: "https://hardcover.app/",
-  page: 212,
-  pages: 532,
   progress: 0.4,
   // Just now, so it's live
   readAt: new Date().toISOString(),

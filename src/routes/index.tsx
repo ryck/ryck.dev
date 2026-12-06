@@ -7,6 +7,7 @@ import { motion } from "motion/react"
 import { TextSwap } from "@/components/text-swap"
 import { Flag } from "@/components/flags/flag"
 import { NowPlaying } from "@/components/now-playing"
+import { NowReading } from "@/components/now-reading"
 import { NowWatching } from "@/components/now-watching"
 import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
@@ -234,6 +235,7 @@ function Home() {
 
       <NowPlaying />
       <NowWatching />
+      <NowReading />
     </main>
   )
 }

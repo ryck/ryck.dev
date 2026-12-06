@@ -1,8 +1,16 @@
 import { useEffect, useRef } from "react"
-import { NowItem, insetMeter } from "@/components/now-item"
+import { useQuery } from "@tanstack/react-query"
+import {
+  NowItem,
+  POLL_INTERVAL,
+  Status,
+  insetMeter,
+} from "@/components/now-item"
+import { TerminalSection } from "@/components/terminal"
 import { ItemMedia } from "@/components/ui/item"
 import { Meter } from "@/components/ui/meter"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
+import { getReading } from "@/lib/hardcover"
 import type { Reading } from "@/lib/hardcover"
 
 // A book takes weeks, so it only counts as live while pages are turning
@@ -13,13 +21,38 @@ export const isReadingNow = (book: Reading, now: number) =>
   book.readAt !== null && now - new Date(book.readAt).getTime() < LIVE_FOR
 
 /**
+ * Shows the book Rick is reading on his Kindle; renders nothing unless a page
+ * was turned in the last few minutes.
+ */
+export function NowReading() {
+  // Fetched after load so Hardcover never slows down the page. The same
+  // query as /now, so going between them doesn't ask twice
+  const { data: book, dataUpdatedAt } = useQuery({
+    queryKey: ["hardcover", "reading"],
+    queryFn: () => getReading(),
+    refetchInterval: POLL_INTERVAL,
+  })
+
+  if (!book || !isReadingNow(book, dataUpdatedAt)) return null
+
+  return (
+    <TerminalSection
+      label="Now reading"
+      command="hardcover --now-reading"
+      className="py-8"
+      action={<Status verb="Last read" date={null} />}
+    >
+      <ReadingCard book={book} live />
+    </TerminalSection>
+  )
+}
+
+/**
  * A book: while it's being read (`finishedAt` null), with how far in on the
  * cover, and a page turning beside it while it's `live`.
  */
 export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
   const reading = !book.finishedAt
-  const pages =
-    reading && book.page && book.pages && `p. ${book.page} of ${book.pages}`
   return (
     <NowItem
       link={<a href={book.url} target="_blank" rel="noopener noreferrer" />}
@@ -36,7 +69,7 @@ export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
         </ItemMedia>
       }
       title={book.title}
-      details={[book.author, pages].filter(Boolean).join(" · ")}
+      details={[book.author, book.series].filter(Boolean).join(" · ")}
       live={live && <PageTurn />}
     />
   )

@@ -4,11 +4,10 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 export type Reading = {
   title: string
   author: string
+  /** The series and where the book is in it, like "Jack Reacher #1". */
+  series: string | null
   cover: string | null
   url: string
-  /** The page reached and the book's length, null when unknown. */
-  page: number | null
-  pages: number | null
   /** How far in, from 0 to 1. */
   progress: number
   /** When KOReader last sent a page; null once finished. */
@@ -28,14 +27,13 @@ type UserBook = {
   book: {
     title: string
     slug: string
-    pages: number | null
     image: { url: string } | null
     contributions: Array<{ author: { name: string } }>
+    book_series: Array<{ details: string | null; series: { name: string } }>
   }
-  edition: { pages: number | null; image: { url: string } | null } | null
+  edition: { image: { url: string } | null } | null
   user_book_reads: Array<{
     progress: number | null
-    progress_pages: number | null
     finished_at: string | null
   }>
 }
@@ -46,14 +44,13 @@ const fields = `
   book {
     title
     slug
-    pages
     image { url }
     contributions(limit: 1) { author { name } }
+    book_series(limit: 1) { details series { name } }
   }
-  edition { pages image { url } }
+  edition { image { url } }
   user_book_reads(order_by: { id: desc }, limit: 1) {
     progress
-    progress_pages
     finished_at
   }
 `
@@ -77,15 +74,20 @@ const query = `{
 function toReading(userBook: UserBook, finished: boolean): Reading {
   const { book, edition } = userBook
   const read = userBook.user_book_reads[0]
-  // The edition is the one KOReader linked, so its pages match the progress
-  const pages = edition?.pages ?? book.pages
+  // Hardcover lists the main series first, before reading-order lists
+  // people make, like "Jack Reacher Chronological Order"
+  const series = book.book_series[0]
   return {
     title: book.title,
     author: book.contributions[0]?.author.name ?? "",
+    // Its place is text, as some are like "1.5" or "0.5"
+    series: series
+      ? [series.series.name, series.details && `#${series.details}`]
+          .filter(Boolean)
+          .join(" ")
+      : null,
     cover: edition?.image?.url ?? book.image?.url ?? null,
     url: `https://hardcover.app/books/${book.slug}`,
-    page: read?.progress_pages ?? null,
-    pages,
     progress: finished ? 1 : Math.min((read?.progress ?? 0) / 100, 1),
     readAt: finished ? null : userBook.updated_at,
     finishedAt: finished
