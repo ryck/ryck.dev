@@ -234,8 +234,6 @@ Like the equalizer, it's `aria-hidden`, and it stands still with [less motion](/
 
 The token goes in `HARDCOVER_API_TOKEN`, locally and on Vercel. Without it, the server logs a warning and the card says Hardcover isn't answering. The rest of the page doesn't notice.
 
-I'd learnt that one the hard way earlier the same day, with Plex: I added its variables to Vercel after the deploy, and it didn't work, because Vercel only reads environment variables when it builds. A redeploy fixed it. This time the token went in first.
-
 ## What I learnt
 
 - **No API? Look for something that has one.** My Kindle can't tell anyone anything, but a plugin on it can tell Hardcover, and Hardcover can tell me.
