@@ -6,6 +6,7 @@ import {
   POLL_INTERVAL,
   Status,
 } from "@/components/now-item"
+import { GamingCard } from "@/components/now-gaming"
 import { ListeningCard } from "@/components/now-playing"
 import { ReadingCard, isReadingNow } from "@/components/now-reading"
 import { WatchingCard } from "@/components/now-watching"
@@ -14,10 +15,11 @@ import { site } from "@/content/site"
 import { getReading } from "@/lib/hardcover"
 import { shareMeta } from "@/lib/og"
 import { getWatching } from "@/lib/plex"
+import { getGaming } from "@/lib/psn"
 import { getListening } from "@/lib/spotify"
 
 const description =
-  "What I'm listening to, watching and reading right now, or the last thing I finished."
+  "What I'm listening to, watching, reading and playing right now, or the last thing I finished."
 
 export const Route = createFileRoute("/now")({
   head: () => ({
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/now")({
 })
 
 function Now() {
-  // Fetched after load, like the home page's cards, so Spotify, Plex and Hardcover never
+  // Fetched after load, like the home page's cards, so Spotify, Plex, Hardcover and PSN never
   // slow down the page. Polling pauses while the tab is hidden
   const listening = useQuery({
     queryKey: ["spotify", "listening"],
@@ -56,14 +58,20 @@ function Now() {
     queryFn: () => getWatching(),
     refetchInterval: POLL_INTERVAL,
   })
+  const gaming = useQuery({
+    queryKey: ["psn", "gaming"],
+    queryFn: () => getGaming(),
+    refetchInterval: POLL_INTERVAL,
+  })
 
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
         <h1 className="text-4xl font-semibold tracking-tight">Now</h1>
         <p className="text-base text-muted-foreground">
-          What I'm listening to, watching and reading, live from Spotify, Plex
-          and my Kindle. When nothing's on, it's the last thing I finished.
+          What I'm listening to, watching, reading and playing, live from
+          Spotify, Plex, my Kindle and my PS5. When nothing's on, it's the last
+          thing I finished.
         </p>
       </section>
 
@@ -135,6 +143,20 @@ function Now() {
           <ReadingCard book={reading.data} live={readingNow} />
         ) : (
           <Nothing>Hardcover isn't answering right now.</Nothing>
+        )}
+      </TerminalSection>
+
+      <TerminalSection
+        label="Playing"
+        command="playstation --now-playing"
+        className="pt-14"
+      >
+        {gaming.isPending ? (
+          <NowLoading media="size-16" />
+        ) : gaming.data ? (
+          <GamingCard game={gaming.data} />
+        ) : (
+          <Nothing>PlayStation isn't answering right now.</Nothing>
         )}
       </TerminalSection>
     </main>

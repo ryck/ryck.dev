@@ -3,6 +3,7 @@ import { mswLoader } from "msw-storybook-addon/csf3"
 import { mocked } from "storybook/test"
 import {
   flightStats,
+  game,
   gitHubStats,
   healthToday,
   nowPlaying,
@@ -18,6 +19,7 @@ import { getFlightStats } from "../src/lib/flights"
 import { getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
 import { getNowWatching, getWatching } from "../src/lib/plex"
+import { getGaming } from "../src/lib/psn"
 import {
   getListening,
   getNowPlaying,
@@ -56,6 +58,7 @@ const preview: Preview = {
     mocked(getNowWatching).mockResolvedValue(nowWatching)
     mocked(getListening).mockResolvedValue({ ...nowPlaying, playedAt: null })
     mocked(getReading).mockResolvedValue(reading)
+    mocked(getGaming).mockResolvedValue(game)
     mocked(getWatching).mockResolvedValue({ ...nowWatching, watchedAt: null })
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
     mocked(getHealthStats).mockResolvedValue(healthToday)

@@ -2,6 +2,7 @@ import type { FlightStats } from "../src/lib/flights"
 import type { Reading } from "../src/lib/hardcover"
 import type { HealthToday } from "../src/lib/health"
 import type { NowWatching } from "../src/lib/plex"
+import type { Game } from "../src/lib/psn"
 import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
 import type { GitHubStats, NpmStats } from "../src/lib/stats"
 
@@ -55,6 +56,15 @@ export const reading: Reading = {
   // Just now, so it's live
   readAt: new Date().toISOString(),
   finishedAt: null,
+}
+
+export const game: Game = {
+  title: "Grand Theft Auto VI",
+  details: "PS5 · 30h 42m played",
+  cover: art,
+  url: "https://store.playstation.com/",
+  // Being played
+  playedAt: null,
 }
 
 export const gitHubStats: GitHubStats = {
