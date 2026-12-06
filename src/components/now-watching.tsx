@@ -4,11 +4,11 @@ import {
   NowItem,
   POLL_INTERVAL,
   Status,
-  insetMeter,
+  insetProgress,
 } from "@/components/now-item"
 import { TerminalSection } from "@/components/terminal"
 import { ItemMedia } from "@/components/ui/item"
-import { Meter } from "@/components/ui/meter"
+import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { getNowWatching } from "@/lib/plex"
 import type { NowWatching as Show } from "@/lib/plex"
@@ -57,10 +57,10 @@ export function WatchingCard({
             <img src={show.poster} alt={`${show.title} poster`} />
           )}
           {!watchedAt && (
-            <Meter
+            <Progress
               value={Math.round(show.progress * 100)}
               aria-label="Watched"
-              className={insetMeter}
+              className={insetProgress}
             />
           )}
         </ItemMedia>

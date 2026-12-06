@@ -4,13 +4,13 @@ import {
   NowItem,
   POLL_INTERVAL,
   Status,
-  insetMeter,
+  insetProgress,
 } from "@/components/now-item"
 import { TerminalSection } from "@/components/terminal"
 import { BarVisualizer } from "@/components/ui/bar-visualizer"
 import type { BarVisualizerActions } from "@/components/ui/bar-visualizer"
 import { ItemMedia } from "@/components/ui/item"
-import { Meter } from "@/components/ui/meter"
+import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { getNowPlaying } from "@/lib/spotify"
 import type { NowPlaying as Track } from "@/lib/spotify"
@@ -101,10 +101,10 @@ function TrackProgress({
   }, [])
   const played = Math.min(progressMs + Math.max(now - since, 0), durationMs)
   return (
-    <Meter
+    <Progress
       value={Math.round((played / durationMs) * 100)}
       aria-label="Played"
-      className={insetMeter}
+      className={insetProgress}
     />
   )
 }

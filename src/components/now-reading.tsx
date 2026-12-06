@@ -4,11 +4,11 @@ import {
   NowItem,
   POLL_INTERVAL,
   Status,
-  insetMeter,
+  insetProgress,
 } from "@/components/now-item"
 import { TerminalSection } from "@/components/terminal"
 import { ItemMedia } from "@/components/ui/item"
-import { Meter } from "@/components/ui/meter"
+import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { getReading } from "@/lib/hardcover"
 import type { Reading } from "@/lib/hardcover"
@@ -60,10 +60,10 @@ export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
         <ItemMedia variant="image" className="relative h-24 w-16 rounded-md">
           {book.cover && <img src={book.cover} alt={`${book.title} cover`} />}
           {reading && (
-            <Meter
+            <Progress
               value={Math.round(book.progress * 100)}
               aria-label="Read"
-              className={insetMeter}
+              className={insetProgress}
             />
           )}
         </ItemMedia>

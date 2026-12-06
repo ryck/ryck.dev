@@ -17,8 +17,8 @@ export const POLL_INTERVAL = 30_000
 
 // A progress bar along the bottom of a cover, a little in from its edges, on
 // a dark track that shows on light artwork too
-export const insetMeter =
-  "absolute inset-x-1.5 bottom-1.5 [&_[data-slot=meter-track]]:bg-black/50 [&_[data-slot=meter-track]]:backdrop-blur-sm"
+export const insetProgress =
+  "absolute inset-x-1.5 bottom-1.5 [&_[data-slot=progress-track]]:bg-black/50 [&_[data-slot=progress-track]]:backdrop-blur-sm"
 
 const day = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
