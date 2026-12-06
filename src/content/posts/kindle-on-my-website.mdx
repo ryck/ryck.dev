@@ -1,0 +1,246 @@
+---
+title: Kindle on my website
+publishedAt: '2026-12-06'
+published: true
+summary: How the home page shows the book I'm reading on my Kindle, live while I'm turning pages, by way of a jailbroken Kindle, KOReader, Hardcover and a KOReader plugin that sends my page as I read.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - kindle
+  - koreader
+  - hardcover
+  - api
+lang: en
+series: Building a website in 2026
+---
+
+If I'm reading, the bottom of the [home page](/) says so: the book, the author, the series, the cover with how far in I am, and a little open book turning its pages. When I'm not, the section isn't there. The [Now](/now) page always has it, with the last time I read, or the last book I finished.
+
+It sits next to [what I'm listening to](/blog/spotify-on-my-website) and what I'm watching on Plex, and it was by far the hardest of the three. Spotify and Plex have APIs that know what's playing. My Kindle doesn't talk to anyone.
+
+## The problem with my books
+
+I've had a Kindle since [2010](/blog/kindle-primeras-impresiones), and I read almost only my own EPUBs. That rules out the easy answers:
+
+- **Goodreads** knows what I'm reading on a Kindle only for books bought from Amazon. Books I send over myself don't sync anything.
+- **Goodreads' API** closed to new developers years ago. There are still RSS feeds of your shelves, but they only know what you tell them, by hand.
+- **Amazon** has no API for reading progress at all.
+
+Any of those would have meant marking books as "currently reading" myself, and no progress. What I wanted was the Kindle telling the site, on its own, as I read.
+
+## The chain
+
+There's no way to do that with the Kindle's own software. So the chain is:
+
+1. A **jailbroken Kindle**, so it can run other software.
+2. **[KOReader](https://koreader.rocks/)**, a reader that runs on it and opens EPUBs as they are.
+3. **[Hardcover](https://hardcover.app/)**, a Goodreads alternative with a proper API.
+4. **[hardcoverapp.koplugin](https://github.com/Billiam/hardcoverapp.koplugin)**, a KOReader plugin that sends my page to Hardcover as I read.
+5. **This site**, which asks Hardcover what I'm reading.
+
+The site never talks to the Kindle. The Kindle talks to Hardcover, and the site reads from there.
+
+## Jailbreaking the Kindle
+
+A jailbreak lets the Kindle run software Amazon didn't put there. Which one works depends on the firmware: there's a different one for each range of versions, the newest Kindles sometimes have none yet, and Amazon closes them with updates.
+
+I used [WinterBreak 2](https://github.com/KindleModding/WinterBreak), which works on firmware before 5.18.1. Newer firmware needs a different method.
+
+So the steps are always the same, whatever the method:
+
+1. **Check the firmware:** Settings → Device options → Device info.
+2. **Follow the guide for that version** at [kindlemodding.org](https://kindlemodding.org/), not a random video. The guides there are kept up to date, and the methods change.
+3. **Turn off updates** once it's done, or the next one may undo it.
+
+It's your device and your risk: it's widely done, but it can go wrong.
+
+## KOReader
+
+[KOReader](https://koreader.rocks/) is an e-reader app for e-ink devices. On the Kindle it runs next to the normal reader, and it reads EPUB directly, so there's no converting books to Amazon's format, and no Send to Kindle mangling them on the way. It also has plugins, which is the part that matters here.
+
+Getting books onto it is just copying files. Plug the Kindle in, drag EPUBs into a folder, open them from KOReader's file browser. If you use [Calibre](https://calibre-ebook.com/), KOReader can also connect to it over Wi-Fi, from Tools → Calibre, and Calibre sends books straight to it.
+
+## Hardcover
+
+[Hardcover](https://hardcover.app/) is a place to track what you read, like Goodreads, made by a small team, and with an API anyone can use. It imports your Goodreads history, so moving over takes a few minutes.
+
+The [API](https://docs.hardcover.app/) is GraphQL, and the token is on your account settings page. One query can ask for exactly what the card needs, and nothing else.
+
+## The KOReader plugin
+
+[hardcoverapp.koplugin](https://github.com/Billiam/hardcoverapp.koplugin) is what ties the Kindle to Hardcover. Installing it is a folder copy:
+
+1. Download `hardcoverapp.koplugin.zip` from the [latest release](https://github.com/Billiam/hardcoverapp.koplugin/releases/latest) and unzip it.
+2. Rename `hardcover_config.example.lua` to `hardcover_config.lua`, and put the Hardcover token in it, without the `Bearer` in front:
+
+   ```lua
+   return {
+     token = 'your token here'
+   }
+   ```
+
+3. Copy the `hardcoverapp.koplugin` folder to `koreader/plugins/` on the Kindle.
+4. Restart KOReader, from the menu: Exit → Restart KOReader.
+
+Then, once per book:
+
+1. **Link book**, which matches the file to a book on Hardcover. Turn on "Automatically link by title and author" in the plugin's settings and most books link themselves.
+2. **Update status → Currently reading.** Linking doesn't do this. I linked a book, looked at Hardcover, and my library was still empty.
+3. Tick **Automatically track progress**.
+
+From then on, turning pages sends the page I'm on to Hardcover, at most once a minute, and reaching the end marks the book as read. It needs Wi-Fi to do it. There's an "Enable wifi on demand" setting, which turns Wi-Fi on just to send an update, but it only works on some Kindles.
+
+## The code
+
+On the site it's the same shape as Spotify and Plex: a [server function](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions) that asks Hardcover, and a card that asks the server function.
+
+### One query, two answers
+
+The card wants the book I'm reading, or, if there's none, the last one I finished. GraphQL can ask for both in one request, with aliases, `reading` and `read`, for the same list with different filters:
+
+```ts
+// The book being read, and the last one finished in case there's none
+const query = `{
+  me {
+    reading: user_books(
+      where: { status_id: { _eq: ${READING} } }
+      order_by: { updated_at: desc }
+      limit: 1
+    ) { ${fields} }
+    read: user_books(
+      where: { status_id: { _eq: ${READ} } }
+      order_by: { last_read_date: desc_nulls_last }
+      limit: 1
+    ) { ${fields} }
+  }
+}`
+```
+
+Hardcover's statuses are numbers: `2` is currently reading and `3` is read. The `fields` are the book's title, author, cover and series, and the latest read, which has the progress:
+
+```ts
+const fields = `
+  updated_at
+  last_read_date
+  book {
+    title
+    slug
+    image { url }
+    contributions(limit: 1) { author { name } }
+    book_series(limit: 1) { details series { name } }
+  }
+  edition { image { url } }
+  user_book_reads(order_by: { id: desc }, limit: 1) {
+    progress
+    finished_at
+  }
+`
+```
+
+The cover comes from the edition first, the one KOReader linked, so it's the cover of the book I'm actually reading, not whichever one Hardcover shows by default.
+
+### The series
+
+Hardcover knows the series too, and a book can be in more than one. *Killing Floor* is both "Jack Reacher" #1 and "Jack Reacher Chronological Order" #5, a reading-order list made by people on Hardcover. The main series comes first, so the card takes only the first one:
+
+```ts
+// Hardcover lists the main series first, before reading-order lists
+// people make, like "Jack Reacher Chronological Order"
+const series = book.book_series[0]
+// …
+// Its place is text, as some are like "1.5" or "0.5"
+series: series
+  ? [series.series.name, series.details && `#${series.details}`]
+      .filter(Boolean)
+      .join(" ")
+  : null,
+```
+
+The place in the series is Hardcover's own text, not the number, because novellas sit between books, as #1.5. So the card says "Lee Child · Jack Reacher #1".
+
+### A minute of caching
+
+Pages turn slowly, and Hardcover has a rate limit, so the answer is cached by Vercel's CDN for a minute, instead of the 15 seconds Spotify gets:
+
+```ts
+// Pages turn slowly; a minute's caching keeps well inside Hardcover's
+// rate limit
+setResponseHeader(
+  "Cache-Control",
+  "public, s-maxage=60, stale-while-revalidate=60"
+)
+```
+
+The card asks every 30 seconds, like the others, with [TanStack Query](/blog/spotify-on-my-website#polling-with-tanstack-query). The home page and the Now page use the same query key, so going from one to the other doesn't ask Hardcover twice.
+
+### What "live" means for a book
+
+Spotify and Plex have a clear answer to "is it playing?". A book doesn't: it's "currently reading" for weeks, including all the time I'm asleep. My first version said "Live" the whole time, which was true for Hardcover and false for anyone reading the page.
+
+What I wanted was "turning pages right now". Hardcover doesn't say that either, but it has something close. The book's `updated_at` moves every time the plugin sends a page.
+
+So the book is live if a page arrived in the last 15 minutes:
+
+```ts
+// A book takes weeks, so it only counts as live while pages are turning
+const LIVE_FOR = 15 * 60_000
+
+/** Whether a page was turned in the last few minutes, as of `now`. */
+export const isReadingNow = (book: Reading, now: number) =>
+  book.readAt !== null && now - new Date(book.readAt).getTime() < LIVE_FOR
+```
+
+`now` is when the query last fetched, not `Date.now()`, so the answer updates with each check, every 30 seconds, without its own timer.
+
+On the home page, a book that isn't live isn't there at all, like a song that isn't playing. On the Now page, the badge shows when I last read instead, like "6 Dec, 20:24", or the day I finished, "28 Nov". A finish date has no time, so it's printed as just the day.
+
+### Progress on the cover
+
+How far in I am is a thin bar along the bottom of the cover, the same as for Spotify and Plex. It's shadcn's [progress bar](https://ui.shadcn.com/docs/components/progress), on a dark, blurred track, so it shows on light covers too:
+
+```ts
+// A progress bar along the bottom of a cover, a little in from its edges, on
+// a dark track that shows on light artwork too
+export const insetProgress =
+  "absolute inset-x-1.5 bottom-1.5 [&_[data-slot=progress-track]]:bg-black/50 [&_[data-slot=progress-track]]:backdrop-blur-sm"
+```
+
+### A book turning its pages
+
+Spotify has a fake equalizer and Plex has a TV whose screen flickers, so the book needed its own. It's [Lucide's open book](https://lucide.dev/icons/book-open-text) with a loose page on top, which turns over to the left, rests there a moment, and turns back:
+
+```ts
+// Folds over the spine and back, easing in and out of each turn
+pageRef.current?.animate(
+  [
+    { transform: "scaleX(1)", easing: "ease-in-out" },
+    { transform: "scaleX(-1)", offset: 0.4 },
+    { transform: "scaleX(-1)", offset: 0.6, easing: "ease-in-out" },
+    { transform: "scaleX(1)" },
+  ],
+  { duration: 1800 }
+)
+```
+
+`scaleX(-1)` mirrors the page across the spine, with `transformOrigin` set to the middle of the icon, so it folds over like a real page. It's the [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate), with no library, every three to six seconds.
+
+My first version was invisible. The loose page had exactly the same outline as the page under it, so turning it changed nothing you could see. What fixed it was giving the pages something to cover: the icon has lines of text on both pages, and the loose page is filled with the card's colour. At rest it hides the right page's text, so you see a fresh page. Turning it shows the text underneath, and covers the left page's.
+
+Like the equalizer, it's `aria-hidden`, and it stands still with [less motion](/blog/light-dark-and-less-motion) turned on.
+
+### The token, in production
+
+The token goes in `HARDCOVER_API_TOKEN`, locally and on Vercel. Without it, the server logs a warning and the card says Hardcover isn't answering. The rest of the page doesn't notice.
+
+I'd learnt that one the hard way earlier the same day, with Plex: I added its variables to Vercel after the deploy, and it didn't work, because Vercel only reads environment variables when it builds. A redeploy fixed it. This time the token went in first.
+
+## What I learnt
+
+- **No API? Look for something that has one.** My Kindle can't tell anyone anything, but a plugin on it can tell Hardcover, and Hardcover can tell me.
+- **Linking isn't reading.** The plugin can know which book I have open and still not have told Hardcover I'm reading it.
+- **"Live" needs to mean the same thing everywhere.** For a book, that's pages turning, not a status that's true for weeks.
+- **Look at what changes.** The live check is built on a timestamp I found by turning a page and seeing what moved.
+- **An animation has to be visible to work.** A page turning over an identical page is technically an animation.
+- **Environment variables need a deploy.** Add them first, then push.
