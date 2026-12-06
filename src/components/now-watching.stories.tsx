@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
-import { mocked } from "storybook/test"
-import { NowWatching } from "@/components/now-watching"
-import { getNowWatching } from "@/lib/plex"
+import { nowWatching } from "../../.storybook/fixtures"
+import { WatchingCard } from "@/components/now-watching"
 
 const meta = {
-  title: "Components/NowWatching",
-  component: NowWatching,
+  title: "Components/WatchingCard",
+  component: WatchingCard,
   parameters: { layout: "padded" },
+  args: { show: nowWatching, watchedAt: null },
   decorators: [
     (Story) => (
       <div className="mx-auto max-w-page">
@@ -14,17 +14,15 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof NowWatching>
+} satisfies Meta<typeof WatchingCard>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** An episode, with how far in it is. */
-export const Watching: Story = {}
+/** The screen flickers at random, as Plex doesn't share the picture. */
+export const Playing: Story = {}
 
-/** Renders nothing, so the home page simply has no section. */
-export const NothingWatching: Story = {
-  beforeEach: () => {
-    mocked(getNowWatching).mockResolvedValue(null)
-  },
+/** The last film or episode watched, with nothing on now. */
+export const LastWatched: Story = {
+  args: { watchedAt: "2026-12-05T22:03:00Z" },
 }

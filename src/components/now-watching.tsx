@@ -1,42 +1,11 @@
 import { useEffect, useRef } from "react"
-import { useQuery } from "@tanstack/react-query"
-import {
-  NowItem,
-  POLL_INTERVAL,
-  Status,
-  insetProgress,
-} from "@/components/now-item"
-import { TerminalSection } from "@/components/terminal"
+import { NowItem, insetProgress } from "@/components/now-item"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
-import { getNowWatching } from "@/lib/plex"
 import type { NowWatching as Show } from "@/lib/plex"
 
 const FLICKER_INTERVAL = 140
-
-/** Shows what Rick is watching on Plex; renders nothing when nothing is playing. */
-export function NowWatching() {
-  // Fetched after load so the Plex server never slows down the page
-  const { data: show } = useQuery({
-    queryKey: ["plex", "now-watching"],
-    queryFn: () => getNowWatching(),
-    refetchInterval: POLL_INTERVAL,
-  })
-
-  if (!show) return null
-
-  return (
-    <TerminalSection
-      label="Now watching"
-      command="plex --now-watching"
-      className="py-8"
-      action={<Status verb="Last watched" date={null} />}
-    >
-      <WatchingCard show={show} watchedAt={null} />
-    </TerminalSection>
-  )
-}
 
 /**
  * A film or episode: while it's playing (`watchedAt` null), with how far in

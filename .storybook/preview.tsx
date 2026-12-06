@@ -18,13 +18,9 @@ import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
 import { getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
-import { getNowWatching, getWatching } from "../src/lib/plex"
+import { getWatching } from "../src/lib/plex"
 import { getGaming } from "../src/lib/psn"
-import {
-  getListening,
-  getNowPlaying,
-  getSpotifyStats,
-} from "../src/lib/spotify"
+import { getListening, getSpotifyStats } from "../src/lib/spotify"
 import { getGitHubStats, getNpmStats } from "../src/lib/stats"
 
 /**
@@ -50,12 +46,10 @@ const preview: Preview = {
   loaders: [mswLoader()],
   // Storybook's framework turns every server function into a mock that
   // returns nothing. These are the answers every story starts with; a story
-  // changes one with mocked(), as NowPlaying's stories do
+  // changes one with mocked(), as the Now page's stories do
   beforeEach() {
     mocked(getGitHubStats).mockResolvedValue(gitHubStats)
     mocked(getNpmStats).mockResolvedValue(npmStats)
-    mocked(getNowPlaying).mockResolvedValue(nowPlaying)
-    mocked(getNowWatching).mockResolvedValue(nowWatching)
     mocked(getListening).mockResolvedValue({ ...nowPlaying, playedAt: null })
     mocked(getReading).mockResolvedValue(reading)
     mocked(getGaming).mockResolvedValue(game)

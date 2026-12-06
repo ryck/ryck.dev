@@ -1,47 +1,16 @@
 import { useEffect, useRef, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
-import {
-  NowItem,
-  POLL_INTERVAL,
-  Status,
-  insetProgress,
-} from "@/components/now-item"
-import { TerminalSection } from "@/components/terminal"
+import { NowItem, insetProgress } from "@/components/now-item"
 import { BarVisualizer } from "@/components/ui/bar-visualizer"
 import type { BarVisualizerActions } from "@/components/ui/bar-visualizer"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
-import { getNowPlaying } from "@/lib/spotify"
 import type { NowPlaying as Track } from "@/lib/spotify"
 
 const BAR_COUNT = 4
 const NOISE_INTERVAL = 140
 // Shown with reduced motion: still reads as an equalizer, but doesn't move
 const RESTING_LEVELS = [0.55, 1, 0.75, 0.45]
-
-/** Shows what Rick is listening to on Spotify; renders nothing when nothing is playing. */
-export function NowPlaying() {
-  // Fetched after load so the Spotify API never slows down the page
-  const { data: track, dataUpdatedAt } = useQuery({
-    queryKey: ["spotify", "now-playing"],
-    queryFn: () => getNowPlaying(),
-    refetchInterval: POLL_INTERVAL,
-  })
-
-  if (!track) return null
-
-  return (
-    <TerminalSection
-      label="Now playing"
-      command="spotify --now-playing"
-      className="py-8"
-      action={<Status verb="Last played" date={null} />}
-    >
-      <ListeningCard track={track} playedAt={null} since={dataUpdatedAt} />
-    </TerminalSection>
-  )
-}
 
 /**
  * A Spotify track: while it's playing (`playedAt` null), with how far in on

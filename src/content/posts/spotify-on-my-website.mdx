@@ -2,7 +2,7 @@
 title: Spotify on my website
 publishedAt: '2026-12-05'
 published: true
-summary: How the home page shows what I'm listening to right now, kept fresh by TanStack Query, with an equalizer that only pretends to hear the music, and how the Stats page shows my top artists, top tracks and the last few songs I played.
+summary: How my Now page shows what I'm listening to right now, kept fresh by TanStack Query, with an equalizer that only pretends to hear the music, and how the Stats page shows my top artists, top tracks and the last few songs I played.
 categories:
   - Internet
   - Personal
@@ -15,7 +15,7 @@ lang: en
 series: Building a website in 2026
 ---
 
-If I'm listening to something, the bottom of the [home page](/) says so: the song, the artist, the album cover and a little equalizer. When I'm not, the section isn't there at all. And the [Stats](/stats) page has a Spotify section with my top five artists and tracks over the last four weeks, six months and year, plus the last few songs I played.
+If I'm listening to something, the [Now](/now) page says so: the song, the artist, the album cover, a "Live" badge and a little equalizer. When I'm not, it shows the last song I played. And the [Stats](/stats) page has a Spotify section with my top five artists and tracks over the last four weeks, six months and year, plus the last few songs I played.
 
 Both come from [Spotify's Web API](https://developer.spotify.com/documentation/web-api). Unlike [Flighty](/blog/flighty-stats-on-my-website), there's a proper API this time, so there's no script on my Mac and nothing to push. The site asks Spotify directly.
 
@@ -75,7 +75,7 @@ async function getAccessToken() {
 
 Vercel's [Fluid Compute](https://vercel.com/docs/fluid-compute) reuses function instances between requests, so a module-level variable like this one lasts a lot longer than you'd expect from "serverless".
 
-If any of the `SPOTIFY_*` variables are missing, it logs a warning and returns `null`, and both sections simply don't show. A missing Spotify token shouldn't break the home page.
+If any of the `SPOTIFY_*` variables are missing, it logs a warning and returns `null`, and the rest of the page carries on. A missing Spotify token shouldn't break anything else.
 
 ## Now playing
 
@@ -107,7 +107,7 @@ export const getNowPlaying = createServerFn({ method: "GET" }).handler(
 Two things in there took a while to learn:
 
 - **Nothing playing isn't an error.** Spotify answers `204 No Content`, with no body at all, so the response is checked before it's parsed. A paused track comes back as a `200` with `is_playing: false`, which counts as nothing playing too.
-- **Visitors share the answer.** With `s-maxage=15`, Vercel's CDN answers everyone from the same response for 15 seconds. Ten people on the home page make one call to Spotify, not ten.
+- **Visitors share the answer.** With `s-maxage=15`, Vercel's CDN answers everyone from the same response for 15 seconds. Ten people on the Now page make one call to Spotify, not ten.
 
 The album cover comes in a few sizes, largest first. The card shows it at 44px, so it picks the smallest one that's still sharp on a retina screen:
 
@@ -118,7 +118,7 @@ const albumArt = images.filter((image) => image.width >= 88).at(-1) ?? images[0]
 
 ### After the page has loaded
 
-The page doesn't wait for Spotify. The home page is rendered without the card, and the card fetches once the page has loaded, then checks again every 30 seconds. When a song ends and nothing follows, the section goes away.
+The page doesn't wait for Spotify. The Now page is rendered without the card, and the card fetches once the page has loaded, then checks again every 30 seconds. When a song ends and nothing follows, it shows the last one played instead.
 
 ### Polling with TanStack Query
 
@@ -322,7 +322,7 @@ The page is rendered on the server, in UTC, and then again in your browser, in y
 ## What I learnt
 
 - **A dev-only route beats a how-to.** Getting the refresh token is a page I open, not a list of `curl` commands I have to remember next time.
-- **Empty isn't an error.** A `204` from Spotify is the normal answer for "nothing playing", and the card's answer to it is to not be there.
+- **Empty isn't an error.** A `204` from Spotify is the normal answer for "nothing playing", and the card's answer to it is to show the last song played instead.
 - **Let the CDN do the sharing.** Fifteen seconds of caching on now playing and an hour on Stats keep the calls to Spotify down to a handful, however many people visit.
 - **Don't write the polling yourself.** Query's version pauses in the background, catches up on focus, retries and cleans up, in five lines instead of twenty.
 - **Make the cache per request.** On the server, a `QueryClient` shared by everyone is a data leak.

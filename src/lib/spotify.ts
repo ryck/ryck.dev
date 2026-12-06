@@ -109,19 +109,6 @@ const shareBriefly = () =>
     "public, s-maxage=15, stale-while-revalidate=15"
   )
 
-/** The track playing on Spotify right now, or null when nothing is playing. */
-export const getNowPlaying = createServerFn({ method: "GET" }).handler(
-  async (): Promise<NowPlaying | null> => {
-    shareBriefly()
-    try {
-      const token = await getAccessToken()
-      return token ? await currentlyPlaying(token) : null
-    } catch {
-      return null
-    }
-  }
-)
-
 /** A track, and when it was played; null while it's still playing. */
 export type Listening = NowPlaying & { playedAt: string | null }
 

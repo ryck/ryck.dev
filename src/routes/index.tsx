@@ -6,9 +6,6 @@ import type { ReactNode } from "react"
 import { motion } from "motion/react"
 import { TextSwap } from "@/components/text-swap"
 import { Flag } from "@/components/flags/flag"
-import { NowPlaying } from "@/components/now-playing"
-import { NowReading } from "@/components/now-reading"
-import { NowWatching } from "@/components/now-watching"
 import { PostList } from "@/components/post-list"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { TypingHeadline } from "@/components/typing-headline"
@@ -232,10 +229,6 @@ function Home() {
       >
         <PostList posts={latestPosts} />
       </TerminalSection>
-
-      <NowPlaying />
-      <NowWatching />
-      <NowReading />
     </main>
   )
 }

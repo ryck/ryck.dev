@@ -20,19 +20,6 @@ export const POLL_INTERVAL = 30_000
 export const insetProgress =
   "absolute inset-x-1.5 bottom-1.5 [&_[data-slot=progress-track]]:bg-black/50 [&_[data-slot=progress-track]]:backdrop-blur-sm"
 
-const day = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-})
-const when = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/London",
-})
-
 export function NowItem({
   link,
   media,
@@ -74,23 +61,12 @@ export function NowItem({
   )
 }
 
-/** "Live" while it's playing, else when it last played. */
-export function Status({ verb, date }: { verb: string; date: string | null }) {
-  if (!date) {
-    return (
-      <Badge>
-        <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
-        Live
-      </Badge>
-    )
-  }
+/** "Live", shown only while it's playing. */
+export function Status() {
   return (
     <Badge>
-      <span className="sr-only">{verb} </span>
-      <time dateTime={date}>
-        {/* A date with no time, like a book's finish, is just the day */}
-        {(/^\d{4}-\d{2}-\d{2}$/.test(date) ? day : when).format(new Date(date))}
-      </time>
+      <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
+      Live
     </Badge>
   )
 }

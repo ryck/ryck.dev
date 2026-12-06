@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
-import { mocked } from "storybook/test"
 import { reading } from "../../.storybook/fixtures"
-import { NowReading } from "@/components/now-reading"
-import { getReading } from "@/lib/hardcover"
+import { ReadingCard } from "@/components/now-reading"
 
 const meta = {
-  title: "Components/NowReading",
-  component: NowReading,
+  title: "Components/ReadingCard",
+  component: ReadingCard,
   parameters: { layout: "padded" },
+  args: { book: reading, live: true },
   decorators: [
     (Story) => (
       <div className="mx-auto max-w-page">
@@ -15,7 +14,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof NowReading>
+} satisfies Meta<typeof ReadingCard>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -23,19 +22,15 @@ type Story = StoryObj<typeof meta>
 /** A page was just turned, so it's live, with how far in it is. */
 export const Reading: Story = {}
 
-/** A book in progress, but no page turned lately: renders nothing. */
+/** A book in progress, but no page turned lately. */
 export const NotReadingNow: Story = {
-  beforeEach: () => {
-    mocked(getReading).mockResolvedValue({
-      ...reading,
-      readAt: "2026-12-05T22:40:00Z",
-    })
-  },
+  args: { live: false },
 }
 
-/** Renders nothing, so the home page simply has no section. */
-export const NothingReading: Story = {
-  beforeEach: () => {
-    mocked(getReading).mockResolvedValue(null)
+/** The last book finished. */
+export const Finished: Story = {
+  args: {
+    book: { ...reading, progress: 1, readAt: null, finishedAt: "2026-11-28" },
+    live: false,
   },
 }

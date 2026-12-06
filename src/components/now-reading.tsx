@@ -1,16 +1,8 @@
 import { useEffect, useRef } from "react"
-import { useQuery } from "@tanstack/react-query"
-import {
-  NowItem,
-  POLL_INTERVAL,
-  Status,
-  insetProgress,
-} from "@/components/now-item"
-import { TerminalSection } from "@/components/terminal"
+import { NowItem, insetProgress } from "@/components/now-item"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
-import { getReading } from "@/lib/hardcover"
 import type { Reading } from "@/lib/hardcover"
 
 // A book takes weeks, so it only counts as live while pages are turning
@@ -19,33 +11,6 @@ const LIVE_FOR = 15 * 60_000
 /** Whether a page was turned in the last few minutes, as of `now`. */
 export const isReadingNow = (book: Reading, now: number) =>
   book.readAt !== null && now - new Date(book.readAt).getTime() < LIVE_FOR
-
-/**
- * Shows the book Rick is reading on his Kindle; renders nothing unless a page
- * was turned in the last few minutes.
- */
-export function NowReading() {
-  // Fetched after load so Hardcover never slows down the page. The same
-  // query as /now, so going between them doesn't ask twice
-  const { data: book, dataUpdatedAt } = useQuery({
-    queryKey: ["hardcover", "reading"],
-    queryFn: () => getReading(),
-    refetchInterval: POLL_INTERVAL,
-  })
-
-  if (!book || !isReadingNow(book, dataUpdatedAt)) return null
-
-  return (
-    <TerminalSection
-      label="Now reading"
-      command="hardcover --now-reading"
-      className="py-8"
-      action={<Status verb="Last read" date={null} />}
-    >
-      <ReadingCard book={book} live />
-    </TerminalSection>
-  )
-}
 
 /**
  * A book: while it's being read (`finishedAt` null), with how far in on the

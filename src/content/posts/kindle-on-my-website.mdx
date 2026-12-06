@@ -2,7 +2,7 @@
 title: Kindle on my website
 publishedAt: '2026-12-06'
 published: true
-summary: How the home page shows the book I'm reading on my Kindle, live while I'm turning pages, by way of a jailbroken Kindle, KOReader, Hardcover and a KOReader plugin that sends my page as I read.
+summary: How my Now page shows the book I'm reading on my Kindle, live while I'm turning pages, by way of a jailbroken Kindle, KOReader, Hardcover and a KOReader plugin that sends my page as I read.
 categories:
   - Internet
   - Personal
@@ -16,7 +16,7 @@ lang: en
 series: Building a website in 2026
 ---
 
-If I'm reading, the bottom of the [home page](/) says so: the book, the author, the series, the cover with how far in I am, and a little open book turning its pages. When I'm not, the section isn't there. The [Now](/now) page always has it, with the last time I read, or the last book I finished.
+The [Now](/now) page has the book I'm reading: the title, the author, the series and the cover, with how far in I am. While I'm turning pages, it says "Live", and a little open book turns its pages too. When I'm not reading, it's the book I'm in the middle of, or the last one I finished.
 
 It sits next to [what I'm listening to](/blog/spotify-on-my-website) and what I'm watching on Plex, and it was by far the hardest of the three. Spotify and Plex have APIs that know what's playing. My Kindle doesn't talk to anyone.
 
@@ -173,7 +173,7 @@ setResponseHeader(
 )
 ```
 
-The card asks every 30 seconds, like the others, with [TanStack Query](/blog/spotify-on-my-website#polling-with-tanstack-query). The home page and the Now page use the same query key, so going from one to the other doesn't ask Hardcover twice.
+The card asks every 30 seconds, like the others, with [TanStack Query](/blog/spotify-on-my-website#polling-with-tanstack-query).
 
 ### What "live" means for a book
 
@@ -194,7 +194,7 @@ export const isReadingNow = (book: Reading, now: number) =>
 
 `now` is when the query last fetched, not `Date.now()`, so the answer updates with each check, every 30 seconds, without its own timer.
 
-On the home page, a book that isn't live isn't there at all, like a song that isn't playing. On the Now page, the badge shows when I last read instead, like "6 Dec, 20:24", or the day I finished, "28 Nov". A finish date has no time, so it's printed as just the day.
+When a book isn't live, the badge and the page turning go away, and the card just shows the book, like a song that's stopped.
 
 ### Progress on the cover
 

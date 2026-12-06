@@ -135,19 +135,6 @@ const shareBriefly = () =>
     "public, s-maxage=15, stale-while-revalidate=15"
   )
 
-/** The film or episode playing on Plex right now, or null when nothing is. */
-export const getNowWatching = createServerFn({ method: "GET" }).handler(
-  async (): Promise<NowWatching | null> => {
-    shareBriefly()
-    try {
-      const session = await currentSession()
-      return session ? await toWatching(session) : null
-    } catch {
-      return null
-    }
-  }
-)
-
 /** A film or episode, and when it was watched; null while it's still playing. */
 export type Watching = NowWatching & { watchedAt: string | null }
 

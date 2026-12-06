@@ -79,11 +79,7 @@ function Now() {
         label="Listening"
         command="spotify --now-playing"
         className="pt-8"
-        action={
-          listening.data && (
-            <Status verb="Last played" date={listening.data.playedAt} />
-          )
-        }
+        action={listening.data && !listening.data.playedAt && <Status />}
       >
         {listening.isPending ? (
           <NowLoading media="size-16" />
@@ -102,11 +98,7 @@ function Now() {
         label="Watching"
         command="plex --now-watching"
         className="pt-14"
-        action={
-          watching.data && (
-            <Status verb="Last watched" date={watching.data.watchedAt} />
-          )
-        }
+        action={watching.data && !watching.data.watchedAt && <Status />}
       >
         {watching.isPending ? (
           <NowLoading media="h-24 w-16" />
@@ -124,18 +116,7 @@ function Now() {
         label="Reading"
         command="hardcover --now-reading"
         className="pt-14"
-        action={
-          reading.data && (
-            <Status
-              verb={reading.data.finishedAt ? "Finished" : "Last read"}
-              date={
-                readingNow
-                  ? null
-                  : (reading.data.finishedAt ?? reading.data.readAt)
-              }
-            />
-          )
-        }
+        action={readingNow && <Status />}
       >
         {reading.isPending ? (
           <NowLoading media="h-24 w-16" />
