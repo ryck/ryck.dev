@@ -69,6 +69,7 @@ import {
   TimerIcon,
   TrendingUpIcon,
   TrophyIcon,
+  WatchIcon,
   UsersIcon,
   WavesIcon,
   WindIcon,
@@ -122,7 +123,7 @@ import { getFlightStats } from "@/lib/flights"
 import type { FlightStats } from "@/lib/flights"
 import { getHealthStats } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
-import { lifeStats } from "@/lib/life"
+import { lifeStats, secondsAlive } from "@/lib/life"
 import siteStats from "virtual:site-stats"
 import { NPM_PACKAGES, getGitHubStats, getNpmStats } from "@/lib/stats"
 import type {
@@ -238,6 +239,30 @@ function Updated({
       </TooltipTrigger>
       <TooltipContent>Updated {updatedFull.format(date)}</TooltipContent>
     </Tooltip>
+  )
+}
+
+/**
+ * Seconds since I was born, ticking. It starts from the loader's count, so
+ * the server and the browser agree, then counts on each second.
+ */
+function Seconds({ index, initial }: { index: number; initial: number }) {
+  const [seconds, setSeconds] = useState(initial)
+  useEffect(() => {
+    const tick = () => setSeconds(secondsAlive(new Date()))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <Stat
+      index={index}
+      label="Seconds"
+      icon={WatchIcon}
+      value={seconds}
+      // Ten digits only fit a quarter of the page a size down
+      className="lg:[&_[data-slot=card-title]]:text-2xl"
+    />
   )
 }
 
@@ -1262,7 +1287,7 @@ function Stats() {
       </section>
 
       <TerminalSection label="Age" command="cat ~/age" className="pt-8">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat
             index={0}
             label="Years"
@@ -1282,6 +1307,7 @@ function Stats() {
             icon={CalendarDaysIcon}
             value={life.days}
           />
+          <Seconds index={3} initial={life.seconds} />
         </div>
       </TerminalSection>
 

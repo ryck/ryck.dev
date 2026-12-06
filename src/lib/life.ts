@@ -10,6 +10,10 @@ const SUN_ORBIT_KM_PER_DAY = 940_000_000 / 365.25
 const GALAXY_ORBIT_KM_PER_SECOND = 230
 const HEARTBEATS_PER_MINUTE = 70
 
+/** Whole seconds since I was born, for the ticking card on Stats. */
+export const secondsAlive = (now: Date) =>
+  Math.floor((now.getTime() - BIRTH.getTime()) / 1000)
+
 /** Age and "space" numbers for a given moment, using ryck.dev's formulas. */
 export function lifeStats(now: Date) {
   let years = now.getUTCFullYear() - BIRTH.getUTCFullYear()
@@ -46,6 +50,7 @@ export function lifeStats(now: Date) {
     years,
     months,
     days,
+    seconds: secondsAlive(now),
     daysToBirthday,
     moonOrbits: Math.round(days / LUNAR_CYCLE_DAYS),
     moonDistanceCm: Math.round(years * MOON_DRIFT_CM_PER_YEAR),
