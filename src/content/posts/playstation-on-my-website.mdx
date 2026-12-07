@@ -39,7 +39,7 @@ The API needs a login, and there's no "make an app, get a key" page like Spotify
 
 That goes in an environment variable, `PSN_NPSSO`, locally and on Vercel. It's your account's login, so it's treated like a password: it never goes in the code, or anywhere a visitor can see it.
 
-It also runs out, after about two months, or when you log out of playstation.com. Then the card says PlayStation isn't answering, and I get a new one the same way.
+It also runs out, after about two months, or when you log out of playstation.com. Then the card says PlayStation isn't answering, and I get a new one, [with one command](#a-new-one-in-one-command).
 
 ### Tokens, kept between requests
 
@@ -65,6 +65,31 @@ async function authorize() {
 ```
 
 If the refresh token is refused, it signs in with the NPSSO again. If anything else fails, the tokens are thrown away, so the next request starts from scratch instead of trying the same bad token forever.
+
+### A new one, in one command
+
+The refresh token can't keep the card going on its own. It lasts ten days, and refreshing hands back the same token with the same end date, not a new one. So every couple of months the NPSSO runs out, and the card needs a new one.
+
+Getting it can't be automated, short of storing my PlayStation password somewhere and getting past Sony's captchas. But everything after copying it can be, so it's one command:
+
+```sh
+pnpm psn:npsso
+```
+
+It opens Sony's page in my browser and waits while I copy the token. If I'm not logged in there, the page doesn't ask me to: it shows an `invalid_grant` error instead, which the first time looked like the script had failed. Now the script spots that error and says to sign in at playstation.com and reload. Then it reads it from the clipboard, so it's never typed or printed, and clears the clipboard after, as it's a login. Before changing anything, it signs in with it, so a bad copy stops there. Then it saves it in `.env.local`, updates it on Vercel, and redeploys, as a new environment variable only reaches the site with a new deployment.
+
+The token goes to Vercel through standard input, not as part of the command:
+
+```ts
+// From stdin, so the token isn't in the command line for `ps` to see
+const update = spawnSync(
+  "vercel",
+  ["env", "update", NAME, "--environment", "production", "--sensitive", "--yes"],
+  { input: npsso, stdio: ["pipe", "ignore", "inherit"] }
+)
+```
+
+A command line can be read by anything else running on the computer, while the input of a process can't.
 
 ## Two questions at once
 
