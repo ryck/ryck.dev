@@ -151,6 +151,32 @@ The one story that's meant to show the 500 page says so with `expectServerError`
 
 To check the check, I broke the Stats page on purpose. Its stories failed, with the deliberate error as the cause. Then I put it back, and all 95 stories passed, so nothing else had been hiding a 500 page all along.
 
+## A table of contents
+
+The page has kept growing since, most recently with [PlayStation](/blog/playstation-on-my-website#and-on-stats), and it's now eleven sections long, from my age to my trip through space. So it has the same table of contents as a [long blog post](/blog/what-a-blog-post-needs-in-2026#finding-your-way-around) and my resume: beside the page on a wide screen, following you down, and a bar under the header on a phone. Either way, it highlights the section you're on.
+
+A post's contents come from its headings when it's built. The Stats page has no list like that, and some of its sections only show when there's something in them: no Health on a day with no export yet, no Spotify when it isn't answering. So the page makes the list itself, in the order the sections show, and leaves out the ones that won't:
+
+```ts
+// The sections in the order they show, leaving out the ones with no data
+const sections = useMemo(
+  () =>
+    [
+      "Age",
+      "Career",
+      health && "Health",
+      // …
+      flights && flights.flights > 0 && "Flights",
+      "Space",
+    ]
+      .filter((title): title is string => Boolean(title))
+      .map((title) => ({ id: slug(title), title })),
+  [health, npm, spotify, gaming, flights]
+)
+```
+
+Each section already had a link target, made from its name the same way, `slug("This site")` being `this-site`, so the contents point at the prompts that were already there.
+
 ## What I learnt
 
 - **Count where the files are.** The server doesn't have the source, so the build counts it and leaves the answers behind.
