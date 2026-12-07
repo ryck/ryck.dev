@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { setResponseHeader } from "@tanstack/react-start/server"
+import { shareFor } from "@/lib/cache"
 import {
   exchangeAccessCodeForAuthTokens,
   exchangeNpssoForAccessCode,
@@ -65,13 +65,8 @@ const consoles: Record<string, string> = {
  * null when PSN can't be reached.
  */
 export const getGaming = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Game | null> => {
-    // Sessions last hours; a minute's caching keeps Sony from noticing
-    setResponseHeader(
-      "Cache-Control",
-      "public, s-maxage=60, stale-while-revalidate=60"
-    )
-
+  // Sessions last hours; a minute's caching keeps Sony from noticing
+  shareFor(60, async (): Promise<Game | null> => {
     try {
       const auth = await authorize()
       if (!auth) return null
@@ -113,5 +108,5 @@ export const getGaming = createServerFn({ method: "GET" }).handler(
       tokens = null
       return null
     }
-  }
+  })
 )

@@ -83,13 +83,8 @@ The server side is one [server function](https://tanstack.com/start/latest/docs/
 
 ```ts
 export const getListening = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Listening | null> => {
-    // Let Vercel's CDN share one answer between visitors for a few seconds
-    setResponseHeader(
-      "Cache-Control",
-      "public, s-maxage=15, stale-while-revalidate=15"
-    )
-
+  // Shared between visitors for a few seconds
+  shareFor(15, async (): Promise<Listening | null> => {
     const token = await getAccessToken()
     if (!token) return null
     const now = await currentlyPlaying(token)
@@ -98,7 +93,7 @@ export const getListening = createServerFn({ method: "GET" }).handler(
     // Nothing playing: the last track played, and when
     const { items } = await spotify(token, "/me/player/recently-played?limit=1")
     // …
-  }
+  })
 )
 ```
 
@@ -121,7 +116,22 @@ async function currentlyPlaying(token: string): Promise<NowPlaying | null> {
 Two things in there took a while to learn:
 
 - **Nothing playing isn't an error.** Spotify answers `204 No Content`, with no body at all, so the response is checked before it's parsed. A paused track comes back as a `200` with `is_playing: false`, which counts as nothing playing too.
-- **Visitors share the answer.** With `s-maxage=15`, Vercel's CDN answers everyone from the same response for 15 seconds. Ten people on the Now page make one call to Spotify, not ten.
+- **Visitors share the answer, but not a failure.** `shareFor` sets the `Cache-Control` header once the answer is known. With `s-maxage=15`, Vercel's CDN answers everyone from the same response for 15 seconds, so ten people on the Now page make one call to Spotify, not ten. A failure, `null`, gets `no-store` instead, so the next check asks Spotify again rather than getting the failure back from the cache:
+
+  ```ts
+  export function shareFor<T>(seconds: number, handler: () => Promise<T | null>) {
+    return async () => {
+      const answer = await handler()
+      setResponseHeader(
+        "Cache-Control",
+        answer === null
+          ? "no-store"
+          : `public, s-maxage=${seconds}, stale-while-revalidate=${seconds}`
+      )
+      return answer
+    }
+  }
+  ```
 
 The album cover comes in a few sizes, largest first. The card shows it at 44px, so it picks the smallest one that's still sharp on a retina screen:
 

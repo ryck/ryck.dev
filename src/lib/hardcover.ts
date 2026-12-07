@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { setResponseHeader } from "@tanstack/react-start/server"
+import { shareFor } from "@/lib/cache"
 
 export type Reading = {
   title: string
@@ -111,14 +111,9 @@ function toReading(userBook: UserBook, finished: boolean): Reading {
  * else the last one finished, or null when Hardcover can't be reached.
  */
 export const getReading = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Reading | null> => {
-    // Pages turn slowly; a minute's caching keeps well inside Hardcover's
-    // rate limit
-    setResponseHeader(
-      "Cache-Control",
-      "public, s-maxage=60, stale-while-revalidate=60"
-    )
-
+  // Pages turn slowly; a minute's caching keeps well inside Hardcover's rate
+  // limit
+  shareFor(60, async (): Promise<Reading | null> => {
     const token = process.env.HARDCOVER_API_TOKEN
     if (!token) {
       console.warn("Hardcover: missing HARDCOVER_API_TOKEN")
@@ -150,5 +145,5 @@ export const getReading = createServerFn({ method: "GET" }).handler(
     } catch {
       return null
     }
-  }
+  })
 )

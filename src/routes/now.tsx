@@ -6,7 +6,7 @@ import {
   Gamepad2Icon,
   TvIcon,
 } from "lucide-react"
-import { NowLoading, Nothing, POLL_INTERVAL } from "@/components/now-item"
+import { NoResponse, NowLoading, POLL_INTERVAL } from "@/components/now-item"
 import { GamingCard } from "@/components/now-gaming"
 import { ListeningCard } from "@/components/now-playing"
 import { ReadingCard, isReadingNow } from "@/components/now-reading"
@@ -90,7 +90,7 @@ function Now() {
             since={listening.dataUpdatedAt}
           />
         ) : (
-          <Nothing>Spotify isn't answering right now.</Nothing>
+          <NoResponse name="spotify" />
         )}
       </TerminalSection>
 
@@ -107,7 +107,7 @@ function Now() {
             watchedAt={watching.data.watchedAt}
           />
         ) : (
-          <Nothing>Plex isn't answering right now.</Nothing>
+          <NoResponse name="plex" />
         )}
       </TerminalSection>
 
@@ -121,7 +121,7 @@ function Now() {
         ) : reading.data ? (
           <ReadingCard book={reading.data} live={readingNow} />
         ) : (
-          <Nothing>Hardcover isn't answering right now.</Nothing>
+          <NoResponse name="hardcover" />
         )}
       </TerminalSection>
 
@@ -135,7 +135,7 @@ function Now() {
         ) : gaming.data ? (
           <GamingCard game={gaming.data} />
         ) : (
-          <Nothing>PlayStation isn't answering right now.</Nothing>
+          <NoResponse name="playstation" />
         )}
       </TerminalSection>
     </main>

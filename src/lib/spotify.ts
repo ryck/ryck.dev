@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { setResponseHeader } from "@tanstack/react-start/server"
+import { shareFor } from "@/lib/cache"
 
 export type NowPlaying = {
   title: string
@@ -102,13 +102,6 @@ async function currentlyPlaying(token: string): Promise<NowPlaying | null> {
   }
 }
 
-// Let Vercel's CDN share one answer between visitors for a few seconds
-const shareBriefly = () =>
-  setResponseHeader(
-    "Cache-Control",
-    "public, s-maxage=15, stale-while-revalidate=15"
-  )
-
 /** A track, and when it was played; null while it's still playing. */
 export type Listening = NowPlaying & { playedAt: string | null }
 
@@ -117,8 +110,8 @@ export type Listening = NowPlaying & { playedAt: string | null }
  * null when Spotify isn't connected.
  */
 export const getListening = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Listening | null> => {
-    shareBriefly()
+  // Shared between visitors for a few seconds
+  shareFor(15, async (): Promise<Listening | null> => {
     try {
       const token = await getAccessToken()
       if (!token) return null
@@ -155,7 +148,7 @@ export const getListening = createServerFn({ method: "GET" }).handler(
     } catch {
       return null
     }
-  }
+  })
 )
 
 export type SpotifyTopArtist = {

@@ -162,14 +162,15 @@ The place in the series is Hardcover's own text, not the number, because novella
 
 ### A minute of caching
 
-Pages turn slowly, and Hardcover has a rate limit, so the answer is cached by Vercel's CDN for a minute, instead of the 15 seconds Spotify gets:
+Pages turn slowly, and Hardcover has a rate limit, so the answer is cached by Vercel's CDN for a minute, instead of the 15 seconds Spotify gets, with the same [`shareFor`](/blog/spotify-on-my-website#now-playing), which never caches a failure:
 
 ```ts
-// Pages turn slowly; a minute's caching keeps well inside Hardcover's
-// rate limit
-setResponseHeader(
-  "Cache-Control",
-  "public, s-maxage=60, stale-while-revalidate=60"
+export const getReading = createServerFn({ method: "GET" }).handler(
+  // Pages turn slowly; a minute's caching keeps well inside Hardcover's rate
+  // limit
+  shareFor(60, async (): Promise<Reading | null> => {
+    // …
+  })
 )
 ```
 

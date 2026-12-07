@@ -112,6 +112,14 @@ export function NowLoading({
   )
 }
 
-export function Nothing({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-muted-foreground">{children}</p>
+/**
+ * When a service doesn't answer, said the way a command would on stderr.
+ * Polling carries on, so it fills in once the service is back.
+ */
+export function NoResponse({ name }: { name: string }) {
+  return (
+    <p className="font-mono text-xs text-destructive">
+      {name}: no response, retrying every {POLL_INTERVAL / 1000}s
+    </p>
+  )
 }

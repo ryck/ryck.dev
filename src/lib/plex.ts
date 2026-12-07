@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { setResponseHeader } from "@tanstack/react-start/server"
+import { shareFor } from "@/lib/cache"
 
 export type NowWatching = {
   title: string
@@ -140,13 +140,6 @@ async function currentSession() {
   )
 }
 
-// Let Vercel's CDN share one answer between visitors for a few seconds
-const shareBriefly = () =>
-  setResponseHeader(
-    "Cache-Control",
-    "public, s-maxage=15, stale-while-revalidate=15"
-  )
-
 /** A film or episode, and when it was watched; null while it's still playing. */
 export type Watching = NowWatching & { watchedAt: string | null }
 
@@ -155,8 +148,8 @@ export type Watching = NowWatching & { watchedAt: string | null }
  * watched, or null when Plex can't be reached.
  */
 export const getWatching = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Watching | null> => {
-    shareBriefly()
+  // Shared between visitors for a few seconds
+  shareFor(15, async (): Promise<Watching | null> => {
     try {
       const session = await currentSession()
       if (session) return { ...(await toWatching(session)), watchedAt: null }
@@ -192,5 +185,5 @@ export const getWatching = createServerFn({ method: "GET" }).handler(
     } catch {
       return null
     }
-  }
+  })
 )
