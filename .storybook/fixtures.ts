@@ -2,7 +2,7 @@ import type { FlightStats } from "../src/lib/flights"
 import type { Reading } from "../src/lib/hardcover"
 import type { HealthToday } from "../src/lib/health"
 import type { NowWatching } from "../src/lib/plex"
-import type { Game } from "../src/lib/psn"
+import type { Game, GamingStats } from "../src/lib/psn"
 import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
 import type { GitHubStats, NpmStats } from "../src/lib/stats"
 
@@ -68,6 +68,30 @@ export const game: Game = {
   url: "https://store.playstation.com/",
   // Being played
   playedAt: null,
+}
+
+export const gamingStats: GamingStats = {
+  hours: 4513,
+  games: 89,
+  trophyLevel: 276,
+  trophies: { bronze: 1603, silver: 432, gold: 129, platinum: 2 },
+  consoles: [
+    { name: "PS4", games: 49, hours: 3015 },
+    { name: "PS5", games: 40, hours: 1498 },
+  ],
+  top: [
+    ["Metal Gear Solid V: The Phantom Pain", "PS4", 1162],
+    ["Horizon Forbidden West", "PS5", 281],
+    ["Galak-Z", "PS4", 234],
+    ["Just Cause 3", "PS4", 146],
+    ["Enter the Gungeon", "PS4", 146],
+  ].map(([title, console, hours]) => ({
+    title: title as string,
+    console: console as string,
+    cover: art,
+    url: `https://store.playstation.com/search/${encodeURIComponent(title)}`,
+    hours: hours as number,
+  })),
 }
 
 export const gitHubStats: GitHubStats = {

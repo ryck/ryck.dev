@@ -4,6 +4,7 @@ import { mocked } from "storybook/test"
 import {
   flightStats,
   game,
+  gamingStats,
   gitHubStats,
   healthToday,
   nowPlaying,
@@ -20,7 +21,7 @@ import { getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
 import { setReducedMotion } from "../src/lib/motion"
 import { getWatching } from "../src/lib/plex"
-import { getGaming } from "../src/lib/psn"
+import { getGaming, getGamingStats } from "../src/lib/psn"
 import { getListening, getSpotifyStats } from "../src/lib/spotify"
 import { getGitHubStats, getNpmStats } from "../src/lib/stats"
 
@@ -64,6 +65,7 @@ const preview: Preview = {
     mocked(getListening).mockResolvedValue({ ...nowPlaying, playedAt: null })
     mocked(getReading).mockResolvedValue(reading)
     mocked(getGaming).mockResolvedValue(game)
+    mocked(getGamingStats).mockResolvedValue(gamingStats)
     mocked(getWatching).mockResolvedValue({ ...nowWatching, watchedAt: null })
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
     mocked(getHealthStats).mockResolvedValue(healthToday)

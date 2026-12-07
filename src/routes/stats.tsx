@@ -32,6 +32,7 @@ import {
   FlameKindlingIcon,
   FlaskConicalIcon,
   FootprintsIcon,
+  Gamepad2Icon,
   GaugeIcon,
   GlobeIcon,
   GitCommitHorizontalIcon,
@@ -44,6 +45,7 @@ import {
   LetterTextIcon,
   ListMusicIcon,
   MapPinIcon,
+  MedalIcon,
   MicVocalIcon,
   MilestoneIcon,
   MoonIcon,
@@ -124,6 +126,8 @@ import type { FlightStats } from "@/lib/flights"
 import { getHealthStats } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
 import { lifeStats, secondsAlive } from "@/lib/life"
+import { getGamingStats } from "@/lib/psn"
+import type { GamingStats } from "@/lib/psn"
 import siteStats from "virtual:site-stats"
 import { NPM_PACKAGES, getGitHubStats, getNpmStats } from "@/lib/stats"
 import type {
@@ -136,17 +140,18 @@ import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 
 const description =
-  "A few numbers about me: age, career, health, blog, GitHub, npm, Spotify, flights and my trip through space."
+  "A few numbers about me: age, career, health, blog, GitHub, npm, Spotify, PlayStation, flights and my trip through space."
 
 export const Route = createFileRoute("/stats")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
-    const [github, spotify, npm, health, flights] = await Promise.all([
+    const [github, spotify, npm, health, flights, gaming] = await Promise.all([
       getGitHubStats(),
       getSpotifyStats(),
       getNpmStats(),
       getHealthStats(),
       getFlightStats(),
+      getGamingStats(),
     ])
     const now = new Date()
     return {
@@ -158,6 +163,7 @@ export const Route = createFileRoute("/stats")({
       npm,
       health,
       flights,
+      gaming,
     }
   },
   head: () => ({
@@ -799,6 +805,117 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
   )
 }
 
+const grouped = new Intl.NumberFormat("en-GB")
+
+function Gaming({ stats }: { stats: GamingStats }) {
+  const { platinum, gold, silver, bronze } = stats.trophies
+  const trophies = [
+    { label: "Platinum", count: platinum, className: "text-sky-400" },
+    { label: "Gold", count: gold, className: "text-yellow-500" },
+    { label: "Silver", count: silver, className: "text-zinc-400" },
+    { label: "Bronze", count: bronze, className: "text-amber-700" },
+  ]
+  const mostHours = stats.consoles[0]?.hours ?? 0
+
+  return (
+    <TerminalSection label="PlayStation" command="psn stats" className="pt-12">
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat
+            index={0}
+            label="Played"
+            icon={HourglassIcon}
+            value={stats.hours}
+            unit="h"
+          />
+          <Stat
+            index={1}
+            label="Games"
+            icon={Gamepad2Icon}
+            value={stats.games}
+          />
+          <Stat
+            index={2}
+            label="Trophy level"
+            icon={MedalIcon}
+            value={stats.trophyLevel}
+          />
+          <Stat
+            index={3}
+            label="Trophies"
+            icon={TrophyIcon}
+            value={platinum + gold + silver + bronze}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <TopList
+            title="Most played"
+            icon={TimerIcon}
+            items={stats.top.map((game) => ({
+              key: `${game.url}-${game.console}`,
+              title: game.title,
+              description: `${game.console} · ${grouped.format(game.hours)}h`,
+              url: game.url,
+              image: game.cover,
+            }))}
+          />
+          <Card data-reveal>
+            <CardHeader>
+              <CardDescription className="flex items-center gap-1.5">
+                <TrophyIcon aria-hidden="true" className="size-3.5" />
+                Trophies
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="flex flex-col gap-3">
+                {trophies.map(({ label, count, className }) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <TrophyIcon
+                      aria-hidden="true"
+                      className={cn("size-4 shrink-0", className)}
+                    />
+                    <dt className="flex-1 text-sm">{label}</dt>
+                    <dd>
+                      <Badge variant="secondary" className="tabular-nums">
+                        {grouped.format(count)}
+                      </Badge>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
+          </Card>
+          <Card data-reveal>
+            <CardHeader>
+              <CardDescription className="flex items-center gap-1.5">
+                <Gamepad2Icon aria-hidden="true" className="size-3.5" />
+                Consoles
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {stats.consoles.map(({ name, games, hours }) => (
+                <Meter
+                  key={name}
+                  value={hours}
+                  max={mostHours}
+                  getAriaValueText={() =>
+                    `${grouped.format(hours)} hours over ${games} games`
+                  }
+                >
+                  <MeterLabel className="truncate">
+                    {name} · {games} games
+                  </MeterLabel>
+                  <MeterValue>{() => `${grouped.format(hours)}h`}</MeterValue>
+                </Meter>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </TerminalSection>
+  )
+}
+
 /** The flight count, which shows how many were domestic, international and long haul on hover. */
 function FlightTypes({ stats }: { stats: FlightStats }) {
   const types = [
@@ -1274,7 +1391,7 @@ function TopList({
 }
 
 function Stats() {
-  const { life, career, blog, github, spotify, npm, health, flights } =
+  const { life, career, blog, github, spotify, npm, health, flights, gaming } =
     Route.useLoaderData()
 
   return (
@@ -1559,6 +1676,8 @@ function Stats() {
       )}
 
       {spotify && <Spotify stats={spotify} />}
+
+      {gaming && gaming.games > 0 && <Gaming stats={gaming} />}
 
       {flights && flights.flights > 0 && <Flights stats={flights} />}
 

@@ -2,7 +2,7 @@
 title: PlayStation on my website
 publishedAt: '2026-12-07'
 published: true
-summary: How my Now page shows the game I'm playing on my PS5, or the last one I played, with how long I've spent in it, by way of the API the PlayStation app uses and a token copied from a cookie.
+summary: How my Now page shows the game I'm playing on my PS5, or the last one I played, with how long I've spent in it, and my Stats page adds up the rest, by way of the API the PlayStation app uses and a token copied from a cookie.
 categories:
   - Internet
   - Personal
@@ -142,6 +142,27 @@ const interval = setInterval(() => {
 ```
 
 It's [Lucide's gamepad](https://lucide.dev/icons/gamepad-2), drawn inline so the buttons can be reached. Lucide draws them as lines with no length and round ends, which is a dot, so a wider stroke is a bigger dot. Like the [equalizer](/blog/spotify-on-my-website) and the page turning, it's `aria-hidden`, and it stands still with [less motion](/blog/light-dark-and-less-motion) turned on.
+
+## And on /stats
+
+The same played list, all of it this time, makes a PlayStation section on the [Stats](/stats) page: hours played, how many games, my trophy level and trophies, the five games I've played most, and how the hours split between PS4 and PS5.
+
+The list is every title, with the time spent in each, so the totals are a sum. It counts apps too, like Netflix, so only the two game categories are kept:
+
+```ts
+// Games only, not the apps PSN counts too, like Netflix
+const games = titles
+  .filter(({ category }) => category in consoles)
+  .map((title) => ({
+    // …
+    hours: Math.round(hoursOf(title.playDuration)),
+  }))
+  .toSorted((a, b) => b.hours - a.hours)
+```
+
+The trophies come from one more call, `getUserTrophyProfileSummary`, which has the level and how many of each kind I've earned. Totals like these move by a few hours a day at most, so they're cached for an hour.
+
+What PSN doesn't keep is when those hours were played: it has a total for each game, not a history. So there's no "this week" or calendar of play, unless I start saving the totals every day myself.
 
 ## And the Switch 2?
 

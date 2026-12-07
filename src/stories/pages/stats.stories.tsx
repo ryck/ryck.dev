@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import {
   flightStats,
+  gamingStats,
   gitHubStats,
   healthToday,
   npmStats,
@@ -15,7 +16,7 @@ import type { HealthToday } from "@/lib/health"
 import { getBlogStats } from "@/lib/posts"
 import { Route } from "@/routes/stats"
 
-// The stats page. GitHub, Spotify, npm, health and flights come from server functions, which
+// The stats page. GitHub, Spotify, npm, health, flights and PlayStation come from server functions, which
 // Storybook mocks with the fixtures in .storybook/preview.tsx
 
 const meta = {
@@ -42,6 +43,7 @@ export const SourcesDown = stats(() => ({
   npm: null,
   health: null,
   flights: null,
+  gaming: null,
 }))
 
 /** No GitHub token for streaks, and no Spotify listening history. */
@@ -54,6 +56,7 @@ export const WithoutExtras = stats(() => ({
   npm: npmStats,
   health: healthToday,
   flights: flightStats,
+  gaming: gamingStats,
 }))
 
 /** Every source as usual, with a different day of health numbers. */
@@ -67,6 +70,7 @@ const withHealth = (health: HealthToday | null) =>
     npm: npmStats,
     health,
     flights: flightStats,
+    gaming: gamingStats,
   }))
 
 /** Just after waking: last night's sleep, and the day has barely started. */

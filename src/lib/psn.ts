@@ -6,6 +6,7 @@ import {
   exchangeRefreshTokenForAuthTokens,
   getBasicPresence,
   getUserPlayedGames,
+  getUserTrophyProfileSummary,
 } from "psn-api"
 
 export type Game = {
@@ -46,6 +47,12 @@ async function authorize() {
     expiresAt: Date.now() + (auth.expiresIn - 60) * 1000,
   }
   return { accessToken: tokens.access }
+}
+
+/** "PT30H42M35S" as 30.7. */
+function hoursOf(duration: string) {
+  const [, h = "0", m = "0"] = /PT(?:(\d+)H)?(?:(\d+)M)?/.exec(duration) ?? []
+  return Number(h) + Number(m) / 60
 }
 
 /** "PT30H42M35S" as "30h 42m played". */
@@ -105,6 +112,90 @@ export const getGaming = createServerFn({ method: "GET" }).handler(
     } catch (error) {
       console.warn("PSN:", error instanceof Error ? error.message : error)
       // A refused token may have expired; sign in again next time
+      tokens = null
+      return null
+    }
+  })
+)
+
+export type GamingStats = {
+  /** Hours played across every game */
+  hours: number
+  games: number
+  trophyLevel: number
+  trophies: { bronze: number; silver: number; gold: number; platinum: number }
+  /** Games and hours on each console, most played first */
+  consoles: Array<{ name: string; games: number; hours: number }>
+  /** The most played games, most hours first */
+  top: Array<{
+    title: string
+    console: string
+    cover: string | null
+    url: string
+    hours: number
+  }>
+}
+
+// Enough for every game in one or two pages
+const PAGE_SIZE = 200
+
+/**
+ * Totals across every game played on PlayStation, with trophies, or null when
+ * PSN can't be reached.
+ */
+export const getGamingStats = createServerFn({ method: "GET" }).handler(
+  // Totals move by hours a day at most
+  shareFor(3600, async (): Promise<GamingStats | null> => {
+    try {
+      const auth = await authorize()
+      if (!auth) return null
+      const [summary, titles] = await Promise.all([
+        getUserTrophyProfileSummary(auth, "me"),
+        (async () => {
+          const all = []
+          for (let offset = 0; ; offset += PAGE_SIZE) {
+            const page = await getUserPlayedGames(auth, "me", {
+              limit: PAGE_SIZE,
+              offset,
+            })
+            all.push(...page.titles)
+            if (all.length >= page.totalItemCount || !page.titles.length) {
+              return all
+            }
+          }
+        })(),
+      ])
+      // Games only, not the apps PSN counts too, like Netflix
+      const games = titles
+        .filter(({ category }) => category in consoles)
+        .map((title) => ({
+          title: title.name,
+          console: consoles[title.category],
+          cover: title.imageUrl ? `${title.imageUrl}?w=${COVER_WIDTH}` : null,
+          url: `https://store.playstation.com/concept/${title.concept.id}`,
+          hours: Math.round(hoursOf(title.playDuration)),
+        }))
+        .toSorted((a, b) => b.hours - a.hours)
+      const byConsole = Object.values(consoles).map((name) => {
+        const own = games.filter((game) => game.console === name)
+        return {
+          name,
+          games: own.length,
+          hours: own.reduce((total, game) => total + game.hours, 0),
+        }
+      })
+      return {
+        hours: games.reduce((total, game) => total + game.hours, 0),
+        games: games.length,
+        trophyLevel: Number(summary.trophyLevel),
+        trophies: summary.earnedTrophies,
+        consoles: byConsole
+          .filter((platform) => platform.games > 0)
+          .toSorted((a, b) => b.hours - a.hours),
+        top: games.slice(0, 5),
+      }
+    } catch (error) {
+      console.warn("PSN stats:", error instanceof Error ? error.message : error)
       tokens = null
       return null
     }
