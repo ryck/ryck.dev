@@ -5,6 +5,7 @@ import { page } from "../../../.storybook/router"
 import { light, mobile } from "../../../.storybook/scenarios"
 import { getReading } from "@/lib/hardcover"
 import { getWatching } from "@/lib/plex"
+import { getGaming } from "@/lib/psn"
 import { getListening } from "@/lib/spotify"
 import { Route } from "@/routes/now"
 
@@ -56,6 +57,20 @@ export const Unavailable: Story = {
     mocked(getListening).mockResolvedValue(null)
     mocked(getWatching).mockResolvedValue(null)
     mocked(getReading).mockResolvedValue(null)
+    mocked(getGaming).mockResolvedValue(null)
+  },
+}
+
+// A request that never answers
+const never = () => new Promise<never>(() => {})
+
+/** Still waiting on every service, so each card is a skeleton with its icon. */
+export const Loading: Story = {
+  beforeEach: () => {
+    mocked(getListening).mockImplementation(never)
+    mocked(getWatching).mockImplementation(never)
+    mocked(getReading).mockImplementation(never)
+    mocked(getGaming).mockImplementation(never)
   },
 }
 

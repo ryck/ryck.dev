@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
+import {
+  BookOpenTextIcon,
+  EighthNoteIcon,
+  Gamepad2Icon,
+  TvIcon,
+} from "lucide-react"
 import { NowLoading, Nothing, POLL_INTERVAL } from "@/components/now-item"
 import { GamingCard } from "@/components/now-gaming"
 import { ListeningCard } from "@/components/now-playing"
@@ -76,7 +82,7 @@ function Now() {
         className="pt-8"
       >
         {listening.isPending ? (
-          <NowLoading media="size-16" />
+          <NowLoading media="size-16" icon={<EighthNoteIcon />} />
         ) : listening.data ? (
           <ListeningCard
             track={listening.data}
@@ -94,7 +100,7 @@ function Now() {
         className="pt-14"
       >
         {watching.isPending ? (
-          <NowLoading media="h-24 w-16" />
+          <NowLoading media="h-24 w-16" icon={<TvIcon />} lines={3} />
         ) : watching.data ? (
           <WatchingCard
             show={watching.data}
@@ -111,7 +117,7 @@ function Now() {
         className="pt-14"
       >
         {reading.isPending ? (
-          <NowLoading media="h-24 w-16" />
+          <NowLoading media="h-24 w-16" icon={<BookOpenTextIcon />} lines={3} />
         ) : reading.data ? (
           <ReadingCard book={reading.data} live={readingNow} />
         ) : (
@@ -125,7 +131,7 @@ function Now() {
         className="pt-14"
       >
         {gaming.isPending ? (
-          <NowLoading media="size-16" />
+          <NowLoading media="size-16" icon={<Gamepad2Icon />} />
         ) : gaming.data ? (
           <GamingCard game={gaming.data} />
         ) : (

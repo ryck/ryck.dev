@@ -85,13 +85,28 @@ export function NoArt({ children }: { children: ReactNode }) {
   )
 }
 
-export function NowLoading({ media }: { media: string }) {
+export function NowLoading({
+  media,
+  icon,
+  lines = 2,
+}: {
+  media: string
+  /** The card's icon, as on a card with no art. */
+  icon: ReactNode
+  /** Lines of text, title included, as many as the card has. */
+  lines?: 2 | 3
+}) {
   return (
     <Item variant="outline" className="rounded-xl p-4" aria-busy="true">
-      <Skeleton className={`${media} rounded-md`} />
+      <Skeleton
+        className={`${media} flex items-center justify-center rounded-md text-muted-foreground [&_svg]:size-6`}
+      >
+        {icon}
+      </Skeleton>
       <ItemContent className="gap-2">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-3.5 w-28" />
+        {lines === 3 && <Skeleton className="h-3.5 w-20" />}
       </ItemContent>
     </Item>
   )
