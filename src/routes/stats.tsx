@@ -78,11 +78,16 @@ import {
   ZapIcon,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
 import { FlightMap } from "@/components/flight-map"
+import {
+  PageContentsBar,
+  PageContentsBody,
+  usePageContents,
+} from "@/components/page-contents"
 import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import {
   Card,
@@ -1372,8 +1377,9 @@ function TopList({
                   {item.image && <img src={item.image} alt="" loading="lazy" />}
                 </ItemMedia>
                 <ItemContent className="min-w-0">
-                  <ItemTitle className="w-full truncate">
-                    {item.title}
+                  <ItemTitle className="max-w-full">
+                    {/* On a span, as the title is a flex box and won't show the ellipsis */}
+                    <span className="truncate">{item.title}</span>
                   </ItemTitle>
                   {item.description && (
                     <ItemDescription className="truncate">
@@ -1393,6 +1399,27 @@ function TopList({
 function Stats() {
   const { life, career, blog, github, spotify, npm, health, flights, gaming } =
     Route.useLoaderData()
+  // The sections in the order they show, leaving out the ones with no data
+  const sections = useMemo(
+    () =>
+      [
+        "Age",
+        "Career",
+        health && "Health",
+        "Blog",
+        "This site",
+        "GitHub",
+        npm && "npm",
+        spotify && "Spotify",
+        gaming && gaming.games > 0 && "PlayStation",
+        flights && flights.flights > 0 && "Flights",
+        "Space",
+      ]
+        .filter((title): title is string => Boolean(title))
+        .map((title) => ({ id: slug(title), title })),
+    [health, npm, spotify, gaming, flights]
+  )
+  const contents = usePageContents(sections)
 
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
@@ -1403,339 +1430,348 @@ function Stats() {
         </p>
       </section>
 
-      <TerminalSection label="Age" command="cat ~/age" className="pt-8">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat
-            index={0}
-            label="Years"
-            icon={CakeIcon}
-            value={life.years}
-            action={<BirthdayBadge daysLeft={life.daysToBirthday} />}
-          />
-          <Stat
-            index={1}
-            label="Months"
-            icon={CalendarIcon}
-            value={life.months}
-          />
-          <Stat
-            index={2}
-            label="Days"
-            icon={CalendarDaysIcon}
-            value={life.days}
-          />
-          <Seconds index={3} initial={life.seconds} />
-        </div>
-      </TerminalSection>
-
-      <TerminalSection label="Career" command="cat ~/resume" className="pt-12">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat
-            index={0}
-            label="Years"
-            icon={BriefcaseIcon}
-            value={career.years}
-            action={<Badge>Since {career.since}</Badge>}
-          />
-          <Stat
-            index={1}
-            label="Companies"
-            icon={BuildingIcon}
-            value={career.companies}
-          />
-          <Stat
-            index={2}
-            label="Current role"
-            icon={TimerIcon}
-            value={career.current.length}
-            action={
-              <Badge className="@max-[11rem]/card-header:hidden">
-                {career.current.company}
-              </Badge>
-            }
-          />
-          <Stat
-            index={3}
-            label="Longest stay"
-            icon={HourglassIcon}
-            value={career.longest.years}
-            unit="y"
-            action={
-              <Badge className="@max-[11rem]/card-header:hidden">
-                {career.longest.company}
-              </Badge>
-            }
-          />
-        </div>
-      </TerminalSection>
-
-      {health && <Health health={health} />}
-
-      <TerminalSection
-        label="Blog"
-        command="wc -w ~/blog/*.mdx"
-        className="pt-12"
-      >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat
-            index={0}
-            label="Posts"
-            icon={FileTextIcon}
-            value={blog.posts}
-            action={blog.since && <Badge>Since {blog.since}</Badge>}
-          />
-          <Stat
-            index={1}
-            label="Words"
-            icon={LetterTextIcon}
-            value={blog.words}
-            format={compact}
-          />
-          <Stat
-            index={2}
-            label="Reading time"
-            icon={ClockIcon}
-            value={Math.round(blog.readingMinutes / 60)}
-            unit="h"
-          />
-          {blog.topCategory && (
-            <Stat
-              index={3}
-              label="Top category"
-              icon={TagIcon}
-              value={<span className="truncate">{blog.topCategory.name}</span>}
-              action={
-                <Badge className="@max-[11rem]/card-header:hidden">
-                  {blog.topCategory.count} posts
-                </Badge>
-              }
-            />
-          )}
-        </div>
-      </TerminalSection>
-
-      <TerminalSection
-        label="This site"
-        command="git log --oneline | wc -l"
-        className="pt-12"
-      >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {github?.site && (
+      <PageContentsBar {...contents} />
+      <PageContentsBody {...contents}>
+        <TerminalSection label="Age" command="cat ~/age" className="pt-8">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat
               index={0}
-              label="Commits"
-              icon={GitCommitHorizontalIcon}
-              value={github.site.commits}
+              label="Years"
+              icon={CakeIcon}
+              value={life.years}
+              action={<BirthdayBadge daysLeft={life.daysToBirthday} />}
+            />
+            <Stat
+              index={1}
+              label="Months"
+              icon={CalendarIcon}
+              value={life.months}
+            />
+            <Stat
+              index={2}
+              label="Days"
+              icon={CalendarDaysIcon}
+              value={life.days}
+            />
+            <Seconds index={3} initial={life.seconds} />
+          </div>
+        </TerminalSection>
+
+        <TerminalSection
+          label="Career"
+          command="cat ~/resume"
+          className="pt-12"
+        >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat
+              index={0}
+              label="Years"
+              icon={BriefcaseIcon}
+              value={career.years}
+              action={<Badge>Since {career.since}</Badge>}
+            />
+            <Stat
+              index={1}
+              label="Companies"
+              icon={BuildingIcon}
+              value={career.companies}
+            />
+            <Stat
+              index={2}
+              label="Current role"
+              icon={TimerIcon}
+              value={career.current.length}
               action={
-                <Badge>
-                  Since {monthYear.format(new Date(github.site.createdAt))}
+                <Badge className="@max-[11rem]/card-header:hidden">
+                  {career.current.company}
                 </Badge>
               }
             />
-          )}
-          <Stat
-            index={1}
-            label="Tests"
-            icon={FlaskConicalIcon}
-            value={siteStats.tests}
-            action={
-              <Badge className="@max-[11rem]/card-header:hidden">
-                {siteStats.stories} stories
-              </Badge>
-            }
-          />
-          <Stat
-            index={2}
-            label="Components"
-            icon={ComponentIcon}
-            value={siteStats.components}
-          />
-          <Stat
-            index={3}
-            label="Lines of code"
-            icon={CodeIcon}
-            value={siteStats.lines}
-            format={compact}
-          />
-        </div>
-      </TerminalSection>
+            <Stat
+              index={3}
+              label="Longest stay"
+              icon={HourglassIcon}
+              value={career.longest.years}
+              unit="y"
+              action={
+                <Badge className="@max-[11rem]/card-header:hidden">
+                  {career.longest.company}
+                </Badge>
+              }
+            />
+          </div>
+        </TerminalSection>
 
-      <TerminalSection
-        label="GitHub"
-        command="gh api users/ryck"
-        className="pt-12"
-        action={
-          <a
-            href="https://github.com/ryck"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            @ryck
-            <ExternalLinkIcon className="size-3.5" />
-          </a>
-        }
-      >
-        {github ? (
-          <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat
-                index={0}
-                label="Repos"
-                icon={BookMarkedIcon}
-                value={github.publicRepos}
-              />
-              <Stat
-                index={1}
-                label="Stars"
-                icon={StarIcon}
-                value={github.stars}
-              />
-              <Stat
-                index={2}
-                label="Forks"
-                icon={GitForkIcon}
-                value={github.forks}
-              />
+        {health && <Health health={health} />}
+
+        <TerminalSection
+          label="Blog"
+          command="wc -w ~/blog/*.mdx"
+          className="pt-12"
+        >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat
+              index={0}
+              label="Posts"
+              icon={FileTextIcon}
+              value={blog.posts}
+              action={blog.since && <Badge>Since {blog.since}</Badge>}
+            />
+            <Stat
+              index={1}
+              label="Words"
+              icon={LetterTextIcon}
+              value={blog.words}
+              format={compact}
+            />
+            <Stat
+              index={2}
+              label="Reading time"
+              icon={ClockIcon}
+              value={Math.round(blog.readingMinutes / 60)}
+              unit="h"
+            />
+            {blog.topCategory && (
               <Stat
                 index={3}
-                label="Followers"
-                icon={UsersIcon}
-                value={github.followers}
+                label="Top category"
+                icon={TagIcon}
+                value={
+                  <span className="truncate">{blog.topCategory.name}</span>
+                }
+                action={
+                  <Badge className="@max-[11rem]/card-header:hidden">
+                    {blog.topCategory.count} posts
+                  </Badge>
+                }
               />
+            )}
+          </div>
+        </TerminalSection>
+
+        <TerminalSection
+          label="This site"
+          command="git log --oneline | wc -l"
+          className="pt-12"
+        >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {github?.site && (
               <Stat
-                index={4}
+                index={0}
                 label="Commits"
                 icon={GitCommitHorizontalIcon}
-                value={github.commits ?? "–"}
+                value={github.site.commits}
+                action={
+                  <Badge>
+                    Since {monthYear.format(new Date(github.site.createdAt))}
+                  </Badge>
+                }
               />
-              {github.contributions && (
-                <Streaks contributions={github.contributions} />
-              )}
-            </div>
-            {github.contributions && (
-              <Activity contributions={github.contributions} />
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {github.languages.length > 0 && (
-                <Languages languages={github.languages} />
-              )}
-              {github.topRepos.length > 0 && (
-                <TopRepos repos={github.topRepos} />
-              )}
-            </div>
+            <Stat
+              index={1}
+              label="Tests"
+              icon={FlaskConicalIcon}
+              value={siteStats.tests}
+              action={
+                <Badge className="@max-[11rem]/card-header:hidden">
+                  {siteStats.stories} stories
+                </Badge>
+              }
+            />
+            <Stat
+              index={2}
+              label="Components"
+              icon={ComponentIcon}
+              value={siteStats.components}
+            />
+            <Stat
+              index={3}
+              label="Lines of code"
+              icon={CodeIcon}
+              value={siteStats.lines}
+              format={compact}
+            />
           </div>
-        ) : (
-          <p className="text-muted-foreground">
-            GitHub numbers are unavailable right now.
-          </p>
-        )}
-      </TerminalSection>
+        </TerminalSection>
 
-      {npm && (
         <TerminalSection
-          label="npm"
-          command={`npm-stat ${NPM_PACKAGES.join(" ")}`}
+          label="GitHub"
+          command="gh api users/ryck"
           className="pt-12"
           action={
             <a
-              href="https://www.npmjs.com/~ryck"
+              href="https://github.com/ryck"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              ~ryck
+              @ryck
               <ExternalLinkIcon className="size-3.5" />
             </a>
           }
         >
+          {github ? (
+            <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                <Stat
+                  index={0}
+                  label="Repos"
+                  icon={BookMarkedIcon}
+                  value={github.publicRepos}
+                />
+                <Stat
+                  index={1}
+                  label="Stars"
+                  icon={StarIcon}
+                  value={github.stars}
+                />
+                <Stat
+                  index={2}
+                  label="Forks"
+                  icon={GitForkIcon}
+                  value={github.forks}
+                />
+                <Stat
+                  index={3}
+                  label="Followers"
+                  icon={UsersIcon}
+                  value={github.followers}
+                />
+                <Stat
+                  index={4}
+                  label="Commits"
+                  icon={GitCommitHorizontalIcon}
+                  value={github.commits ?? "–"}
+                />
+                {github.contributions && (
+                  <Streaks contributions={github.contributions} />
+                )}
+              </div>
+              {github.contributions && (
+                <Activity contributions={github.contributions} />
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {github.languages.length > 0 && (
+                  <Languages languages={github.languages} />
+                )}
+                {github.topRepos.length > 0 && (
+                  <TopRepos repos={github.topRepos} />
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              GitHub numbers are unavailable right now.
+            </p>
+          )}
+        </TerminalSection>
+
+        {npm && (
+          <TerminalSection
+            label="npm"
+            command={`npm-stat ${NPM_PACKAGES.join(" ")}`}
+            className="pt-12"
+            action={
+              <a
+                href="https://www.npmjs.com/~ryck"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                ~ryck
+                <ExternalLinkIcon className="size-3.5" />
+              </a>
+            }
+          >
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Stat
+                index={0}
+                label="Last week"
+                icon={DownloadIcon}
+                value={npm.week}
+                unit="downloads"
+              />
+              <Stat
+                index={1}
+                label="Last month"
+                icon={DownloadIcon}
+                value={npm.month}
+                unit="downloads"
+              />
+              <Stat
+                index={2}
+                label="Last year"
+                icon={DownloadIcon}
+                value={npm.year}
+                unit="downloads"
+              />
+            </div>
+          </TerminalSection>
+        )}
+
+        {spotify && <Spotify stats={spotify} />}
+
+        {gaming && gaming.games > 0 && <Gaming stats={gaming} />}
+
+        {flights && flights.flights > 0 && <Flights stats={flights} />}
+
+        <TerminalSection label="Space" command="cat ~/space" className="pt-12">
           <div className="grid gap-3 sm:grid-cols-3">
             <Stat
               index={0}
-              label="Last week"
-              icon={DownloadIcon}
-              value={npm.week}
-              unit="downloads"
+              label="Moon orbits"
+              icon={MoonIcon}
+              value={life.moonOrbits}
+              note="Lunar cycles since I was born"
             />
             <Stat
               index={1}
-              label="Last month"
-              icon={DownloadIcon}
-              value={npm.month}
-              unit="downloads"
+              label="Moon distance"
+              icon={RulerIcon}
+              value={life.moonDistanceCm}
+              prefix="+"
+              unit="cm"
+              note="Further away since I was born"
             />
             <Stat
               index={2}
-              label="Last year"
-              icon={DownloadIcon}
-              value={npm.year}
-              unit="downloads"
+              label="Distance travelled"
+              icon={EarthIcon}
+              value={life.distanceKm}
+              format={compact}
+              unit="km"
+              note="Spinning with the Earth"
+            />
+            <Stat
+              index={3}
+              label="Around the Sun"
+              icon={SunIcon}
+              value={life.sunOrbitKm}
+              format={compact}
+              unit="km"
+              note="Riding the Earth's orbit"
+            />
+            <Stat
+              index={4}
+              label="Around the galaxy"
+              icon={OrbitIcon}
+              value={life.galaxyOrbitKm}
+              format={compact}
+              unit="km"
+              note="With the Sun, round the Milky Way"
+            />
+            <Stat
+              index={5}
+              label="Heartbeats"
+              icon={HeartPulseIcon}
+              value={life.heartbeats}
+              format={compact}
+              note="At about 70 a minute"
             />
           </div>
         </TerminalSection>
-      )}
-
-      {spotify && <Spotify stats={spotify} />}
-
-      {gaming && gaming.games > 0 && <Gaming stats={gaming} />}
-
-      {flights && flights.flights > 0 && <Flights stats={flights} />}
-
-      <TerminalSection label="Space" command="cat ~/space" className="pt-12">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Stat
-            index={0}
-            label="Moon orbits"
-            icon={MoonIcon}
-            value={life.moonOrbits}
-            note="Lunar cycles since I was born"
-          />
-          <Stat
-            index={1}
-            label="Moon distance"
-            icon={RulerIcon}
-            value={life.moonDistanceCm}
-            prefix="+"
-            unit="cm"
-            note="Further away since I was born"
-          />
-          <Stat
-            index={2}
-            label="Distance travelled"
-            icon={EarthIcon}
-            value={life.distanceKm}
-            format={compact}
-            unit="km"
-            note="Spinning with the Earth"
-          />
-          <Stat
-            index={3}
-            label="Around the Sun"
-            icon={SunIcon}
-            value={life.sunOrbitKm}
-            format={compact}
-            unit="km"
-            note="Riding the Earth's orbit"
-          />
-          <Stat
-            index={4}
-            label="Around the galaxy"
-            icon={OrbitIcon}
-            value={life.galaxyOrbitKm}
-            format={compact}
-            unit="km"
-            note="With the Sun, round the Milky Way"
-          />
-          <Stat
-            index={5}
-            label="Heartbeats"
-            icon={HeartPulseIcon}
-            value={life.heartbeats}
-            format={compact}
-            note="At about 70 a minute"
-          />
-        </div>
-      </TerminalSection>
+      </PageContentsBody>
     </main>
   )
 }
