@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from "react"
 import { ArrowUpRightIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import {
   Item,
   ItemActions,
@@ -26,17 +25,17 @@ export function NowItem({
   title,
   details,
   extra,
-  live,
+  actions,
 }: {
   /** Makes the card a link, like `<a href=… />`. */
   link?: ReactElement
   media: ReactNode
   title: string
   details: string
-  /** A third line, for the cards whose image is taller. */
-  extra?: string | null
-  /** Shown beside the card while it's playing, like the equalizer. */
-  live?: ReactNode
+  /** More lines, for the cards whose image is taller; empty ones are left out. */
+  extra?: Array<string | null>
+  /** At the end of the card, like the equalizer. */
+  actions?: ReactNode
 }) {
   return (
     <Item
@@ -58,24 +57,19 @@ export function NowItem({
             {details}
           </ItemDescription>
         )}
-        {extra && (
-          <ItemDescription className="truncate text-sm">
-            {extra}
+        {extra?.filter(Boolean).map((line) => (
+          <ItemDescription key={line} className="truncate text-sm">
+            {line}
           </ItemDescription>
-        )}
+        ))}
       </ItemContent>
-      {live && <ItemActions>{live}</ItemActions>}
+      {actions && (
+        // Top right; anything with mt-auto goes to the bottom right
+        <ItemActions className="flex-col items-end self-stretch">
+          {actions}
+        </ItemActions>
+      )}
     </Item>
-  )
-}
-
-/** "Live", shown only while it's playing. */
-export function Status() {
-  return (
-    <Badge>
-      <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
-      Live
-    </Badge>
   )
 }
 

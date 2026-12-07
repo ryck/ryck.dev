@@ -16,7 +16,7 @@ series: Building a website in 2026
 
 The [Now](/now) page has the game I'm playing on my PS5, or the last one I played: the name, the game's icon, and how long I've spent in it, like "PS5 · 30h 42m played". While I'm playing, a little gamepad next to it has its buttons pressed.
 
-It sits under [what I'm listening to](/blog/spotify-on-my-website), what I'm watching on Plex and [what I'm reading](/blog/kindle-on-my-website). It's also the only one of the four with no badge and no date.
+It sits under [what I'm listening to](/blog/spotify-on-my-website), what I'm watching on Plex and [what I'm reading](/blog/kindle-on-my-website).
 
 ## There's no API, officially
 
@@ -126,11 +126,11 @@ cover: cover && `${cover}?w=${COVER_WIDTH}`,
 
 Like Hardcover's, the answer is cached by Vercel's CDN for a minute. A game session lasts hours, so a minute late doesn't matter, and it keeps an API that isn't meant for me from seeing more of me than the PlayStation app would.
 
-## No badge, no date
+## Hours, not dates
 
-The other three cards say "Live" while something's on. This one doesn't, and I took the date off too. A game isn't like a song: I play it for weeks, an evening at a time, and "4 Dec, 16:54" says less about it than "30h 42m played". So the card says what I'm playing, how much, and nothing about when.
+The card doesn't say when I last played. A game isn't like a song: I play it for weeks, an evening at a time, and "4 Dec, 16:54" says less about it than "30h 42m played". So the card says what I'm playing, how much, and nothing about when.
 
-What's left of "live" is the gamepad. While a game is running, its two buttons are pressed at random, a bigger dot for a pressed button:
+What says it's on right now is the gamepad. While a game is running, its two buttons are pressed at random, a bigger dot for a pressed button:
 
 ```ts
 const interval = setInterval(() => {
@@ -153,4 +153,4 @@ I have a Switch 2 as well, and it isn't on the page. Nintendo has no public API 
 - **An unofficial API has to be allowed to fail.** The card is built to say "not answering" rather than break the page, because one day it will.
 - **IDs aren't always one per thing.** One game, three title IDs. Look for the group, not the ID.
 - **Ask for the image size you need.** 11KB instead of 300KB, for one query parameter.
-- **Not every card needs the same badge.** "Live" and a date are right for a song. For a game, the hours say more.
+- **Hours say more than dates.** For a game, how long I've played tells you more than when I last did.

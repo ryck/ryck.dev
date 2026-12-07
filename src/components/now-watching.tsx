@@ -36,8 +36,8 @@ export function WatchingCard({
       }
       title={show.title}
       details={show.details}
-      extra={show.runtime}
-      live={!watchedAt && <TvFlicker />}
+      extra={[show.runtime]}
+      actions={!watchedAt && <TvFlicker />}
     />
   )
 }

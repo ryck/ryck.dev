@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { NowItem, insetProgress } from "@/components/now-item"
+import { Badge } from "@/components/ui/badge"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
@@ -35,8 +36,22 @@ export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
       }
       title={book.title}
       details={book.author}
-      extra={book.series}
-      live={live && <PageTurn />}
+      extra={[book.series]}
+      actions={
+        <>
+          {live && <PageTurn />}
+          {/* The page reached while it's being read; finished books have none */}
+          {reading && book.page && book.pages && (
+            <Badge className="mt-auto tabular-nums">
+              <span className="sr-only">Page </span>
+              {book.page}
+              <span aria-hidden="true"> / </span>
+              <span className="sr-only"> of </span>
+              {book.pages}
+            </Badge>
+          )}
+        </>
+      }
     />
   )
 }

@@ -45,7 +45,7 @@ export function ListeningCard({
       }
       title={track.title}
       details={track.artists}
-      live={!playedAt && <NoiseBars />}
+      actions={!playedAt && <NoiseBars />}
     />
   )
 }

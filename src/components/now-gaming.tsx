@@ -18,7 +18,7 @@ export function GamingCard({ game }: { game: Game }) {
       }
       title={game.title}
       details={game.details}
-      live={!game.playedAt && <ButtonMash />}
+      actions={!game.playedAt && <ButtonMash />}
     />
   )
 }

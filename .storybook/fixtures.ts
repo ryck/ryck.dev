@@ -53,6 +53,8 @@ export const reading: Reading = {
   series: "Jack Reacher #1",
   cover: art,
   url: "https://hardcover.app/",
+  page: 213,
+  pages: 532,
   progress: 0.4,
   // Just now, so it's live
   readAt: new Date().toISOString(),

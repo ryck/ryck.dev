@@ -16,7 +16,7 @@ lang: en
 series: Building a website in 2026
 ---
 
-The [Now](/now) page has the book I'm reading: the title, the author, the series and the cover, with how far in I am. While I'm turning pages, it says "Live", and a little open book turns its pages too. When I'm not reading, it's the book I'm in the middle of, or the last one I finished.
+The [Now](/now) page has the book I'm reading: the title, the author, the series, the page I'm on, and the cover, with how far in I am. While I'm turning pages, a little open book next to it turns its pages too. When I'm not reading, it's the book I'm in the middle of, or the last one I finished.
 
 It sits next to [what I'm listening to](/blog/spotify-on-my-website) and what I'm watching on Plex, and it was by far the hardest of the three. Spotify and Plex have APIs that know what's playing. My Kindle doesn't talk to anyone.
 
@@ -194,7 +194,7 @@ export const isReadingNow = (book: Reading, now: number) =>
 
 `now` is when the query last fetched, not `Date.now()`, so the answer updates with each check, every 30 seconds, without its own timer.
 
-When a book isn't live, the badge and the page turning go away, and the card just shows the book, like a song that's stopped.
+When a book isn't live, the open book goes away, and the card just shows the book, like a song that's stopped.
 
 ### Progress on the cover
 

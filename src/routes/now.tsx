@@ -1,11 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
-import {
-  NowLoading,
-  Nothing,
-  POLL_INTERVAL,
-  Status,
-} from "@/components/now-item"
+import { NowLoading, Nothing, POLL_INTERVAL } from "@/components/now-item"
 import { GamingCard } from "@/components/now-gaming"
 import { ListeningCard } from "@/components/now-playing"
 import { ReadingCard, isReadingNow } from "@/components/now-reading"
@@ -79,7 +74,6 @@ function Now() {
         label="Listening"
         command="spotify --now-playing"
         className="pt-8"
-        action={listening.data && !listening.data.playedAt && <Status />}
       >
         {listening.isPending ? (
           <NowLoading media="size-16" />
@@ -98,7 +92,6 @@ function Now() {
         label="Watching"
         command="plex --now-watching"
         className="pt-14"
-        action={watching.data && !watching.data.watchedAt && <Status />}
       >
         {watching.isPending ? (
           <NowLoading media="h-24 w-16" />
@@ -116,7 +109,6 @@ function Now() {
         label="Reading"
         command="hardcover --now-reading"
         className="pt-14"
-        action={readingNow && <Status />}
       >
         {reading.isPending ? (
           <NowLoading media="h-24 w-16" />
