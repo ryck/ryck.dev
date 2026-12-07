@@ -311,10 +311,46 @@ const theme = useSyncExternalStore(subscribeToDark, siteTheme, () => "dark" as c
 
 `subscribeToDark` watches the class with a `MutationObserver`, so the map changes the moment the page does.
 
+## Storybook was standing still
+
+A few days later, I noticed that nothing moved in [Storybook](https://storybook.ryck.dev/): not the equalizer on the [Now](/now) page's Spotify card, not the TV flickering next to Plex. They all worked on the site.
+
+It was the safe fallback doing its job. The attribute on `<html>` is set by a script in the page's `<head>`, and Storybook renders components without the site's page around them. No script, no attribute, and no attribute means reduced motion. Every story was standing still, and nothing said so.
+
+The fix is a toolbar button in Storybook, next to the one for the theme, that sets the attribute before each story renders, with the same function the menu uses:
+
+```tsx
+const withMotion: Decorator = (Story, { globals }) => {
+  setReducedMotion(globals.motion === "reduce")
+  return <Story />
+}
+```
+
+```tsx
+globalTypes: {
+  motion: {
+    description: "Site motion",
+    toolbar: {
+      title: "Motion",
+      icon: "play",
+      items: [
+        { value: "full", title: "Full motion", icon: "play" },
+        { value: "reduce", title: "Reduced motion", icon: "stop" },
+      ],
+      dynamicTitle: true,
+    },
+  },
+},
+initialGlobals: { theme: "dark", motion: "full" },
+```
+
+Stories now move by default, and one click shows what someone who turned motion off sees. There are Storybook addons for reduced motion, but they fake the system setting, and the components here don't read that any more. They read the attribute.
+
 ## What I learnt
 
 - **Two states make a better button than three.** The third one is better as a choice in a menu than as a click that seems to do nothing.
 - **Say when there's more.** A right-click menu nobody knows about isn't there. A tooltip fixed that.
 - **One source of truth for motion.** An attribute on `<html>` meant CSS, React and canvas code all agree, and none of them needed to know where the setting came from.
 - **Make the fallback the safe one.** Without JavaScript, nothing moves.
+- **A safe fallback can hide a bug.** Storybook stood still without anyone noticing, because standing still is what's supposed to happen when something's missing.
 - **Shape-compatible beats rewritten.** Something that looks like a `MediaQueryList` changed one line in each canvas effect, not their logic.
