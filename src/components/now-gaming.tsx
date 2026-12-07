@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
-import { NowItem } from "@/components/now-item"
+import { Gamepad2Icon } from "lucide-react"
+import { NoArt, NowItem } from "@/components/now-item"
 import { ItemMedia } from "@/components/ui/item"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import type { Game } from "@/lib/psn"
@@ -13,7 +14,13 @@ export function GamingCard({ game }: { game: Game }) {
       link={<a href={game.url} target="_blank" rel="noopener noreferrer" />}
       media={
         <ItemMedia variant="image" className="size-16 rounded-md">
-          {game.cover && <img src={game.cover} alt={`${game.title} icon`} />}
+          {game.cover ? (
+            <img src={game.cover} alt={`${game.title} icon`} />
+          ) : (
+            <NoArt>
+              <Gamepad2Icon />
+            </NoArt>
+          )}
         </ItemMedia>
       }
       title={game.title}

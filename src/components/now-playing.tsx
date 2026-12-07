@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { NowItem, insetProgress } from "@/components/now-item"
+import { EighthNoteIcon } from "lucide-react"
+import { NoArt, NowItem, insetProgress } from "@/components/now-item"
 import { BarVisualizer } from "@/components/ui/bar-visualizer"
 import type { BarVisualizerActions } from "@/components/ui/bar-visualizer"
 import { ItemMedia } from "@/components/ui/item"
@@ -31,8 +32,12 @@ export function ListeningCard({
       link={<a href={track.url} target="_blank" rel="noopener noreferrer" />}
       media={
         <ItemMedia variant="image" className="relative size-16 rounded-md">
-          {track.albumArt && (
+          {track.albumArt ? (
             <img src={track.albumArt} alt={`${track.album} cover`} />
+          ) : (
+            <NoArt>
+              <EighthNoteIcon />
+            </NoArt>
           )}
           {!playedAt && (
             <TrackProgress

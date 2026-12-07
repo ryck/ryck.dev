@@ -18,6 +18,7 @@ import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
 import { getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
+import { setReducedMotion } from "../src/lib/motion"
 import { getWatching } from "../src/lib/plex"
 import { getGaming } from "../src/lib/psn"
 import { getListening, getSpotifyStats } from "../src/lib/spotify"
@@ -38,6 +39,16 @@ const withTheme: Decorator = (Story, { globals }) => {
   } catch {
     // The story still shows the theme without storage
   }
+  return <Story />
+}
+
+/**
+ * Sets the site's motion from the toolbar, the way its motion script would.
+ * Without it there's no `data-motion` on <html>, which the site reads as
+ * reduced, so every story stood still.
+ */
+const withMotion: Decorator = (Story, { globals }) => {
+  setReducedMotion(globals.motion === "reduce")
   return <Story />
 }
 
@@ -67,7 +78,7 @@ const preview: Preview = {
       cause: pageError.current,
     })
   },
-  decorators: [withTheme],
+  decorators: [withTheme, withMotion],
   globalTypes: {
     theme: {
       description: "Site theme",
@@ -81,8 +92,20 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    motion: {
+      description: "Site motion",
+      toolbar: {
+        title: "Motion",
+        icon: "play",
+        items: [
+          { value: "full", title: "Full motion", icon: "play" },
+          { value: "reduce", title: "Reduced motion", icon: "stop" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { theme: "dark" },
+  initialGlobals: { theme: "dark", motion: "full" },
   parameters: {
     ...storyRouter,
     layout: "centered",

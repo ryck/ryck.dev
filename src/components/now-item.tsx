@@ -46,7 +46,7 @@ export function NowItem({
     >
       {media}
       <ItemContent className="min-w-0 gap-1">
-        <ItemTitle className="text-base">
+        <ItemTitle className="max-w-full text-base">
           <span className="truncate">{title}</span>
           {link && (
             <ArrowUpRightIcon className="size-3.5 shrink-0 text-muted-foreground group-hover/item:text-primary motion-safe:transition-transform motion-safe:group-hover/item:translate-x-0.5 motion-safe:group-hover/item:-translate-y-0.5" />
@@ -70,6 +70,18 @@ export function NowItem({
         </ItemActions>
       )}
     </Item>
+  )
+}
+
+/** In place of a missing cover: the card's icon, on a plain tile. */
+export function NoArt({ children }: { children: ReactNode }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex size-full items-center justify-center bg-muted text-muted-foreground [&_svg]:size-6"
+    >
+      {children}
+    </div>
   )
 }
 

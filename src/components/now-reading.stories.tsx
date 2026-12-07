@@ -34,3 +34,47 @@ export const Finished: Story = {
     live: false,
   },
 }
+
+/** The first page or two. */
+export const JustStarted: Story = {
+  args: { book: { ...reading, page: 3, progress: 0.01 } },
+}
+
+/** A page from the end, and still live. */
+export const AlmostFinished: Story = {
+  args: { book: { ...reading, page: 527, progress: 0.99 } },
+}
+
+/** Not part of a series, so there's no third line. */
+export const NoSeries: Story = {
+  args: {
+    book: {
+      ...reading,
+      title: "Project Hail Mary",
+      author: "Andy Weir",
+      series: null,
+    },
+  },
+}
+
+/** Hardcover doesn't know how long the edition is, so there's no page badge. */
+export const UnknownLength: Story = {
+  args: { book: { ...reading, pages: null } },
+}
+
+/** A long title and series, cut short rather than wrapping. */
+export const LongNames: Story = {
+  args: {
+    book: {
+      ...reading,
+      title: "The Hitchhiker's Guide to the Galaxy: The Trilogy of Four Books",
+      author: "Douglas Adams",
+      series: "The Hitchhiker's Guide to the Galaxy #1",
+    },
+  },
+}
+
+/** A book with no cover. */
+export const NoCover: Story = {
+  args: { book: { ...reading, cover: null } },
+}

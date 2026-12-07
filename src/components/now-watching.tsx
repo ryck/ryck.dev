@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
-import { NowItem, insetProgress } from "@/components/now-item"
+import { TvIcon } from "lucide-react"
+import { NoArt, NowItem, insetProgress } from "@/components/now-item"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
@@ -22,8 +23,12 @@ export function WatchingCard({
     <NowItem
       media={
         <ItemMedia variant="image" className="relative h-24 w-16 rounded-md">
-          {show.poster && (
+          {show.poster ? (
             <img src={show.poster} alt={`${show.title} poster`} />
+          ) : (
+            <NoArt>
+              <TvIcon />
+            </NoArt>
           )}
           {!watchedAt && (
             <Progress

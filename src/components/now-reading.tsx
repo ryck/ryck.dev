@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
-import { NowItem, insetProgress } from "@/components/now-item"
+import { BookOpenTextIcon } from "lucide-react"
+import { NoArt, NowItem, insetProgress } from "@/components/now-item"
 import { Badge } from "@/components/ui/badge"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
@@ -24,7 +25,13 @@ export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
       link={<a href={book.url} target="_blank" rel="noopener noreferrer" />}
       media={
         <ItemMedia variant="image" className="relative h-24 w-16 rounded-md">
-          {book.cover && <img src={book.cover} alt={`${book.title} cover`} />}
+          {book.cover ? (
+            <img src={book.cover} alt={`${book.title} cover`} />
+          ) : (
+            <NoArt>
+              <BookOpenTextIcon />
+            </NoArt>
+          )}
           {reading && (
             <Progress
               value={Math.round(book.progress * 100)}
