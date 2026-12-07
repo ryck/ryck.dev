@@ -23,17 +23,27 @@ const PAGE = "https://ca.account.sony.com/api/v1/ssocookie"
 execFileSync("open", [PAGE])
 const prompt = createInterface({ input: process.stdin, output: process.stdout })
 await prompt.question(
-  "Log in to playstation.com if asked, reload, copy the npsso value, then press Enter "
+  "Copy the npsso value from the page, then press Enter.\n" +
+    'If it says "invalid_grant", sign in at https://www.playstation.com in that browser first, then reload it. '
 )
 prompt.close()
 
 // The page shows {"npsso":"…"}; either the whole thing or the value will do
 const copied = execFileSync("pbpaste", { encoding: "utf8" }).trim()
-const npsso = copied.startsWith("{")
-  ? (JSON.parse(copied) as { npsso?: string }).npsso
-  : copied
 // It's a login, so it doesn't stay on the clipboard
 execFileSync("pbcopy", { input: "" })
+let npsso: string | undefined = copied
+if (copied.startsWith("{")) {
+  const page = JSON.parse(copied) as { npsso?: string; error?: string }
+  // Sony answers with an error, not a login page, when you're signed out
+  if (page.error) {
+    console.error(
+      "That's Sony saying you're signed out. Sign in at https://www.playstation.com in the same browser, reload the page, and run this again."
+    )
+    process.exit(1)
+  }
+  npsso = page.npsso
+}
 if (!npsso || /\s/.test(npsso)) {
   console.error("That doesn't look like an NPSSO. Copy just the npsso value.")
   process.exit(1)
