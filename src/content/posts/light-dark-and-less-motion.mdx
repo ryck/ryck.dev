@@ -346,8 +346,28 @@ initialGlobals: { theme: "dark", motion: "full" },
 
 Stories now move by default, and one click shows what someone who turned motion off sees. There are Storybook addons for reduced motion, but they fake the system setting, and the components here don't read that any more. They read the attribute.
 
+## Two bars at the top
+
+The site has two thin bars along the top of the window. One shows how far through a post you are, and one shows while a slow page loads. Both were amber, the site's accent colour, so a page loading from a post looked like the reading bar jumping about.
+
+The loading bar is now in the text colour instead. It comes from [react-top-loading-bar](https://github.com/klendi/react-top-loading-bar), which takes any CSS colour, so it gets the theme's variable rather than a fixed colour:
+
+```tsx
+<LoadingBar
+  ref={bar}
+  // The text colour, so it isn't taken for the reading bar, which is amber
+  color="var(--foreground)"
+  height={2}
+  shadow={false}
+  waitingTime={200}
+/>
+```
+
+A variable follows the theme by itself: near white in dark, near black in light, and it switches the moment the theme does, with nothing listening for the change.
+
 ## What I learnt
 
+- **A colour from the theme follows it.** A CSS variable instead of a fixed colour meant the loading bar needed nothing to work in both themes.
 - **Two states make a better button than three.** The third one is better as a choice in a menu than as a click that seems to do nothing.
 - **Say when there's more.** A right-click menu nobody knows about isn't there. A tooltip fixed that.
 - **One source of truth for motion.** An attribute on `<html>` meant CSS, React and canvas code all agree, and none of them needed to know where the setting came from.
