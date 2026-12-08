@@ -17,9 +17,11 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as NowRouteImport } from './routes/now'
 import { Route as OgRouteImport } from './routes/og'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as PsnRouteImport } from './routes/psn'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
 import { Route as SnowfallRouteImport } from './routes/snowfall'
+import { Route as SpotifyRouteImport } from './routes/spotify'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as UsesRouteImport } from './routes/uses'
 import { Route as ApiFlightsRouteImport } from './routes/api/flights'
@@ -71,6 +73,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PsnRoute = PsnRouteImport.update({
+  id: '/psn',
+  path: '/psn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResumeRoute = ResumeRouteImport.update({
   id: '/resume',
   path: '/resume',
@@ -84,6 +91,11 @@ const RssRoute = RssRouteImport.update({
 const SnowfallRoute = SnowfallRouteImport.update({
   id: '/snowfall',
   path: '/snowfall',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpotifyRoute = SpotifyRouteImport.update({
+  id: '/spotify',
+  path: '/spotify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatsRoute = StatsRouteImport.update({
@@ -146,9 +158,11 @@ export interface FileRoutesByFullPath {
   '/now': typeof NowRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
+  '/psn': typeof PsnRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
+  '/spotify': typeof SpotifyRoute
   '/stats': typeof StatsRoute
   '/uses': typeof UsesRoute
   '/api/flights': typeof ApiFlightsRoute
@@ -169,9 +183,11 @@ export interface FileRoutesByTo {
   '/now': typeof NowRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
+  '/psn': typeof PsnRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
+  '/spotify': typeof SpotifyRoute
   '/stats': typeof StatsRoute
   '/uses': typeof UsesRoute
   '/api/flights': typeof ApiFlightsRoute
@@ -193,9 +209,11 @@ export interface FileRoutesById {
   '/now': typeof NowRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
+  '/psn': typeof PsnRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
+  '/spotify': typeof SpotifyRoute
   '/stats': typeof StatsRoute
   '/uses': typeof UsesRoute
   '/api/flights': typeof ApiFlightsRoute
@@ -218,9 +236,11 @@ export interface FileRouteTypes {
     | '/now'
     | '/og'
     | '/projects'
+    | '/psn'
     | '/resume'
     | '/rss'
     | '/snowfall'
+    | '/spotify'
     | '/stats'
     | '/uses'
     | '/api/flights'
@@ -241,9 +261,11 @@ export interface FileRouteTypes {
     | '/now'
     | '/og'
     | '/projects'
+    | '/psn'
     | '/resume'
     | '/rss'
     | '/snowfall'
+    | '/spotify'
     | '/stats'
     | '/uses'
     | '/api/flights'
@@ -264,9 +286,11 @@ export interface FileRouteTypes {
     | '/now'
     | '/og'
     | '/projects'
+    | '/psn'
     | '/resume'
     | '/rss'
     | '/snowfall'
+    | '/spotify'
     | '/stats'
     | '/uses'
     | '/api/flights'
@@ -288,9 +312,11 @@ export interface RootRouteChildren {
   NowRoute: typeof NowRoute
   OgRoute: typeof OgRoute
   ProjectsRoute: typeof ProjectsRoute
+  PsnRoute: typeof PsnRoute
   ResumeRoute: typeof ResumeRoute
   RssRoute: typeof RssRoute
   SnowfallRoute: typeof SnowfallRoute
+  SpotifyRoute: typeof SpotifyRoute
   StatsRoute: typeof StatsRoute
   UsesRoute: typeof UsesRoute
   ApiFlightsRoute: typeof ApiFlightsRoute
@@ -361,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/psn': {
+      id: '/psn'
+      path: '/psn'
+      fullPath: '/psn'
+      preLoaderRoute: typeof PsnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resume': {
       id: '/resume'
       path: '/resume'
@@ -380,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/snowfall'
       fullPath: '/snowfall'
       preLoaderRoute: typeof SnowfallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spotify': {
+      id: '/spotify'
+      path: '/spotify'
+      fullPath: '/spotify'
+      preLoaderRoute: typeof SpotifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stats': {
@@ -464,9 +504,11 @@ const rootRouteChildren: RootRouteChildren = {
   NowRoute: NowRoute,
   OgRoute: OgRoute,
   ProjectsRoute: ProjectsRoute,
+  PsnRoute: PsnRoute,
   ResumeRoute: ResumeRoute,
   RssRoute: RssRoute,
   SnowfallRoute: SnowfallRoute,
+  SpotifyRoute: SpotifyRoute,
   StatsRoute: StatsRoute,
   UsesRoute: UsesRoute,
   ApiFlightsRoute: ApiFlightsRoute,

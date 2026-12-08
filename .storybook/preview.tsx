@@ -5,6 +5,7 @@ import {
   flightStats,
   game,
   gamingStats,
+  psnStats,
   gitHubStats,
   healthToday,
   nowPlaying,
@@ -12,6 +13,7 @@ import {
   reading,
   npmStats,
   spotifyStats,
+  spotifyWrapped,
 } from "./fixtures"
 import { pageError, storyRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
@@ -21,8 +23,12 @@ import { getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
 import { setReducedMotion } from "../src/lib/motion"
 import { getWatching } from "../src/lib/plex"
-import { getGaming, getGamingStats } from "../src/lib/psn"
-import { getListening, getSpotifyStats } from "../src/lib/spotify"
+import { getGaming, getGamingStats, getPsnStats } from "../src/lib/psn"
+import {
+  getListening,
+  getSpotifyStats,
+  getSpotifyWrapped,
+} from "../src/lib/spotify"
 import { getGitHubStats, getNpmStats } from "../src/lib/stats"
 
 /**
@@ -66,8 +72,10 @@ const preview: Preview = {
     mocked(getReading).mockResolvedValue(reading)
     mocked(getGaming).mockResolvedValue(game)
     mocked(getGamingStats).mockResolvedValue(gamingStats)
+    mocked(getPsnStats).mockResolvedValue(psnStats)
     mocked(getWatching).mockResolvedValue({ ...nowWatching, watchedAt: null })
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
+    mocked(getSpotifyWrapped).mockResolvedValue(spotifyWrapped)
     mocked(getHealthStats).mockResolvedValue(healthToday)
     mocked(getFlightStats).mockResolvedValue(flightStats)
     pageError.current = undefined

@@ -32,6 +32,9 @@ function sitePages() {
       path: `/blog/${post.slug}`,
       sitemap: { lastmod: post.updatedAt ?? post.publishedAt },
     })),
+    // Live numbers, like /stats, so rendered on request
+    { path: "/psn", prerender: { enabled: false } },
+    { path: "/spotify", prerender: { enabled: false } },
     // Prerendered, but not linked from the nav, so left out of the sitemap
     { path: "/snowfall", sitemap: { exclude: true } },
   ]

@@ -8,9 +8,11 @@ import {
 } from "@tanstack/react-hotkeys"
 import {
   ArrowUpIcon,
+  AudioLinesIcon,
   CommandIcon,
   ExternalLinkIcon,
   FileTextIcon,
+  Gamepad2Icon,
   SearchIcon,
   SunMoonIcon,
   ContactRoundIcon,
@@ -108,6 +110,19 @@ export function CommandMenu() {
                     </CommandItem>
                   )
                 })}
+                {/* Not in the header: only here, and linked from Stats */}
+                <CommandItem
+                  onSelect={() => run(() => navigate({ to: "/psn" }))}
+                >
+                  <Gamepad2Icon />
+                  PlayStation
+                </CommandItem>
+                <CommandItem
+                  onSelect={() => run(() => navigate({ to: "/spotify" }))}
+                >
+                  <AudioLinesIcon />
+                  Spotify
+                </CommandItem>
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Actions">

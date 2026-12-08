@@ -1,10 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { cn } from "cn"
+import { Link, createFileRoute } from "@tanstack/react-router"
 import {
   ActivityIcon,
   AlarmClockIcon,
   AnchorIcon,
   ArmchairIcon,
+  ArrowRightIcon,
   AudioWaveformIcon,
   BatteryIcon,
   BedIcon,
@@ -79,31 +79,28 @@ import {
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
-import type { ReactNode } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
+import { Stat, TopList } from "@/components/stat-cards"
 import { FlightMap } from "@/components/flight-map"
 import {
   PageContentsBar,
   PageContentsBody,
   usePageContents,
 } from "@/components/page-contents"
-import { TerminalSection, revealStyle, slug } from "@/components/terminal"
+import { TerminalSection, slug } from "@/components/terminal"
 import {
   Card,
   CardAction,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card"
 import {
   Item,
   ItemActions,
   ItemContent,
-  ItemDescription,
   ItemGroup,
-  ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
 import { ActivityHeatmap } from "@/components/ui/activity-heatmap"
@@ -201,15 +198,6 @@ const fullDate = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 })
-// Fixed zone so the server and the browser print the same time
-const playedAt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/London",
-})
-
 // Times of day in London, like "07:15"
 const clock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -274,69 +262,6 @@ function Seconds({ index, initial }: { index: number; initial: number }) {
       // Ten digits only fit a quarter of the page a size down
       className="lg:[&_[data-slot=card-title]]:text-2xl"
     />
-  )
-}
-
-function Stat({
-  label,
-  icon: Icon,
-  value,
-  format,
-  prefix,
-  unit,
-  note,
-  action,
-  index,
-  children,
-  className,
-}: {
-  label: string
-  icon: LucideIcon
-  /** Numbers count up as the card comes into view */
-  value: ReactNode
-  format?: Format
-  prefix?: string
-  unit?: string
-  note?: string
-  action?: ReactNode
-  index: number
-  /** Shown beside the value, filling the rest of the line */
-  children?: ReactNode
-  className?: string
-}) {
-  return (
-    <Card data-reveal style={revealStyle(index)} className={className}>
-      <CardHeader>
-        <CardDescription className="flex items-center gap-1.5">
-          <Icon aria-hidden="true" className="size-3.5" />
-          {label}
-        </CardDescription>
-        <CardTitle
-          className={cn(
-            "text-3xl font-semibold tracking-tight tabular-nums",
-            children && "flex items-center gap-4"
-          )}
-        >
-          <span className="shrink-0">
-            {typeof value === "number" ? (
-              <AnimatedNumber value={value} format={format} prefix={prefix} />
-            ) : (
-              value
-            )}
-            {unit && (
-              <span className="ms-1 text-sm font-normal text-muted-foreground">
-                {unit}
-              </span>
-            )}
-          </span>
-          {children && <div className="min-w-0 flex-1">{children}</div>}
-        </CardTitle>
-        {action && <CardAction>{action}</CardAction>}
-      </CardHeader>
-      {note && (
-        <CardContent className="text-muted-foreground">{note}</CardContent>
-      )}
-    </Card>
   )
 }
 
@@ -750,23 +675,32 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
       command="spotify top --limit 5"
       className="pt-12"
       action={
-        <ToggleGroup
-          aria-label="Listening period"
-          variant="outline"
-          size="sm"
-          spacing={0}
-          value={[range]}
-          onValueChange={(value) => {
-            // Ignore deselecting the active item; one period is always picked
-            if (value[0]) setRange(value[0] as SpotifyRange)
-          }}
-        >
-          {SPOTIFY_RANGES.map((value) => (
-            <ToggleGroupItem key={value} value={value}>
-              {rangeLabels[value]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/spotify"
+            className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Wrapped
+            <ArrowRightIcon className="size-3.5" />
+          </Link>
+          <ToggleGroup
+            aria-label="Listening period"
+            variant="outline"
+            size="sm"
+            spacing={0}
+            value={[range]}
+            onValueChange={(value) => {
+              // Ignore deselecting the active item; one period is always picked
+              if (value[0]) setRange(value[0] as SpotifyRange)
+            }}
+          >
+            {SPOTIFY_RANGES.map((value) => (
+              <ToggleGroupItem key={value} value={value}>
+                {rangeLabels[value]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
       }
     >
       <div className="grid gap-3 sm:grid-cols-3">
@@ -816,7 +750,20 @@ function Gaming({ stats }: { stats: GamingStats }) {
   const { platinum, gold, silver, bronze } = stats.trophies
 
   return (
-    <TerminalSection label="PlayStation" command="psn stats" className="pt-12">
+    <TerminalSection
+      label="PlayStation"
+      command="psn stats"
+      className="pt-12"
+      action={
+        <Link
+          to="/psn"
+          className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          All the stats
+          <ArrowRightIcon className="size-3.5" />
+        </Link>
+      }
+    >
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat
@@ -1270,103 +1217,6 @@ function BirthdayBadge({ daysLeft }: { daysLeft: number }) {
       {/* The tooltip only shows on hover, so the countdown is read out here too */}
       <span className="sr-only">{label}</span>
     </>
-  )
-}
-
-function RankBadge({
-  rank,
-  playedAt: at,
-}: {
-  rank: number
-  playedAt?: string
-}) {
-  // Lines up with the title, like ItemMedia, when the row has a second line
-  const className =
-    "tabular-nums group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start"
-  if (!at) {
-    return <Badge className={className}>{rank}</Badge>
-  }
-  const time = playedAt.format(new Date(at))
-  return (
-    <>
-      <Tooltip>
-        <TooltipTrigger
-          render={<Badge className={cn(className, "cursor-help")} />}
-        >
-          {rank}
-        </TooltipTrigger>
-        <TooltipContent>
-          <time dateTime={at}>{time}</time>
-        </TooltipContent>
-      </Tooltip>
-      {/* The tooltip only shows on hover, so the time is read out here too */}
-      <span className="sr-only">Played {time}</span>
-    </>
-  )
-}
-
-function TopList({
-  title,
-  icon: Icon,
-  items,
-}: {
-  title: string
-  icon: LucideIcon
-  items: Array<{
-    key: string
-    title: string
-    description?: string
-    url: string
-    image: string | null
-    /** When it was played, shown in a tooltip on the row's number */
-    playedAt?: string
-  }>
-}) {
-  return (
-    <Card data-reveal>
-      <CardHeader>
-        <CardDescription className="flex items-center gap-1.5">
-          <Icon aria-hidden="true" className="size-3.5" />
-          {title}
-        </CardDescription>
-      </CardHeader>
-      {/* Inset so each row's hover background sits inside the card's padding */}
-      <CardContent className="px-1.5">
-        <ItemGroup className="gap-0">
-          {items.map((item, index) => (
-            <li key={item.key}>
-              <Item
-                size="xs"
-                render={
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                <RankBadge rank={index + 1} playedAt={item.playedAt} />
-                <ItemMedia variant="image" className="size-8">
-                  {/* Far down the page, so fetched only as it nears the screen */}
-                  {item.image && <img src={item.image} alt="" loading="lazy" />}
-                </ItemMedia>
-                <ItemContent className="min-w-0">
-                  <ItemTitle className="max-w-full">
-                    {/* On a span, as the title is a flex box and won't show the ellipsis */}
-                    <span className="truncate">{item.title}</span>
-                  </ItemTitle>
-                  {item.description && (
-                    <ItemDescription className="truncate">
-                      {item.description}
-                    </ItemDescription>
-                  )}
-                </ItemContent>
-              </Item>
-            </li>
-          ))}
-        </ItemGroup>
-      </CardContent>
-    </Card>
   )
 }
 

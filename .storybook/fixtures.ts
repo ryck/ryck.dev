@@ -2,8 +2,12 @@ import type { FlightStats } from "../src/lib/flights"
 import type { Reading } from "../src/lib/hardcover"
 import type { HealthToday } from "../src/lib/health"
 import type { NowWatching } from "../src/lib/plex"
-import type { Game, GamingStats } from "../src/lib/psn"
-import type { NowPlaying, SpotifyStats } from "../src/lib/spotify"
+import type { Game, GamingStats, PsnStats } from "../src/lib/psn"
+import type {
+  NowPlaying,
+  SpotifyStats,
+  SpotifyWrapped,
+} from "../src/lib/spotify"
 import type { GitHubStats, NpmStats } from "../src/lib/stats"
 
 // Sample data for stories, shaped like what the site's APIs return. Images
@@ -103,6 +107,83 @@ export const gamingStats: GamingStats = {
   ].map(([title, progress]) => ({
     title: title as string,
     progress: progress as number,
+  })),
+}
+
+export const psnStats: PsnStats = {
+  hours: 4513,
+  games: 89,
+  sessions: 3130,
+  since: 2015,
+  trophyLevel: 276,
+  levelProgress: 20,
+  trophies: gamingStats.trophies,
+  completion: 43,
+  consoles: [
+    { name: "PS4", hours: 3015, games: 49 },
+    { name: "PS5", hours: 1499, games: 40 },
+  ],
+  genres: [
+    ["Action", 5342, 79],
+    ["Adventure", 1399, 39],
+    ["Role playing", 489, 18],
+    ["Shooter", 241, 4],
+    ["Puzzle", 73, 4],
+  ].map(([name, hours, games]) => ({
+    name: name as string,
+    hours: hours as number,
+    games: games as number,
+  })),
+  years: [5, 21, 7, 9, 1, 4, 6, 3, 4, 11, 7, 11].map((games, index) => ({
+    year: String(2015 + index),
+    games,
+  })),
+  progress: [17, 12, 10, 12, 4, 7, 10, 9, 8, 6, 2].map((games, index) => ({
+    range: index === 10 ? "100" : `${index * 10}–${index * 10 + 9}`,
+    games,
+  })),
+  hoursAndTrophies: [
+    ["Metal Gear Solid V: The Phantom Pain", 1162, 69],
+    ["Horizon Forbidden West", 281, 90],
+    ["Ghost of Tsushima", 123, 87],
+    ["Marvel's Wolverine", 39, 100],
+    ["Grand Theft Auto VI", 32, 8],
+    ["Well Dweller", 14, 98],
+    ["Dog Man: Mission Impawsible", 9, 26],
+    ["SlashZero", 1, 5],
+  ].map(([title, hours, progress]) => ({
+    title: title as string,
+    hours: hours as number,
+    progress: progress as number,
+  })),
+  mostPlayed: gamingStats.top,
+  mostSessions: gamingStats.top.map((played, index) => ({
+    ...played,
+    sessions: 280 - index * 40,
+  })),
+  recent: gamingStats.recent,
+  almostDone: gamingStats.almostDone.map((done) => ({ ...done, icon: art })),
+  platinums: [
+    {
+      title: "Marvel's Wolverine",
+      icon: art,
+      earnedAt: "2026-09-28T16:01:48Z",
+    },
+    { title: "Maneater", icon: art, earnedAt: "2021-11-30T10:40:32Z" },
+  ],
+  latestTrophies: [
+    ["Sneakthief", "bronze", 7],
+    ["Trust", "bronze", 58.2],
+    ["Armed to the Fangs", "gold", 28.4],
+    ["Shadow Work", "silver", 37.9],
+  ].map(([name, type, rarity], index) => ({
+    name: name as string,
+    detail: "",
+    game: index < 2 ? "Grand Theft Auto VI" : "Castlevania: Belmont's Curse",
+    type: type as PsnStats["latestTrophies"][number]["type"],
+    icon: art,
+    rarity: rarity as number,
+    earnedAt: new Date(Date.UTC(2026, 11, 7, 18 - index)).toISOString(),
   })),
 }
 
@@ -328,4 +409,47 @@ export const flightStats: FlightStats = {
       latitude: 51.89,
     },
   ],
+}
+
+export const spotifyWrapped: SpotifyWrapped = {
+  songs: 2796,
+  artists: 266,
+  albums: 2130,
+  hours: 158,
+  explicit: 5,
+  averageLength: 203,
+  oldest: { ...tracks[0]!, year: 1950 },
+  periods: [
+    { name: "4 weeks", songs: 341, artists: 20 },
+    { name: "6 months", songs: 1363, artists: 130 },
+    { name: "12 months", songs: 2796, artists: 266 },
+  ],
+  decades: [3, 5, 22, 70, 240, 520, 760, 1176].map((songs, index) => ({
+    decade: `${1950 + index * 10}s`,
+    songs,
+  })),
+  lengths: [40, 230, 700, 1110, 560, 90, 66].map((songs, minute) => ({
+    minutes: minute === 6 ? "6+" : String(minute),
+    songs,
+  })),
+  artistSongs: artists.map(({ name }, index) => ({
+    name,
+    songs: 70 - index * 9,
+  })),
+  hoursOfDay: Array.from({ length: 24 }, (_, hour) => ({
+    hour: String(hour).padStart(2, "0"),
+    plays: [8, 9, 12, 13, 17, 18, 20].includes(hour) ? (hour % 7) + 3 : 0,
+  })),
+  topSongs: tracks,
+  topArtists: artists,
+  topAlbums: tracks.map(({ title, artists: by, url, albumArt }, index) => ({
+    name: title,
+    artists: by,
+    url,
+    image: albumArt,
+    songs: 25 - index * 3,
+  })),
+  onRepeat: tracks.toReversed(),
+  rising: tracks.slice(2),
+  recent: spotifyStats.recent ?? [],
 }
