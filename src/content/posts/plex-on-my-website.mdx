@@ -1,0 +1,148 @@
+---
+title: Plex on my website
+publishedAt: '2026-12-08'
+published: true
+summary: How my Now page shows the film or episode I'm watching on Plex, or the last one I watched, from a server at home, with posters that never give away its token, a link to IMDb, and a TV that flickers while it plays.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - plex
+  - api
+lang: en
+series: Building a website in 2026
+---
+
+The [Now](/now) page has what I'm watching on [Plex](https://www.plex.tv/): the poster, the title, the episode or the year and director, and how long it is. While it's playing, a thin bar on the poster says how far in I am, and a little TV next to it flickers. When nothing's on, it's the last thing I watched. The title links to its page on IMDb.
+
+It sits between [what I'm listening to](/blog/spotify-on-my-website), [what I'm reading](/blog/kindle-on-my-website) and [what I'm playing](/blog/playstation-on-my-website).
+
+## A server at home
+
+Unlike Spotify, there's no company in the middle: Plex runs on a server at home, and the site asks it directly. It needs two things, the server's address and a token for my account, and both are environment variables, so neither is in the code:
+
+```ts
+async function plex(path: string) {
+  const { PLEX_URL: url, PLEX_TOKEN: token } = process.env
+  // …
+  return fetch(`${url}${path}`, {
+    headers: { Accept: "application/json", "X-Plex-Token": token },
+    // The server is at home; don't let a slow connection hold up the answer
+    signal: AbortSignal.timeout(5000),
+  })
+}
+```
+
+A server at home is slower and less reliable than an API run by a company, so every request gives up after five seconds. Then the card says Plex isn't answering, and the rest of the page carries on.
+
+## Mine, not the family's
+
+The family and a few friends watch on the same server, and the card is about me. So it only counts what's playing for my user, and only films and episodes, as music goes through Spotify:
+
+```ts
+data.MediaContainer.Metadata?.find(
+  (item) =>
+    item.Player?.state === "playing" &&
+    item.User?.title === PLEX_USER &&
+    isVideo(item)
+)
+```
+
+When nothing's playing, it asks the watch history instead, newest first. History doesn't know users by name, only by account ID, which for the server's owner is `1`.
+
+### History leaves things out
+
+A history entry has the title, the episode and when I watched it, but not how long it is or who directed it. Those are in the library, at the address the entry points to, so the card asks for the full details of that one entry:
+
+```ts
+// History leaves out the length and director; the library has them
+const full = last.key ? await getMetadata(last.key) : undefined
+```
+
+History doesn't keep how far in I got either, so the last thing watched shows as finished.
+
+## Posters without the token
+
+Plex serves images like everything else: from the server, with the token. An `<img>` pointing at it would put the token in the page, for anyone to copy.
+
+So the server fetches the poster itself, at the size the card needs, and hands the browser the image as a data URL, the picture's bytes written into the page:
+
+```ts
+const query = new URLSearchParams({
+  url: thumb,
+  width: String(POSTER_WIDTH),
+  height: String(POSTER_HEIGHT),
+  minSize: "1",
+})
+const response = await plex(`/photo/:/transcode?${query}`)
+// …
+return `data:${type};base64,${bytes.toString("base64")}`
+```
+
+The poster shows at 44 by 66 pixels, and Plex resizes it to twice that, 88 by 132, so it's sharp on a retina screen and only a few kilobytes. The browser never talks to the server at home at all.
+
+## Films and episodes
+
+A film and an episode are described differently. A film is its title, with the year and director underneath, like "2019 · Rob Letterman". An episode is named after the show, with the season, episode and its title underneath, like "S2 E3 · Who Is Alive?", and the show's poster rather than the episode's still.
+
+The third line is how long it is, "1h 44m", or "52m" under an hour.
+
+## A link to IMDb
+
+Plex knows each film and show on other sites too, but only says so when asked, with `includeGuids=1`. Then the details come with a list like this:
+
+```json
+[
+  { "id": "imdb://tt5884052" },
+  { "id": "tmdb://447404" },
+  { "id": "tvdb://3130" }
+]
+```
+
+I went with IMDb, which has films and shows. [Letterboxd](https://letterboxd.com/) would be nicer for films, but it doesn't do TV.
+
+An episode has IDs of its own, but the card is named after the show, so the link should be the show's. That's one more request, for the show's details:
+
+```ts
+/** The IMDb page, of the show for an episode, as the card is named after it. */
+async function imdbUrl(item: Session) {
+  const guids =
+    item.type === "episode"
+      ? item.grandparentKey && (await getMetadata(item.grandparentKey))?.Guid
+      : (item.Guid ?? (item.key && (await getMetadata(item.key))?.Guid))
+  const imdb = guids && guids.find(({ id }) => id.startsWith("imdb://"))
+  return imdb ? `https://www.imdb.com/title/${imdb.id.slice(7)}/` : null
+}
+```
+
+A home video, or anything Plex couldn't match, has no IMDb ID. Then the link is an IMDb search for the title, the same way the [PlayStation card](/blog/playstation-on-my-website#the-same-game-under-different-ids) searches the store when it can't find the game.
+
+## A TV that flickers
+
+Spotify has an equalizer, the book has a page that turns, and the game has buttons being pressed. Plex has a TV whose screen flickers, like the light from a film in a dark room.
+
+Plex doesn't share the picture, so the flicker is random, a new brightness every 140 milliseconds:
+
+```ts
+const interval = setInterval(() => {
+  screenRef.current?.style.setProperty(
+    "opacity",
+    String(0.25 + Math.random() * 0.6)
+  )
+}, FLICKER_INTERVAL)
+```
+
+It's [Lucide's TV](https://lucide.dev/icons/tv) with its screen filled in. Like the others, it's `aria-hidden`, and with [less motion](/blog/light-dark-and-less-motion) turned on it stays lit instead.
+
+## Fifteen seconds of caching
+
+The page asks again every 30 seconds while it's open. The answer is cached by Vercel's CDN for 15 seconds, so however many people have the page open, the server at home hears from the site a few times a minute at most. A failed answer isn't cached, so when the server comes back, the card does too.
+
+## What I learnt
+
+- **A server at home needs a timeout.** It's slower and less reliable than an API, so five seconds and give up, rather than hold the whole page.
+- **Keep the token on the server.** Fetching the poster on the server and sending it as a data URL means the page never has an address that needs the token.
+- **History isn't the whole story.** It says what was watched, not how long it was, so ask the library for the rest.
+- **Ask for the IDs.** Plex knows IMDb, TMDB and TVDB, but only with `includeGuids=1`.
+- **Link what the card names.** An episode's card is named after the show, so it links to the show.
