@@ -14,9 +14,9 @@ lang: en
 series: Building a website in 2026
 ---
 
-The [Stats](/stats) page now has a Flights section: how many flights I've taken, how far, how long in the air, the airports, airlines and countries, my most flown routes, and a map of every route. The numbers come from [Flighty](https://www.flightyapp.com/), the app I use to track every flight.
+The [Stats](/stats) page now has a Flights section: how many flights I've taken, how far, how long in the air, the airports, airlines and countries, my most flown routes, and a map of every route. The numbers come from [Flighty](https://flighty.com/), the app I use to track every flight.
 
-It works a lot like the [Apple Health numbers](/blog/apple-health-on-my-website): a token-protected POST, one private file in [Vercel Blob](https://vercel.com/docs/vercel-blob), and a cache tag to clear. The difference is where the data comes from. Flighty has no API and no export, so this time I had to go and get it myself.
+It works a lot like the [Apple Health numbers](/blog/apple-health-on-my-website): a token-protected POST, one private file in [Vercel Blob](https://vercel.com/docs/vercel-blob), and a cache tag to clear. The difference is where the data comes from. Flighty has no API and no export, so this time I had to go and get it myself. Where all the site's live data comes from is in the [colophon](/blog/colophon-v2026#live-data).
 
 ## Where Flighty keeps your flights
 
