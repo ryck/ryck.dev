@@ -39,6 +39,7 @@ export function WatchingCard({
           )}
         </ItemMedia>
       }
+      link={<a href={show.url} target="_blank" rel="noopener noreferrer" />}
       title={show.title}
       details={show.details}
       extra={[show.runtime]}

@@ -10,6 +10,8 @@ export type NowWatching = {
   runtime: string | null
   /** How far in, from 0 to 1. */
   progress: number
+  /** Its IMDb page, or the show's for an episode, or else a search for it. */
+  url: string
 }
 
 // The Plex account whose sessions count; family and friends share the server.
@@ -31,6 +33,10 @@ type Session = {
   originallyAvailableAt?: string
   /** Where its full details are, like "/library/metadata/4474". */
   key?: string
+  /** Where the show's details are, for an episode. */
+  grandparentKey?: string
+  /** IDs on other sites, like "imdb://tt5884052"; with includeGuids only. */
+  Guid?: Array<{ id: string }>
   /** When it was watched, in seconds; history only. */
   viewedAt?: number
   thumb?: string
@@ -73,6 +79,26 @@ async function getPoster(thumb: string) {
   return `data:${type};base64,${bytes.toString("base64")}`
 }
 
+/** Its full details from the library, with its IDs on other sites. */
+async function getMetadata(key: string) {
+  const response = await plex(`${key}?includeGuids=1`)
+  if (!response?.ok) return undefined
+  const data = (await response.json()) as {
+    MediaContainer: { Metadata?: Array<Session> }
+  }
+  return data.MediaContainer.Metadata?.[0]
+}
+
+/** The IMDb page, of the show for an episode, as the card is named after it. */
+async function imdbUrl(item: Session) {
+  const guids =
+    item.type === "episode"
+      ? item.grandparentKey && (await getMetadata(item.grandparentKey))?.Guid
+      : (item.Guid ?? (item.key && (await getMetadata(item.key))?.Guid))
+  const imdb = guids && guids.find(({ id }) => id.startsWith("imdb://"))
+  return imdb ? `https://www.imdb.com/title/${imdb.id.slice(7)}/` : null
+}
+
 function describe(session: Session) {
   if (session.type === "episode") {
     const episode = [
@@ -112,10 +138,15 @@ function runtime(ms: number) {
 
 async function toWatching(session: Session): Promise<NowWatching> {
   const { title, details, thumb } = describe(session)
+  const [poster, url] = await Promise.all([
+    thumb ? getPoster(thumb).catch(() => null) : null,
+    imdbUrl(session).catch(() => null),
+  ])
   return {
     title,
     details,
-    poster: thumb ? await getPoster(thumb).catch(() => null) : null,
+    poster,
+    url: url ?? `https://www.imdb.com/find/?q=${encodeURIComponent(title)}`,
     runtime: session.duration ? runtime(session.duration) : null,
     progress:
       session.duration && session.viewOffset
@@ -168,14 +199,7 @@ export const getWatching = createServerFn({ method: "GET" }).handler(
       const last = data.MediaContainer.Metadata?.find(isVideo)
       if (!last?.viewedAt) return null
       // History leaves out the length and director; the library has them
-      const details = last.key ? await plex(last.key) : null
-      const full = details?.ok
-        ? (
-            (await details.json()) as {
-              MediaContainer: { Metadata?: Array<Session> }
-            }
-          ).MediaContainer.Metadata?.[0]
-        : undefined
+      const full = last.key ? await getMetadata(last.key) : undefined
       return {
         ...(await toWatching({ ...last, ...full })),
         // It was finished, or as far as it got isn't in the history
