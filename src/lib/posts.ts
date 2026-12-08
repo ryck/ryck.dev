@@ -3,6 +3,7 @@ import { HIDDEN_POST_SLUGS } from "@/content/hidden-posts"
 import { onThisDay } from "@/lib/on-this-day"
 import type { PostHeading } from "@/lib/mdx/headings"
 import { relatedPosts } from "@/lib/related-posts"
+import { suggestPostsFrom } from "@/lib/suggest-posts"
 import { seriesOf } from "@/lib/series"
 
 type Frontmatter = {
@@ -235,58 +236,7 @@ export function getBlogStats() {
   }
 }
 
-// Words in an old or mistyped URL that say nothing about which post it meant
-const ignoredWords = new Set(
-  "blog www html htm php index category categories tag tags page post posts the and for with".split(
-    " "
-  )
-)
-
-/** Lowercase words without accents, minus numbers and filler. */
-function words(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(
-      (word) =>
-        word.length >= 3 && !/^\d+$/.test(word) && !ignoredWords.has(word)
-    )
-}
-
-/**
- * Posts sharing the most words with a URL path, best match first, and the
- * path's words that they matched on, in the path's order.
- */
+/** Posts that match a missing page's URL; see suggestPostsFrom. */
 export function suggestPosts(path: string, limit = 3) {
-  let decoded = path
-  try {
-    decoded = decodeURIComponent(path)
-  } catch {
-    // Malformed escapes; the raw path still has words in it
-  }
-  const wanted = new Set(words(decoded))
-
-  const suggestions = posts
-    .map((post) => {
-      const matched = new Set(
-        [...words(post.slug), ...words(post.title)].filter((word) =>
-          wanted.has(word)
-        )
-      )
-      return { post, matched }
-    })
-    .filter(({ matched }) => matched.size > 0)
-    // Stable sort, so equal scores stay newest first
-    .toSorted((a, b) => b.matched.size - a.matched.size)
-    .slice(0, limit)
-
-  const matched = new Set(
-    suggestions.flatMap((suggestion) => [...suggestion.matched])
-  )
-  return {
-    posts: suggestions.map(({ post }) => post),
-    words: [...wanted].filter((word) => matched.has(word)),
-  }
+  return suggestPostsFrom(path, posts, limit)
 }
