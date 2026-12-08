@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import {
   AudioLinesIcon,
-  CalendarClockIcon,
   ClockIcon,
   DiscAlbumIcon,
   HistoryIcon,
@@ -28,6 +27,7 @@ import {
 } from "@/components/spotify-charts"
 import { Stat, TopList } from "@/components/stat-cards"
 import { TerminalSection, slug } from "@/components/terminal"
+import { Unavailable } from "@/components/unavailable"
 import { Badge } from "@/components/ui/badge"
 import { site } from "@/content/site"
 import { shareMeta } from "@/lib/og"
@@ -301,10 +301,7 @@ function Spotify() {
           </PageContentsBody>
         </>
       ) : (
-        <p className="flex items-center gap-2 pt-8 text-muted-foreground">
-          <CalendarClockIcon aria-hidden="true" className="size-4" />
-          Spotify numbers are unavailable right now.
-        </p>
+        <Unavailable source="Spotify" className="py-16" />
       )}
     </main>
   )

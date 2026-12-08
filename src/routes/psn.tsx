@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router"
 import type { Format } from "@number-flow/react"
 import {
   AwardIcon,
-  CalendarClockIcon,
   ChartPieIcon,
   Gamepad2Icon,
   HistoryIcon,
@@ -30,6 +29,7 @@ import {
 } from "@/components/psn-charts"
 import { Stat, TopList } from "@/components/stat-cards"
 import { TerminalSection, slug } from "@/components/terminal"
+import { Unavailable } from "@/components/unavailable"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -289,10 +289,7 @@ function Psn() {
           </PageContentsBody>
         </>
       ) : (
-        <p className="flex items-center gap-2 pt-8 text-muted-foreground">
-          <CalendarClockIcon aria-hidden="true" className="size-4" />
-          PlayStation numbers are unavailable right now.
-        </p>
+        <Unavailable source="PlayStation" className="py-16" />
       )}
     </main>
   )

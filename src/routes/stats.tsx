@@ -89,6 +89,7 @@ import {
   usePageContents,
 } from "@/components/page-contents"
 import { TerminalSection, slug } from "@/components/terminal"
+import { Unavailable } from "@/components/unavailable"
 import {
   Card,
   CardAction,
@@ -1485,9 +1486,7 @@ function Stats() {
               </div>
             </div>
           ) : (
-            <p className="text-muted-foreground">
-              GitHub numbers are unavailable right now.
-            </p>
+            <Unavailable source="GitHub" />
           )}
         </TerminalSection>
 
