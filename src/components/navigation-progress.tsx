@@ -30,8 +30,8 @@ export function NavigationProgress() {
   return (
     <LoadingBar
       ref={bar}
-      // Blue, so it isn't taken for the reading bar, which is amber
-      color="var(--syntax-path)"
+      // The text colour, so it isn't taken for the reading bar, which is amber
+      color="var(--foreground)"
       height={2}
       shadow={false}
       waitingTime={200}
