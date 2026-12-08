@@ -45,7 +45,7 @@ export const nowWatching: NowWatching = {
   poster: art,
   runtime: "52m",
   progress: 0.4,
-  url: "https://www.imdb.com/title/tt11280740/",
+  url: "https://thetvdb.com/dereferrer/series/371980",
 }
 
 export const reading: Reading = {

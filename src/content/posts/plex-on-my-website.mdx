@@ -2,7 +2,7 @@
 title: Plex on my website
 publishedAt: '2026-12-08'
 published: true
-summary: How my Now page shows the film or episode I'm watching on Plex, or the last one I watched, from a server at home, with posters that never give away its token, a link to IMDb, and a TV that flickers while it plays.
+summary: How my Now page shows the film or episode I'm watching on Plex, or the last one I watched, from a server at home, with posters that never give away its token, links to TMDB and TVDB, and a TV that flickers while it plays.
 categories:
   - Internet
   - Personal
@@ -14,7 +14,7 @@ lang: en
 series: Building a website in 2026
 ---
 
-The [Now](/now) page has what I'm watching on [Plex](https://www.plex.tv/): the poster, the title, the episode or the year and director, and how long it is. While it's playing, a thin bar on the poster says how far in I am, and a little TV next to it flickers. When nothing's on, it's the last thing I watched. The title links to its page on IMDb.
+The [Now](/now) page has what I'm watching on [Plex](https://www.plex.tv/): the poster, the title, the episode or the year and director, and how long it is. While it's playing, a thin bar on the poster says how far in I am, and a little TV next to it flickers. When nothing's on, it's the last thing I watched. The title links to the film on TMDB, or the show on TVDB.
 
 It sits between [what I'm listening to](/blog/spotify-on-my-website), [what I'm reading](/blog/kindle-on-my-website) and [what I'm playing](/blog/playstation-on-my-website).
 
@@ -88,7 +88,7 @@ A film and an episode are described differently. A film is its title, with the y
 
 The third line is how long it is, "1h 44m", or "52m" under an hour.
 
-## A link to IMDb
+## Links to TMDB and TVDB
 
 Plex knows each film and show on other sites too, but only says so when asked, with `includeGuids=1`. Then the details come with a list like this:
 
@@ -100,23 +100,39 @@ Plex knows each film and show on other sites too, but only says so when asked, w
 ]
 ```
 
-I went with IMDb, which has films and shows. [Letterboxd](https://letterboxd.com/) would be nicer for films, but it doesn't do TV.
+Each site is best at one thing: [TMDB](https://www.themoviedb.org/) started with films, and [TVDB](https://thetvdb.com/) is all TV, down to every episode. So a film links to TMDB and a show to TVDB. IMDb has both, so it's the fallback when Plex doesn't know the first one. [Letterboxd](https://letterboxd.com/) would be nicer for films, but it doesn't do TV.
+
+The sites for each, best first:
+
+```ts
+const pages = {
+  movie: {
+    tmdb: (id: string) => `https://www.themoviedb.org/movie/${id}`,
+    imdb: (id: string) => `https://www.imdb.com/title/${id}/`,
+  },
+  show: {
+    tvdb: (id: string) => `https://thetvdb.com/dereferrer/series/${id}`,
+    imdb: (id: string) => `https://www.imdb.com/title/${id}/`,
+  },
+}
+```
+
+TVDB's pages are named, like `/series/beat-shazam`, not numbered, but `/dereferrer/series/` and the number sends you to the right one.
 
 An episode has IDs of its own, but the card is named after the show, so the link should be the show's. That's one more request, for the show's details:
 
 ```ts
-/** The IMDb page, of the show for an episode, as the card is named after it. */
-async function imdbUrl(item: Session) {
-  const guids =
-    item.type === "episode"
-      ? item.grandparentKey && (await getMetadata(item.grandparentKey))?.Guid
-      : (item.Guid ?? (item.key && (await getMetadata(item.key))?.Guid))
-  const imdb = guids && guids.find(({ id }) => id.startsWith("imdb://"))
-  return imdb ? `https://www.imdb.com/title/${imdb.id.slice(7)}/` : null
+const guids = episode
+  ? item.grandparentKey && (await getMetadata(item.grandparentKey))?.Guid
+  : (item.Guid ?? (item.key && (await getMetadata(item.key))?.Guid))
+if (!guids) return null
+for (const [site, page] of Object.entries(pages[episode ? "show" : "movie"])) {
+  const guid = guids.find(({ id }) => id.startsWith(`${site}://`))
+  if (guid) return page(guid.id.slice(site.length + 3))
 }
 ```
 
-A home video, or anything Plex couldn't match, has no IMDb ID. Then the link is an IMDb search for the title, the same way the [PlayStation card](/blog/playstation-on-my-website#the-same-game-under-different-ids) searches the store when it can't find the game.
+A home video, or anything Plex couldn't match, has no IDs at all. Then the link is an IMDb search for the title, the same way the [PlayStation card](/blog/playstation-on-my-website#the-same-game-under-different-ids) searches the store when it can't find the game.
 
 ## A TV that flickers
 
@@ -145,4 +161,5 @@ The page asks again every 30 seconds while it's open. The answer is cached by Ve
 - **Keep the token on the server.** Fetching the poster on the server and sending it as a data URL means the page never has an address that needs the token.
 - **History isn't the whole story.** It says what was watched, not how long it was, so ask the library for the rest.
 - **Ask for the IDs.** Plex knows IMDb, TMDB and TVDB, but only with `includeGuids=1`.
+- **Link to the site that knows it best.** TMDB for films, TVDB for shows, and IMDb, which has both, for when the others are missing.
 - **Link what the card names.** An episode's card is named after the show, so it links to the show.

@@ -10,7 +10,7 @@ export type NowWatching = {
   runtime: string | null
   /** How far in, from 0 to 1. */
   progress: number
-  /** Its IMDb page, or the show's for an episode, or else a search for it. */
+  /** Its TMDB page, the show's TVDB page for an episode, or else IMDb's page or search. */
   url: string
 }
 
@@ -89,14 +89,33 @@ async function getMetadata(key: string) {
   return data.MediaContainer.Metadata?.[0]
 }
 
-/** The IMDb page, of the show for an episode, as the card is named after it. */
-async function imdbUrl(item: Session) {
-  const guids =
-    item.type === "episode"
-      ? item.grandparentKey && (await getMetadata(item.grandparentKey))?.Guid
-      : (item.Guid ?? (item.key && (await getMetadata(item.key))?.Guid))
-  const imdb = guids && guids.find(({ id }) => id.startsWith("imdb://"))
-  return imdb ? `https://www.imdb.com/title/${imdb.id.slice(7)}/` : null
+// Where an ID on each site has its page, best first: TMDB for films, TVDB for
+// shows, and IMDb, which has both, when Plex doesn't know the other
+const pages = {
+  movie: {
+    tmdb: (id: string) => `https://www.themoviedb.org/movie/${id}`,
+    imdb: (id: string) => `https://www.imdb.com/title/${id}/`,
+  },
+  show: {
+    tvdb: (id: string) => `https://thetvdb.com/dereferrer/series/${id}`,
+    imdb: (id: string) => `https://www.imdb.com/title/${id}/`,
+  },
+}
+
+/** Its page on TMDB, or the show's on TVDB for an episode, as the card is named after it. */
+async function pageUrl(item: Session) {
+  const episode = item.type === "episode"
+  const guids = episode
+    ? item.grandparentKey && (await getMetadata(item.grandparentKey))?.Guid
+    : (item.Guid ?? (item.key && (await getMetadata(item.key))?.Guid))
+  if (!guids) return null
+  for (const [site, page] of Object.entries(
+    pages[episode ? "show" : "movie"]
+  )) {
+    const guid = guids.find(({ id }) => id.startsWith(`${site}://`))
+    if (guid) return page(guid.id.slice(site.length + 3))
+  }
+  return null
 }
 
 function describe(session: Session) {
@@ -140,7 +159,7 @@ async function toWatching(session: Session): Promise<NowWatching> {
   const { title, details, thumb } = describe(session)
   const [poster, url] = await Promise.all([
     thumb ? getPoster(thumb).catch(() => null) : null,
-    imdbUrl(session).catch(() => null),
+    pageUrl(session).catch(() => null),
   ])
   return {
     title,
