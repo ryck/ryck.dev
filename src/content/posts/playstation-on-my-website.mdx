@@ -170,7 +170,7 @@ It's [Lucide's gamepad](https://lucide.dev/icons/gamepad-2), drawn inline so the
 
 ## And on /stats
 
-The same played list, all of it this time, makes a PlayStation section on the [Stats](/stats) page: hours played, how many games, my trophy level and trophies, the five games I've played most, and how the hours split between PS4 and PS5.
+The same played list, all of it this time, makes a PlayStation section on the [Stats](/stats) page: hours played, how many games, my trophy level and trophies, and three lists: the five games I've played most, the five I've played last, and the five I'm closest to finishing.
 
 The list is every title, with the time spent in each, so the totals are a sum. It counts apps too, like Netflix, so only the two game categories are kept:
 
@@ -181,11 +181,22 @@ const games = titles
   .map((title) => ({
     // …
     hours: Math.round(hoursOf(title.playDuration)),
+    playedAt: title.lastPlayedDateTime,
   }))
-  .toSorted((a, b) => b.hours - a.hours)
 ```
 
-The trophies come from one more call, `getUserTrophyProfileSummary`, which has the level and how many of each kind I've earned. Totals like these move by a few hours a day at most, so they're cached for an hour.
+The most played and the last played are the same games, sorted two ways.
+
+The trophies come from two more calls. `getUserTrophyProfileSummary` has the level and how many of each kind I've earned. `getUserTitles` has every game's trophy list, with how much of it I've earned, so the games with the most, short of all of them, are the ones closest to a platinum:
+
+```ts
+almostDone: trophyTitles.trophyTitles
+  .filter(({ progress }) => progress < 100)
+  .toSorted((a, b) => b.progress - a.progress)
+  .slice(0, LIST_SIZE)
+```
+
+Well Dweller is at 98%. Totals like these move by a few hours a day at most, so they're cached for an hour.
 
 What PSN doesn't keep is when those hours were played: it has a total for each game, not a history. So there's no "this week" or calendar of play, unless I start saving the totals every day myself.
 

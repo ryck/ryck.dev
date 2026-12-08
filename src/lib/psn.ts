@@ -6,6 +6,7 @@ import {
   exchangeRefreshTokenForAuthTokens,
   getBasicPresence,
   getUserPlayedGames,
+  getUserTitles,
   getUserTrophyProfileSummary,
 } from "psn-api"
 
@@ -124,17 +125,25 @@ export type GamingStats = {
   games: number
   trophyLevel: number
   trophies: { bronze: number; silver: number; gold: number; platinum: number }
-  /** Games and hours on each console, most played first */
-  consoles: Array<{ name: string; games: number; hours: number }>
   /** The most played games, most hours first */
-  top: Array<{
-    title: string
-    console: string
-    cover: string | null
-    url: string
-    hours: number
-  }>
+  top: Array<PlayedGame>
+  /** The last games played, latest first */
+  recent: Array<PlayedGame>
+  /** The unfinished games with the most trophies earned, as a percentage */
+  almostDone: Array<{ title: string; progress: number }>
 }
+
+type PlayedGame = {
+  title: string
+  console: string
+  cover: string | null
+  url: string
+  hours: number
+  playedAt: string
+}
+
+// How many games each list shows
+const LIST_SIZE = 5
 
 // Enough for every game in one or two pages
 const PAGE_SIZE = 200
@@ -149,8 +158,9 @@ export const getGamingStats = createServerFn({ method: "GET" }).handler(
     try {
       const auth = await authorize()
       if (!auth) return null
-      const [summary, titles] = await Promise.all([
+      const [summary, trophyTitles, titles] = await Promise.all([
         getUserTrophyProfileSummary(auth, "me"),
+        getUserTitles(auth, "me", { limit: PAGE_SIZE }),
         (async () => {
           const all = []
           for (let offset = 0; ; offset += PAGE_SIZE) {
@@ -174,25 +184,26 @@ export const getGamingStats = createServerFn({ method: "GET" }).handler(
           cover: title.imageUrl ? `${title.imageUrl}?w=${COVER_WIDTH}` : null,
           url: `https://store.playstation.com/concept/${title.concept.id}`,
           hours: Math.round(hoursOf(title.playDuration)),
+          playedAt: title.lastPlayedDateTime,
         }))
-        .toSorted((a, b) => b.hours - a.hours)
-      const byConsole = Object.values(consoles).map((name) => {
-        const own = games.filter((game) => game.console === name)
-        return {
-          name,
-          games: own.length,
-          hours: own.reduce((total, game) => total + game.hours, 0),
-        }
-      })
       return {
         hours: games.reduce((total, game) => total + game.hours, 0),
         games: games.length,
         trophyLevel: Number(summary.trophyLevel),
         trophies: summary.earnedTrophies,
-        consoles: byConsole
-          .filter((platform) => platform.games > 0)
-          .toSorted((a, b) => b.hours - a.hours),
-        top: games.slice(0, 5),
+        top: games.toSorted((a, b) => b.hours - a.hours).slice(0, LIST_SIZE),
+        recent: games
+          .toSorted((a, b) => b.playedAt.localeCompare(a.playedAt))
+          .slice(0, LIST_SIZE),
+        almostDone: trophyTitles.trophyTitles
+          .filter(({ progress }) => progress < 100)
+          .toSorted((a, b) => b.progress - a.progress)
+          .slice(0, LIST_SIZE)
+          .map(({ trophyTitleName, progress }) => ({
+            // Some lists are named like "Well Dweller Trophies"
+            title: trophyTitleName.replace(/ Trophies$/, ""),
+            progress,
+          })),
       }
     } catch (error) {
       console.warn("PSN stats:", error instanceof Error ? error.message : error)

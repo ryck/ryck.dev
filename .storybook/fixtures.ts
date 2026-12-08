@@ -75,23 +75,51 @@ export const gamingStats: GamingStats = {
   games: 89,
   trophyLevel: 276,
   trophies: { bronze: 1603, silver: 432, gold: 129, platinum: 2 },
-  consoles: [
-    { name: "PS4", games: 49, hours: 3015 },
-    { name: "PS5", games: 40, hours: 1498 },
-  ],
   top: [
     ["Metal Gear Solid V: The Phantom Pain", "PS4", 1162],
     ["Horizon Forbidden West", "PS5", 281],
     ["Galak-Z", "PS4", 234],
     ["Just Cause 3", "PS4", 146],
     ["Enter the Gungeon", "PS4", 146],
-  ].map(([title, console, hours]) => ({
+  ].map(([title, console, hours], index) =>
+    playedGame(title as string, console as string, hours as number, index + 10)
+  ),
+  recent: [
+    ["Grand Theft Auto VI", "PS5", 31],
+    ["Castlevania: Belmont's Curse", "PS5", 12],
+    ["Galak-Z", "PS4", 234],
+    ["Marvel's Wolverine", "PS5", 24],
+    ["Well Dweller", "PS5", 9],
+  ].map(([title, console, hours], index) =>
+    playedGame(title as string, console as string, hours as number, index)
+  ),
+  almostDone: [
+    ["Well Dweller", 98],
+    ["Marvel's Spider-Man 2", 94],
+    ["God of War Ragnarök", 92],
+    ["Marvel's Spider-Man: Miles Morales", 91],
+    ["Marvel's Spider-Man", 91],
+  ].map(([title, progress]) => ({
     title: title as string,
-    console: console as string,
+    progress: progress as number,
+  })),
+}
+
+/** A played game for the lists, last played a few days apart. */
+function playedGame(
+  title: string,
+  console: string,
+  hours: number,
+  daysAgo: number
+) {
+  return {
+    title,
+    console,
     cover: art,
     url: `https://store.playstation.com/search/${encodeURIComponent(title)}`,
-    hours: hours as number,
-  })),
+    hours,
+    playedAt: new Date(Date.UTC(2026, 11, 7 - daysAgo * 3, 21)).toISOString(),
+  }
 }
 
 export const gitHubStats: GitHubStats = {

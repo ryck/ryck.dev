@@ -814,13 +814,6 @@ const grouped = new Intl.NumberFormat("en-GB")
 
 function Gaming({ stats }: { stats: GamingStats }) {
   const { platinum, gold, silver, bronze } = stats.trophies
-  const trophies = [
-    { label: "Platinum", count: platinum, className: "text-sky-400" },
-    { label: "Gold", count: gold, className: "text-yellow-500" },
-    { label: "Silver", count: silver, className: "text-zinc-400" },
-    { label: "Bronze", count: bronze, className: "text-amber-700" },
-  ]
-  const mostHours = stats.consoles[0]?.hours ?? 0
 
   return (
     <TerminalSection label="PlayStation" command="psn stats" className="pt-12">
@@ -864,53 +857,34 @@ function Gaming({ stats }: { stats: GamingStats }) {
               image: game.cover,
             }))}
           />
+          <TopList
+            title="Recently played"
+            icon={HistoryIcon}
+            items={stats.recent.map((game) => ({
+              key: `${game.url}-${game.console}`,
+              title: game.title,
+              description: `${game.console} · ${grouped.format(game.hours)}h`,
+              url: game.url,
+              image: game.cover,
+              playedAt: game.playedAt,
+            }))}
+          />
           <Card data-reveal>
             <CardHeader>
               <CardDescription className="flex items-center gap-1.5">
                 <TrophyIcon aria-hidden="true" className="size-3.5" />
-                Trophies
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <dl className="flex flex-col gap-3">
-                {trophies.map(({ label, count, className }) => (
-                  <div key={label} className="flex items-center gap-2">
-                    <TrophyIcon
-                      aria-hidden="true"
-                      className={cn("size-4 shrink-0", className)}
-                    />
-                    <dt className="flex-1 text-sm">{label}</dt>
-                    <dd>
-                      <Badge variant="secondary" className="tabular-nums">
-                        {grouped.format(count)}
-                      </Badge>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </CardContent>
-          </Card>
-          <Card data-reveal>
-            <CardHeader>
-              <CardDescription className="flex items-center gap-1.5">
-                <Gamepad2Icon aria-hidden="true" className="size-3.5" />
-                Consoles
+                Almost platinum
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {stats.consoles.map(({ name, games, hours }) => (
+              {stats.almostDone.map(({ title, progress }) => (
                 <Meter
-                  key={name}
-                  value={hours}
-                  max={mostHours}
-                  getAriaValueText={() =>
-                    `${grouped.format(hours)} hours over ${games} games`
-                  }
+                  key={title}
+                  value={progress}
+                  getAriaValueText={() => `${progress}% of the trophies`}
                 >
-                  <MeterLabel className="truncate">
-                    {name} · {games} games
-                  </MeterLabel>
-                  <MeterValue>{() => `${grouped.format(hours)}h`}</MeterValue>
+                  <MeterLabel className="truncate">{title}</MeterLabel>
+                  <MeterValue>{() => `${progress}%`}</MeterValue>
                 </Meter>
               ))}
             </CardContent>
