@@ -13,8 +13,10 @@ import {
   ExternalLinkIcon,
   FileTextIcon,
   Gamepad2Icon,
+  PlaneIcon,
   SearchIcon,
   SunMoonIcon,
+  TvIcon,
   ContactRoundIcon,
   KeyboardIcon,
 } from "lucide-react"
@@ -112,16 +114,28 @@ export function CommandMenu() {
                 })}
                 {/* Not in the header: only here, and linked from Stats */}
                 <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/psn" }))}
+                  onSelect={() => run(() => navigate({ to: "/stats/psn" }))}
                 >
                   <Gamepad2Icon />
                   PlayStation
                 </CommandItem>
                 <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/spotify" }))}
+                  onSelect={() => run(() => navigate({ to: "/stats/music" }))}
                 >
                   <AudioLinesIcon />
-                  Spotify
+                  Music
+                </CommandItem>
+                <CommandItem
+                  onSelect={() => run(() => navigate({ to: "/stats/flights" }))}
+                >
+                  <PlaneIcon />
+                  Flights
+                </CommandItem>
+                <CommandItem
+                  onSelect={() => run(() => navigate({ to: "/stats/plex" }))}
+                >
+                  <TvIcon />
+                  Plex
                 </CommandItem>
               </CommandGroup>
               <CommandSeparator />

@@ -67,7 +67,7 @@ export function ReadingCard({ book, live }: { book: Reading; live: boolean }) {
  * An open book turning a page every few seconds, like someone reading: over
  * to the left, a moment there, and back again.
  * Hardcover only hears about pages now and then, so the timing is made up,
- * like Spotify's equalizer, and the page stays put with reduced motion.
+ * and the page stays put with reduced motion.
  */
 function PageTurn() {
   const pageRef = useRef<SVGPathElement>(null)

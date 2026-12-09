@@ -37,17 +37,17 @@ import type { SpotifyTopTrack, SpotifyWrapped } from "@/lib/spotify"
 const description =
   "My year in music, Wrapped style: top songs, artists and albums, decades, song lengths and when I listen, from Spotify."
 
-export const Route = createFileRoute("/spotify")({
+export const Route = createFileRoute("/stats/music")({
   loader: async () => ({ wrapped: await getSpotifyWrapped() }),
   head: () => ({
     meta: [
       ...shareMeta({
-        title: "Spotify",
+        title: "Music",
         description,
-        meta: "ryck.dev/spotify",
-        path: "/spotify",
+        meta: "ryck.dev/stats/music",
+        path: "/stats/music",
       }),
-      { title: `Spotify - ${site.brand}` },
+      { title: `Music - ${site.brand}` },
       { name: "description", content: description },
     ],
   }),
@@ -282,11 +282,12 @@ function Spotify() {
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
-        <h1 className="text-4xl font-semibold tracking-tight">Spotify</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">Music</h1>
         <p className="text-base text-muted-foreground">
-          My year in music, Wrapped style. Spotify only shares its rankings for
-          about the last 12 months, so that's the year. The charts and averages
-          are from my top 500 songs.
+          My year in music, Wrapped style. The numbers come from Spotify, where
+          I do most of my listening. It only shares its rankings for about the
+          last 12 months, so that's the year. The charts and averages are from
+          my top 500 songs.
         </p>
       </section>
 

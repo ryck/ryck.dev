@@ -51,6 +51,63 @@ describe("parseFlights", () => {
     expect(parsed?.topRoutes).toEqual([{ route: "LHR ⇄ MAD", count: 5 }])
   })
 
+  it("keeps the details, and only their known fields", () => {
+    const details = {
+      passport: [
+        {
+          year: "2019",
+          flights: 12,
+          distanceKm: 18_400,
+          minutes: 1860,
+          airports: [{ iata: "LHR", code: "GB", count: 8 }],
+          airlines: [{ label: "Iberia", count: 12 }],
+          countries: ["GB", "ES"],
+          mainAirport: {
+            iata: "LHR",
+            code: "GB",
+            count: 8,
+            destinations: [{ iata: "MAD", code: "ES", count: 5 }],
+          },
+          routes: [{ from: "LHR", to: "MAD", count: 5, type: "international" }],
+        },
+      ],
+      years: [{ label: "2019", count: 12 }],
+      distanceByYear: [{ label: "2019", count: 18_400 }],
+      months: [{ label: "Jan", count: 12 }],
+      weekdays: [{ label: "Mon", count: 12 }],
+      hours: [{ label: "09", count: 12 }],
+      distances: [{ label: "0–500", count: 12 }],
+      delays: [{ label: "On time", count: 12 }],
+      averageDelay: -3,
+      aircraft: [{ label: "Airbus A320", count: 12 }],
+      manufacturers: [{ label: "Airbus", count: 12 }],
+      alliances: [{ label: "None", count: 12 }],
+      airlines: [{ label: "Iberia", count: 12 }],
+      airports: [{ label: "LHR · London", count: 12 }],
+      longest: { route: "London → Madrid", distanceKm: 1264, minutes: 140 },
+      shortest: null,
+    }
+    expect(parseFlights({ ...body, details })?.details).toEqual(details)
+    expect(
+      parseFlights({
+        ...body,
+        details: { ...details, longest: { ...details.longest, date: "x" } },
+      })?.details?.longest
+    ).toEqual(details.longest)
+    expect(parseFlights({ ...body, details: { ...details, years: 1 } })).toBe(
+      null
+    )
+    expect(
+      parseFlights({
+        ...body,
+        details: {
+          ...details,
+          passport: [{ ...details.passport[0], countries: [1] }],
+        },
+      })
+    ).toBe(null)
+  })
+
   it("accepts no first year", () => {
     expect(parseFlights({ ...body, since: null })?.since).toBeNull()
   })

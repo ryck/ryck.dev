@@ -32,8 +32,7 @@ export function GamingCard({ game }: { game: Game }) {
 
 /**
  * A gamepad with its buttons being pressed. PSN doesn't share what's
- * pressed, so it's random, like Spotify's equalizer, and still with reduced
- * motion.
+ * pressed, so it's random, and still with reduced motion.
  */
 function ButtonMash() {
   const buttonsRef = useRef<Array<SVGLineElement | null>>([])

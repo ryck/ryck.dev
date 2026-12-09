@@ -50,8 +50,8 @@ export function WatchingCard({
 
 /**
  * A TV whose screen flickers like light from a film in a dark room. Plex
- * doesn't share the picture, so it follows random noise, like Spotify's
- * equalizer, and stays lit with reduced motion.
+ * doesn't share the picture, so it follows random noise, and stays lit with
+ * reduced motion.
  */
 export function TvFlicker() {
   const screenRef = useRef<SVGRectElement>(null)

@@ -1,21 +1,15 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
+import { cn } from "cn"
 import { EighthNoteIcon } from "lucide-react"
 import { NoArt, NowItem, insetProgress } from "@/components/now-item"
-import { BarVisualizer } from "@/components/ui/bar-visualizer"
-import type { BarVisualizerActions } from "@/components/ui/bar-visualizer"
 import { ItemMedia } from "@/components/ui/item"
 import { Progress } from "@/components/ui/progress"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import type { NowPlaying as Track } from "@/lib/spotify"
 
-const BAR_COUNT = 4
-const NOISE_INTERVAL = 140
-// Shown with reduced motion: still reads as an equalizer, but doesn't move
-const RESTING_LEVELS = [0.55, 1, 0.75, 0.45]
-
 /**
  * A Spotify track: while it's playing (`playedAt` null), with how far in on
- * the cover and the equalizer beside it.
+ * the cover and a music note beside it.
  */
 export function ListeningCard({
   track,
@@ -50,7 +44,7 @@ export function ListeningCard({
       }
       title={track.title}
       details={track.artists}
-      actions={!playedAt && <NoiseBars />}
+      actions={!playedAt && <PlayingNote />}
     />
   )
 }
@@ -84,33 +78,18 @@ function TrackProgress({
 }
 
 /**
- * Spotify doesn't share the audio, so the bars follow random noise instead.
- * The visualizer's release smoothing makes them jump up and fall back like a
- * real equalizer, and it stops painting while off screen.
+ * A music note bobbing along while the song plays. It stands still with less
+ * motion turned on.
  */
-export function NoiseBars() {
-  const actionsRef = useRef<BarVisualizerActions>(null)
+export function PlayingNote() {
   const reducedMotion = useReducedMotion()
-
-  useEffect(() => {
-    if (reducedMotion) return
-    const interval = setInterval(() => {
-      actionsRef.current?.paint(
-        Array.from({ length: BAR_COUNT }, () => 0.25 + Math.random() * 0.75)
-      )
-    }, NOISE_INTERVAL)
-    return () => clearInterval(interval)
-  }, [reducedMotion])
-
   return (
-    <BarVisualizer
+    <EighthNoteIcon
       aria-hidden="true"
-      actionsRef={actionsRef}
-      levels={reducedMotion ? RESTING_LEVELS : undefined}
-      barCount={BAR_COUNT}
-      align="end"
-      minLevel={0.2}
-      className="h-3.5 w-4.5 text-primary [--bar-gap:2px] [--bar-radius:1px] [--bar-width:3px]"
+      className={cn(
+        "size-4 text-primary",
+        !reducedMotion && "animate-[note-bob_1.2s_ease-in-out_infinite]"
+      )}
     />
   )
 }

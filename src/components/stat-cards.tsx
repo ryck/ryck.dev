@@ -21,6 +21,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { Meter, MeterLabel, MeterValue } from "@/components/ui/meter"
 import {
   Tooltip,
   TooltipContent,
@@ -58,7 +59,7 @@ export function Stat({
   format?: Format
   prefix?: string
   unit?: string
-  note?: string
+  note?: ReactNode
   action?: ReactNode
   index: number
   /** Shown beside the value, filling the rest of the line */
@@ -205,6 +206,43 @@ export function TopList({
             </li>
           ))}
         </ItemGroup>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** A top 10, each bar against the first. */
+export function MeterList({
+  title,
+  icon: Icon,
+  unit,
+  items,
+}: {
+  title: string
+  icon: LucideIcon
+  unit: string
+  items: Array<{ label: string; count: number }>
+}) {
+  return (
+    <Card data-reveal>
+      <CardHeader>
+        <CardDescription className="flex items-center gap-1.5">
+          <Icon aria-hidden="true" className="size-3.5" />
+          {title}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {items.map(({ label, count }) => (
+          <Meter
+            key={label}
+            value={count}
+            max={items[0].count}
+            getAriaValueText={() => `${count} ${unit}`}
+          >
+            <MeterLabel className="truncate">{label}</MeterLabel>
+            <MeterValue>{() => count}</MeterValue>
+          </Meter>
+        ))}
       </CardContent>
     </Card>
   )

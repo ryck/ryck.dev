@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import { page } from "../../../.storybook/router"
 import { mobile } from "../../../.storybook/scenarios"
-import { Route } from "@/routes/psn"
+import { Route } from "@/routes/stats/psn"
 
 // The PlayStation page. Its numbers come from a server function, which
 // Storybook mocks with the fixtures in .storybook/preview.tsx

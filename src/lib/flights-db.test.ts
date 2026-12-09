@@ -6,15 +6,16 @@ import { readFlights } from "@/lib/flights-db"
 const SCHEMA = `
   CREATE TABLE Airport (
     id TEXT, iata TEXT, city TEXT, country TEXT, countryCode TEXT,
-    latitude REAL, longitude REAL
+    latitude REAL, longitude REAL, timeZoneIdentifier TEXT
   );
-  CREATE TABLE Airline (id TEXT, name TEXT);
+  CREATE TABLE Airline (id TEXT, name TEXT, alliance TEXT);
   CREATE TABLE Flight (
     id TEXT, departureAirportId TEXT, scheduledArrivalAirportId TEXT,
     airlineId TEXT, distance REAL, isCancelled INTEGER, deleted INTEGER,
     departureScheduleGateOriginal INTEGER, departureScheduleGateEstimated INTEGER,
     departureScheduleGateActual INTEGER, arrivalScheduleGateOriginal INTEGER,
-    arrivalScheduleGateEstimated INTEGER, arrivalScheduleGateActual INTEGER
+    arrivalScheduleGateEstimated INTEGER, arrivalScheduleGateActual INTEGER,
+    equipmentModelName TEXT, equipmentManufacturer TEXT
   );
   CREATE TABLE UserFlight (userId TEXT, flightId TEXT, isMyFlight INTEGER, deleted INTEGER);
   -- No estimated times on flights added by hand
@@ -22,7 +23,8 @@ const SCHEMA = `
     id TEXT, departureAirportId TEXT, scheduledArrivalAirportId TEXT,
     airlineId TEXT, distance REAL, isCancelled INTEGER, deleted INTEGER,
     departureScheduleGateOriginal INTEGER, departureScheduleGateActual INTEGER,
-    arrivalScheduleGateOriginal INTEGER, arrivalScheduleGateActual INTEGER
+    arrivalScheduleGateOriginal INTEGER, arrivalScheduleGateActual INTEGER,
+    equipmentModelName TEXT, equipmentManufacturer TEXT
   );
   CREATE TABLE UserManualFlight (userId TEXT, flightId TEXT, isMyFlight INTEGER, deleted INTEGER);
 `
@@ -52,7 +54,7 @@ function flight(
   isCancelled = 0
 ) {
   db.prepare(
-    `INSERT INTO Flight VALUES (?, ?, ?, 'al-1', ?, ?, NULL, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO Flight VALUES (?, ?, ?, 'al-1', ?, ?, NULL, ?, ?, ?, ?, ?, ?, 'Airbus A320', 'Airbus')`
   ).run(
     id,
     from,
@@ -86,7 +88,7 @@ function manualFlight(
   }: { isCancelled?: number; deleted?: number | null } = {}
 ) {
   db.prepare(
-    `INSERT INTO ManualFlight VALUES (?, ?, ?, 'al-2', ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO ManualFlight VALUES (?, ?, ?, 'al-2', ?, ?, ?, ?, ?, ?, ?, 'Boeing 777-300ER', 'Boeing')`
   ).run(
     id,
     from,
@@ -114,10 +116,10 @@ beforeEach(() => {
   db.exec(SCHEMA)
   db.exec(`
     INSERT INTO Airport VALUES
-      ('lhr', 'LHR', 'London', 'United Kingdom', 'GB', 51.4700223, -0.4542955),
-      ('mad', 'MAD', 'Madrid', 'Spain', 'ES', 40.4719, -3.5626),
-      ('jfk', 'JFK', 'New York', 'United States', 'US', 40.6413, -73.7781);
-    INSERT INTO Airline VALUES ('al-1', 'Iberia'), ('al-2', 'British Airways');
+      ('lhr', 'LHR', 'London', 'United Kingdom', 'GB', 51.4700223, -0.4542955, 'Europe/London'),
+      ('mad', 'MAD', 'Madrid', 'Spain', 'ES', 40.4719, -3.5626, 'Europe/Madrid'),
+      ('jfk', 'JFK', 'New York', 'United States', 'US', 40.6413, -73.7781, 'America/New_York');
+    INSERT INTO Airline VALUES ('al-1', 'Iberia', 'Oneworld'), ('al-2', 'British Airways', 'Oneworld');
   `)
 
   // Mine, from Flighty: 2.5 h gate to gate, from its actual times
@@ -242,6 +244,57 @@ describe("readFlights", () => {
       flights: 2,
       distanceKm: 1264 + 5540,
       hours: 10,
+    })
+  })
+
+  it("adds details by local time, without dates", () => {
+    const { details } = readFlights(db, ME)
+    expect(details?.years).toEqual([
+      { label: "2019", count: 1 },
+      { label: "2020", count: 1 },
+    ])
+    expect(details?.distanceByYear).toEqual([
+      { label: "2019", count: 5540 },
+      { label: "2020", count: 1264 },
+    ])
+    // Midnight UTC in June is 1 am in London: 1 June 2020 was a Monday and
+    // 2 June 2019 a Sunday
+    expect(details?.hours.find(({ label }) => label === "01")?.count).toBe(2)
+    expect(details?.weekdays[0]).toEqual({ label: "Mon", count: 1 })
+    expect(details?.weekdays[6]).toEqual({ label: "Sun", count: 1 })
+    expect(details?.months[5]).toEqual({ label: "Jun", count: 2 })
+    expect(details?.aircraft).toEqual([
+      { label: "Airbus A320", count: 1 },
+      { label: "Boeing 777-300ER", count: 1 },
+    ])
+    expect(details?.alliances).toEqual([{ label: "Oneworld", count: 2 }])
+    expect(details?.longest).toEqual({
+      route: "London → New York",
+      distanceKm: 5540,
+      minutes: 450,
+    })
+    expect(details?.shortest?.route).toBe("London → Madrid")
+    // Both left on time to the second
+    expect(details?.delays[1]).toEqual({ label: "On time", count: 2 })
+    expect(details?.averageDelay).toBe(0)
+  })
+
+  it("adds a passport for each year, with where each flight went", () => {
+    const [first, second] = readFlights(db, ME).details?.passport ?? []
+    expect(first).toMatchObject({
+      year: "2019",
+      flights: 1,
+      distanceKm: 5540,
+      minutes: 450,
+      countries: ["GB", "US"],
+      airlines: [{ label: "British Airways", count: 1 }],
+      routes: [{ from: "JFK", to: "LHR", count: 1, type: "longHaul" }],
+    })
+    expect(second.mainAirport).toEqual({
+      iata: "LHR",
+      code: "GB",
+      count: 1,
+      destinations: [{ iata: "MAD", code: "ES", count: 1 }],
     })
   })
 

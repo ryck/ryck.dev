@@ -57,9 +57,12 @@ const flightsLabel = (count: number) =>
 export function FlightMap({
   routes,
   airports,
+  label = "Map of my flights",
 }: {
   routes: Flights["routes"]
   airports: Flights["airportLocations"]
+  /** What screen readers call the map, different for each map on a page */
+  label?: string
 }) {
   const arcs = useMemo(() => {
     const byCode = new globalThis.Map(
@@ -111,6 +114,8 @@ export function FlightMap({
       cooperativeGestures
       // Credited below instead, smaller than MapLibre's box
       attributionControl={false}
+      // MapLibre's name for the map, merged with its other words
+      locale={{ "Map.Title": label }}
     >
       <Arcs routes={arcs} max={arcs[0]?.count ?? 1} />
       {airports.map((airport) => (

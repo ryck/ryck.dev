@@ -34,7 +34,7 @@ export function NowItem({
   details: string
   /** More lines, for the cards whose image is taller; empty ones are left out. */
   extra?: Array<string | null>
-  /** At the end of the card, like the equalizer. */
+  /** At the end of the card, like Spotify's music note. */
   actions?: ReactNode
 }) {
   return (

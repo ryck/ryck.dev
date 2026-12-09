@@ -210,7 +210,7 @@ export const insetProgress =
 
 ### A book turning its pages
 
-Spotify has a fake equalizer and Plex has a TV whose screen flickers, so the book needed its own. It's [Lucide's open book](https://lucide.dev/icons/book-open-text) with a loose page on top, which turns over to the left, rests there a moment, and turns back:
+Spotify has a music note that bobs along (it was a fake equalizer when I wrote this) and Plex has a TV whose screen flickers, so the book needed its own. It's [Lucide's open book](https://lucide.dev/icons/book-open-text) with a loose page on top, which turns over to the left, rests there a moment, and turns back:
 
 ```ts
 // Folds over the spine and back, easing in and out of each turn
@@ -229,7 +229,7 @@ pageRef.current?.animate(
 
 My first version was invisible. The loose page had exactly the same outline as the page under it, so turning it changed nothing you could see. What fixed it was giving the pages something to cover: the icon has lines of text on both pages, and the loose page is filled with the card's colour. At rest it hides the right page's text, so you see a fresh page. Turning it shows the text underneath, and covers the left page's.
 
-Like the equalizer, it's `aria-hidden`, and it stands still with [less motion](/blog/light-dark-and-less-motion) turned on.
+Like Spotify's music note, it's `aria-hidden`, and it stands still with [less motion](/blog/light-dark-and-less-motion) turned on.
 
 ### The token, in production
 

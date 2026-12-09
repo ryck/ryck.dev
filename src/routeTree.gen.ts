@@ -17,18 +17,20 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as NowRouteImport } from './routes/now'
 import { Route as OgRouteImport } from './routes/og'
 import { Route as ProjectsRouteImport } from './routes/projects'
-import { Route as PsnRouteImport } from './routes/psn'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
 import { Route as SnowfallRouteImport } from './routes/snowfall'
-import { Route as SpotifyRouteImport } from './routes/spotify'
-import { Route as StatsRouteImport } from './routes/stats'
 import { Route as UsesRouteImport } from './routes/uses'
 import { Route as ApiFlightsRouteImport } from './routes/api/flights'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as BlogRandomRouteImport } from './routes/blog/random'
+import { Route as StatsIndexRouteImport } from './routes/stats/index'
+import { Route as StatsFlightsRouteImport } from './routes/stats/flights'
+import { Route as StatsMusicRouteImport } from './routes/stats/music'
+import { Route as StatsPlexRouteImport } from './routes/stats/plex'
+import { Route as StatsPsnRouteImport } from './routes/stats/psn'
 import { Route as ApiSpotifyCallbackRouteImport } from './routes/api/spotify/callback'
 import { Route as BlogCategoriesIndexRouteImport } from './routes/blog/categories/index'
 import { Route as BlogCategoriesCategoryRouteImport } from './routes/blog/categories/$category'
@@ -73,11 +75,6 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PsnRoute = PsnRouteImport.update({
-  id: '/psn',
-  path: '/psn',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResumeRoute = ResumeRouteImport.update({
   id: '/resume',
   path: '/resume',
@@ -91,16 +88,6 @@ const RssRoute = RssRouteImport.update({
 const SnowfallRoute = SnowfallRouteImport.update({
   id: '/snowfall',
   path: '/snowfall',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SpotifyRoute = SpotifyRouteImport.update({
-  id: '/spotify',
-  path: '/spotify',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StatsRoute = StatsRouteImport.update({
-  id: '/stats',
-  path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsesRoute = UsesRouteImport.update({
@@ -133,6 +120,31 @@ const BlogRandomRoute = BlogRandomRouteImport.update({
   path: '/blog/random',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsIndexRoute = StatsIndexRouteImport.update({
+  id: '/stats/',
+  path: '/stats/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsFlightsRoute = StatsFlightsRouteImport.update({
+  id: '/stats/flights',
+  path: '/stats/flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsMusicRoute = StatsMusicRouteImport.update({
+  id: '/stats/music',
+  path: '/stats/music',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsPlexRoute = StatsPlexRouteImport.update({
+  id: '/stats/plex',
+  path: '/stats/plex',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsPsnRoute = StatsPsnRouteImport.update({
+  id: '/stats/psn',
+  path: '/stats/psn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSpotifyCallbackRoute = ApiSpotifyCallbackRouteImport.update({
   id: '/api/spotify/callback',
   path: '/api/spotify/callback',
@@ -158,18 +170,20 @@ export interface FileRoutesByFullPath {
   '/now': typeof NowRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
-  '/psn': typeof PsnRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
-  '/spotify': typeof SpotifyRoute
-  '/stats': typeof StatsRoute
   '/uses': typeof UsesRoute
   '/api/flights': typeof ApiFlightsRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
+  '/stats/flights': typeof StatsFlightsRoute
+  '/stats/music': typeof StatsMusicRoute
+  '/stats/plex': typeof StatsPlexRoute
+  '/stats/psn': typeof StatsPsnRoute
   '/blog/': typeof BlogIndexRoute
+  '/stats/': typeof StatsIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
   '/blog/categories/': typeof BlogCategoriesIndexRoute
@@ -183,18 +197,20 @@ export interface FileRoutesByTo {
   '/now': typeof NowRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
-  '/psn': typeof PsnRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
-  '/spotify': typeof SpotifyRoute
-  '/stats': typeof StatsRoute
   '/uses': typeof UsesRoute
   '/api/flights': typeof ApiFlightsRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
+  '/stats/flights': typeof StatsFlightsRoute
+  '/stats/music': typeof StatsMusicRoute
+  '/stats/plex': typeof StatsPlexRoute
+  '/stats/psn': typeof StatsPsnRoute
   '/blog': typeof BlogIndexRoute
+  '/stats': typeof StatsIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
   '/blog/categories': typeof BlogCategoriesIndexRoute
@@ -209,18 +225,20 @@ export interface FileRoutesById {
   '/now': typeof NowRoute
   '/og': typeof OgRoute
   '/projects': typeof ProjectsRoute
-  '/psn': typeof PsnRoute
   '/resume': typeof ResumeRoute
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
-  '/spotify': typeof SpotifyRoute
-  '/stats': typeof StatsRoute
   '/uses': typeof UsesRoute
   '/api/flights': typeof ApiFlightsRoute
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
+  '/stats/flights': typeof StatsFlightsRoute
+  '/stats/music': typeof StatsMusicRoute
+  '/stats/plex': typeof StatsPlexRoute
+  '/stats/psn': typeof StatsPsnRoute
   '/blog/': typeof BlogIndexRoute
+  '/stats/': typeof StatsIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
   '/blog/categories/$category': typeof BlogCategoriesCategoryRoute
   '/blog/categories/': typeof BlogCategoriesIndexRoute
@@ -236,18 +254,20 @@ export interface FileRouteTypes {
     | '/now'
     | '/og'
     | '/projects'
-    | '/psn'
     | '/resume'
     | '/rss'
     | '/snowfall'
-    | '/spotify'
-    | '/stats'
     | '/uses'
     | '/api/flights'
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
+    | '/stats/flights'
+    | '/stats/music'
+    | '/stats/plex'
+    | '/stats/psn'
     | '/blog/'
+    | '/stats/'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
     | '/blog/categories/'
@@ -261,18 +281,20 @@ export interface FileRouteTypes {
     | '/now'
     | '/og'
     | '/projects'
-    | '/psn'
     | '/resume'
     | '/rss'
     | '/snowfall'
-    | '/spotify'
-    | '/stats'
     | '/uses'
     | '/api/flights'
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
+    | '/stats/flights'
+    | '/stats/music'
+    | '/stats/plex'
+    | '/stats/psn'
     | '/blog'
+    | '/stats'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
     | '/blog/categories'
@@ -286,18 +308,20 @@ export interface FileRouteTypes {
     | '/now'
     | '/og'
     | '/projects'
-    | '/psn'
     | '/resume'
     | '/rss'
     | '/snowfall'
-    | '/spotify'
-    | '/stats'
     | '/uses'
     | '/api/flights'
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
+    | '/stats/flights'
+    | '/stats/music'
+    | '/stats/plex'
+    | '/stats/psn'
     | '/blog/'
+    | '/stats/'
     | '/api/spotify/callback'
     | '/blog/categories/$category'
     | '/blog/categories/'
@@ -312,18 +336,20 @@ export interface RootRouteChildren {
   NowRoute: typeof NowRoute
   OgRoute: typeof OgRoute
   ProjectsRoute: typeof ProjectsRoute
-  PsnRoute: typeof PsnRoute
   ResumeRoute: typeof ResumeRoute
   RssRoute: typeof RssRoute
   SnowfallRoute: typeof SnowfallRoute
-  SpotifyRoute: typeof SpotifyRoute
-  StatsRoute: typeof StatsRoute
   UsesRoute: typeof UsesRoute
   ApiFlightsRoute: typeof ApiFlightsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogRandomRoute: typeof BlogRandomRoute
+  StatsFlightsRoute: typeof StatsFlightsRoute
+  StatsMusicRoute: typeof StatsMusicRoute
+  StatsPlexRoute: typeof StatsPlexRoute
+  StatsPsnRoute: typeof StatsPsnRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  StatsIndexRoute: typeof StatsIndexRoute
   ApiSpotifyCallbackRoute: typeof ApiSpotifyCallbackRoute
   BlogCategoriesCategoryRoute: typeof BlogCategoriesCategoryRoute
   BlogCategoriesIndexRoute: typeof BlogCategoriesIndexRoute
@@ -387,13 +413,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/psn': {
-      id: '/psn'
-      path: '/psn'
-      fullPath: '/psn'
-      preLoaderRoute: typeof PsnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/resume': {
       id: '/resume'
       path: '/resume'
@@ -413,20 +432,6 @@ declare module '@tanstack/react-router' {
       path: '/snowfall'
       fullPath: '/snowfall'
       preLoaderRoute: typeof SnowfallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/spotify': {
-      id: '/spotify'
-      path: '/spotify'
-      fullPath: '/spotify'
-      preLoaderRoute: typeof SpotifyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stats': {
-      id: '/stats'
-      path: '/stats'
-      fullPath: '/stats'
-      preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/uses': {
@@ -471,6 +476,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRandomRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats/': {
+      id: '/stats/'
+      path: '/stats'
+      fullPath: '/stats/'
+      preLoaderRoute: typeof StatsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats/flights': {
+      id: '/stats/flights'
+      path: '/stats/flights'
+      fullPath: '/stats/flights'
+      preLoaderRoute: typeof StatsFlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats/music': {
+      id: '/stats/music'
+      path: '/stats/music'
+      fullPath: '/stats/music'
+      preLoaderRoute: typeof StatsMusicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats/plex': {
+      id: '/stats/plex'
+      path: '/stats/plex'
+      fullPath: '/stats/plex'
+      preLoaderRoute: typeof StatsPlexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats/psn': {
+      id: '/stats/psn'
+      path: '/stats/psn'
+      fullPath: '/stats/psn'
+      preLoaderRoute: typeof StatsPsnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/spotify/callback': {
       id: '/api/spotify/callback'
       path: '/api/spotify/callback'
@@ -504,18 +544,20 @@ const rootRouteChildren: RootRouteChildren = {
   NowRoute: NowRoute,
   OgRoute: OgRoute,
   ProjectsRoute: ProjectsRoute,
-  PsnRoute: PsnRoute,
   ResumeRoute: ResumeRoute,
   RssRoute: RssRoute,
   SnowfallRoute: SnowfallRoute,
-  SpotifyRoute: SpotifyRoute,
-  StatsRoute: StatsRoute,
   UsesRoute: UsesRoute,
   ApiFlightsRoute: ApiFlightsRoute,
   ApiHealthRoute: ApiHealthRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogRandomRoute: BlogRandomRoute,
+  StatsFlightsRoute: StatsFlightsRoute,
+  StatsMusicRoute: StatsMusicRoute,
+  StatsPlexRoute: StatsPlexRoute,
+  StatsPsnRoute: StatsPsnRoute,
   BlogIndexRoute: BlogIndexRoute,
+  StatsIndexRoute: StatsIndexRoute,
   ApiSpotifyCallbackRoute: ApiSpotifyCallbackRoute,
   BlogCategoriesCategoryRoute: BlogCategoriesCategoryRoute,
   BlogCategoriesIndexRoute: BlogCategoriesIndexRoute,

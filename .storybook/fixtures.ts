@@ -1,7 +1,7 @@
 import type { FlightStats } from "../src/lib/flights"
 import type { Reading } from "../src/lib/hardcover"
 import type { HealthToday } from "../src/lib/health"
-import type { NowWatching } from "../src/lib/plex"
+import type { NowWatching, PlexStats } from "../src/lib/plex"
 import type { Game, GamingStats, PsnStats } from "../src/lib/psn"
 import type {
   NowPlaying,
@@ -409,6 +409,163 @@ export const flightStats: FlightStats = {
       latitude: 51.89,
     },
   ],
+  details: {
+    passport: [
+      {
+        year: "2024",
+        flights: 42,
+        distanceKm: 70_480,
+        minutes: 6120,
+        airports: [
+          { iata: "LHR", code: "GB", count: 30 },
+          { iata: "MAD", code: "ES", count: 24 },
+          { iata: "JFK", code: "US", count: 6 },
+          { iata: "LGW", code: "GB", count: 12 },
+          { iata: "BCN", code: "ES", count: 12 },
+        ],
+        airlines: [
+          { label: "Iberia", count: 22 },
+          { label: "British Airways", count: 14 },
+          { label: "EasyJet", count: 6 },
+        ],
+        countries: ["GB", "ES", "US"],
+        mainAirport: {
+          iata: "LHR",
+          code: "GB",
+          count: 30,
+          destinations: [
+            { iata: "MAD", code: "ES", count: 24 },
+            { iata: "JFK", code: "US", count: 6 },
+          ],
+        },
+        routes: [
+          { from: "LHR", to: "MAD", count: 24, type: "international" },
+          { from: "BCN", to: "LGW", count: 12, type: "international" },
+          { from: "JFK", to: "LHR", count: 6, type: "longHaul" },
+        ],
+      },
+      {
+        year: "2025",
+        flights: 48,
+        distanceKm: 92_700,
+        minutes: 7980,
+        airports: [
+          { iata: "LHR", code: "GB", count: 40 },
+          { iata: "MAD", code: "ES", count: 34 },
+          { iata: "OPO", code: "PT", count: 8 },
+          { iata: "STN", code: "GB", count: 8 },
+          { iata: "JFK", code: "US", count: 6 },
+        ],
+        airlines: [
+          { label: "Iberia", count: 28 },
+          { label: "British Airways", count: 10 },
+          { label: "Ryanair", count: 8 },
+          { label: "TAP Air Portugal", count: 2 },
+        ],
+        countries: ["GB", "ES", "PT", "US"],
+        mainAirport: {
+          iata: "LHR",
+          code: "GB",
+          count: 40,
+          destinations: [
+            { iata: "MAD", code: "ES", count: 34 },
+            { iata: "JFK", code: "US", count: 6 },
+          ],
+        },
+        routes: [
+          { from: "LHR", to: "MAD", count: 34, type: "international" },
+          { from: "OPO", to: "STN", count: 8, type: "international" },
+          { from: "JFK", to: "LHR", count: 6, type: "longHaul" },
+        ],
+      },
+    ],
+    years: [
+      { label: "2022", count: 30 },
+      { label: "2023", count: 0 },
+      { label: "2024", count: 42 },
+      { label: "2025", count: 48 },
+    ],
+    distanceByYear: [
+      { label: "2022", count: 51_200 },
+      { label: "2023", count: 0 },
+      { label: "2024", count: 70_480 },
+      { label: "2025", count: 92_700 },
+    ],
+    months: [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ].map((label, index) => ({
+      label,
+      count: [6, 5, 8, 9, 11, 14, 16, 15, 12, 9, 7, 8][index],
+    })),
+    weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+      (label, index) => ({ label, count: [19, 12, 14, 10, 24, 18, 23][index] })
+    ),
+    hours: Array.from({ length: 24 }, (_, hour) => ({
+      label: String(hour).padStart(2, "0"),
+      count: hour < 6 ? 0 : Math.round(8 - Math.abs(hour - 14) / 2),
+    })),
+    distances: [
+      { label: "0–500", count: 8 },
+      { label: "500–1,000", count: 22 },
+      { label: "1,000–2,000", count: 71 },
+      { label: "2,000–4,000", count: 10 },
+      { label: "4,000–8,000", count: 6 },
+      { label: "8,000+", count: 3 },
+    ],
+    delays: [
+      { label: "Early", count: 31 },
+      { label: "On time", count: 52 },
+      { label: "15–30m", count: 14 },
+      { label: "30–60m", count: 9 },
+      { label: "1h+", count: 6 },
+    ],
+    averageDelay: 9,
+    aircraft: [
+      { label: "Airbus A320", count: 48 },
+      { label: "Airbus A321neo", count: 21 },
+      { label: "Boeing 737-800", count: 18 },
+      { label: "Boeing 777-300ER", count: 6 },
+      { label: "Airbus A350-1000", count: 3 },
+    ],
+    manufacturers: [
+      { label: "Airbus", count: 84 },
+      { label: "Boeing", count: 30 },
+      { label: "Embraer", count: 6 },
+    ],
+    alliances: [
+      { label: "Oneworld", count: 61 },
+      { label: "None", count: 45 },
+      { label: "SkyTeam", count: 9 },
+      { label: "Star Alliance", count: 5 },
+    ],
+    airlines: [
+      { label: "Iberia", count: 31 },
+      { label: "British Airways", count: 24 },
+      { label: "EasyJet", count: 15 },
+      { label: "Ryanair", count: 11 },
+      { label: "TAP Air Portugal", count: 6 },
+    ],
+    airports: [
+      { label: "LHR · London", count: 52 },
+      { label: "MAD · Madrid", count: 40 },
+      { label: "LGW · London", count: 23 },
+      { label: "BCN · Barcelona", count: 14 },
+      { label: "JFK · New York", count: 12 },
+    ],
+    longest: { route: "New York → London", distanceKm: 5540, minutes: 410 },
+    shortest: { route: "Madrid → Barcelona", distanceKm: 483, minutes: 75 },
+  },
 }
 
 export const spotifyWrapped: SpotifyWrapped = {
@@ -452,4 +609,125 @@ export const spotifyWrapped: SpotifyWrapped = {
   onRepeat: tracks.toReversed(),
   rising: tracks.slice(2),
   recent: spotifyStats.recent ?? [],
+}
+
+const film = (
+  key: string,
+  title: string,
+  details: string,
+  watchedAt?: string
+) => ({
+  key,
+  title,
+  details,
+  poster: null,
+  url: `https://www.imdb.com/find/?q=${encodeURIComponent(title)}`,
+  watchedAt,
+})
+
+export const plexStats: PlexStats = {
+  since: "2026-03-31T18:09:44Z",
+  films: 161,
+  filmPlays: 167,
+  filmHours: 301,
+  filmsInLibrary: 1026,
+  averageFilm: 108,
+  episodes: 2317,
+  shows: 72,
+  showsFinished: 25,
+  showHours: 1378,
+  filmDecades: [
+    { label: "1990s", count: 4 },
+    { label: "2000s", count: 14 },
+    { label: "2010s", count: 38 },
+    { label: "2020s", count: 105 },
+  ],
+  filmLengths: [
+    { label: "0–90", count: 29 },
+    { label: "90–120", count: 88 },
+    { label: "120–150", count: 37 },
+    { label: "150+", count: 7 },
+  ],
+  filmGenres: [
+    { label: "Action", count: 82 },
+    { label: "Animation", count: 43 },
+    { label: "Adventure", count: 35 },
+    { label: "Comedy", count: 33 },
+    { label: "Science Fiction", count: 27 },
+  ],
+  filmCountries: [
+    { label: "United States of America", count: 140 },
+    { label: "United Kingdom", count: 9 },
+    { label: "Japan", count: 6 },
+    { label: "Spain", count: 4 },
+  ],
+  directors: [
+    { label: "Jeff Wamester", count: 7 },
+    { label: "Santiago Segura", count: 5 },
+    { label: "Justin Lin", count: 4 },
+    { label: "Antoine Fuqua", count: 3 },
+  ],
+  showGenres: [
+    { label: "Drama", count: 980 },
+    { label: "Animation", count: 690 },
+    { label: "Action", count: 610 },
+    { label: "Comedy", count: 590 },
+    { label: "Crime", count: 530 },
+  ],
+  recentFilms: [
+    film(
+      "1",
+      "Paddington in Peru",
+      "2024 · Dougal Wilson",
+      "2026-12-07T19:30:00Z"
+    ),
+    film(
+      "2",
+      "Wallace & Gromit: Vengeance Most Fowl",
+      "2024 · Nick Park",
+      "2026-12-01T20:10:00Z"
+    ),
+    film("3", "Robot Dreams", "2023 · Pablo Berger", "2026-11-22T18:45:00Z"),
+  ],
+  topFilms: [
+    film("30", "Paddington in Peru", "3 times"),
+    film("31", "Robot Dreams", "2 times"),
+    film("32", "Wallace & Gromit: Vengeance Most Fowl", "2024"),
+  ],
+  topShows: [
+    film("10", "Modern Family", "250 episodes"),
+    film("11", "Bluey", "153 episodes"),
+    film("12", "The Rookie", "144 episodes"),
+  ],
+  almostFinished: [
+    { title: "Bluey", progress: 99 },
+    { title: "Third Watch", progress: 99 },
+    { title: "X-Men '97", progress: 89 },
+  ],
+  months: [
+    "Mar ’26",
+    "Apr ’26",
+    "May ’26",
+    "Jun ’26",
+    "Jul ’26",
+    "Aug ’26",
+    "Sep ’26",
+    "Oct ’26",
+    "Nov ’26",
+    "Dec ’26",
+  ].map((label, index) => ({
+    label,
+    count: [1, 34, 10, 16, 26, 18, 19, 30, 16, 4][index],
+  })),
+  weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+    (label, index) => ({ label, count: [13, 23, 40, 13, 34, 36, 15][index] })
+  ),
+  hours: Array.from({ length: 24 }, (_, hour) => ({
+    label: String(hour).padStart(2, "0"),
+    count: hour < 7 ? 1 : Math.round(9 - Math.abs(hour - 15)),
+  })),
+  recent: [
+    film("20", "Bluey", "S3 E12 · Bike", "2026-12-08T17:30:00Z"),
+    film("21", "Paddington in Peru", "2024", "2026-12-07T19:30:00Z"),
+  ],
 }

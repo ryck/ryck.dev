@@ -264,6 +264,23 @@
   }
 }
 
+/* The note on the Now page's Spotify card bobs along to the music */
+@keyframes note-bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: 0 -2px;
+    rotate: -10deg;
+  }
+  75% {
+    translate: 0 -1px;
+    rotate: 8deg;
+  }
+}
+
 @keyframes terminal-blink {
   0% {
     opacity: 1;

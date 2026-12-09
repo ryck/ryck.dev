@@ -1,10 +1,19 @@
 import type { DatabaseSync } from "node:sqlite"
-import type { Flights } from "@/lib/flights"
+import type {
+  Extreme,
+  FlightDetails,
+  Flights,
+  PassportAirport,
+  PassportYear,
+  Tally,
+} from "@/lib/flights"
 
 // Script only: reads the Flighty macOS app's database for `pnpm flights:push`.
 // Queries follow https://github.com/LukasHaas/flighty-mcp
 
 const TOP = 5
+// The longer lists on /stats/flights
+const TOP_DETAILS = 10
 // Long haul from 4,000 km, a common airline cut-off
 const LONG_HAUL_KM = 4000
 
@@ -21,7 +30,9 @@ const SOURCES = `
     COALESCE(f.arrivalScheduleGateActual, f.arrivalScheduleGateEstimated,
       f.arrivalScheduleGateOriginal)
     - COALESCE(f.departureScheduleGateActual, f.departureScheduleGateEstimated,
-      f.departureScheduleGateOriginal) AS seconds
+      f.departureScheduleGateOriginal) AS seconds,
+    f.equipmentModelName AS aircraft, f.equipmentManufacturer AS manufacturer,
+    f.departureScheduleGateActual - f.departureScheduleGateOriginal AS delay
   FROM Flight f
   JOIN UserFlight uf ON uf.flightId = f.id
   WHERE uf.deleted IS NULL AND f.deleted IS NULL AND uf.userId = :owner
@@ -32,7 +43,9 @@ const SOURCES = `
   SELECT m.departureAirportId, m.scheduledArrivalAirportId, m.airlineId,
     m.distance, m.departureScheduleGateOriginal,
     COALESCE(m.arrivalScheduleGateActual, m.arrivalScheduleGateOriginal)
-    - COALESCE(m.departureScheduleGateActual, m.departureScheduleGateOriginal)
+    - COALESCE(m.departureScheduleGateActual, m.departureScheduleGateOriginal),
+    m.equipmentModelName, m.equipmentManufacturer,
+    m.departureScheduleGateActual - m.departureScheduleGateOriginal
   FROM ManualFlight m
   JOIN UserManualFlight umf ON umf.flightId = m.id
   WHERE umf.deleted IS NULL AND m.deleted IS NULL AND umf.userId = :owner
@@ -181,5 +194,302 @@ export function readFlights(db: DatabaseSync, owner: string): Flights {
       type,
     })),
     airportLocations: airportLocations.map((row) => ({ ...row })),
+    details: readDetails(db, params),
   }
+}
+
+// Shortest first; each starts at its number and runs to the next
+const DISTANCE_BUCKETS = [0, 500, 1000, 2000, 4000, 8000]
+const DELAY_BUCKETS = ["Early", "On time", "15–30m", "30–60m", "1h+"]
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+]
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const kilometres = new Intl.NumberFormat("en-GB")
+
+/** Leaves out what Flighty doesn't know. */
+const known = (values: Array<string | null>) =>
+  values.filter((value): value is string => Boolean(value))
+
+/** Counts by label, most first, or in the order given by `labels`. */
+function tally(values: Array<string>, labels?: Array<string>, top?: number) {
+  const counts = new Map<string, number>(labels?.map((label) => [label, 0]))
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  const rows: Array<Tally> = [...counts].map(([label, count]) => ({
+    label,
+    count,
+  }))
+  if (labels) return rows
+  rows.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+  return top ? rows.slice(0, top) : rows
+}
+
+/** Where a flight departs, in the airport's own time. */
+function localTime(departs: number, zone: string | null) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    month: "numeric",
+    weekday: "short",
+    hour: "2-digit",
+    hourCycle: "h23",
+    timeZone: zone ?? "UTC",
+  }).formatToParts(new Date(departs * 1000))
+  const part = (type: string) =>
+    parts.find((each) => each.type === type)?.value ?? ""
+  return {
+    year: part("year"),
+    month: MONTHS[Number(part("month")) - 1],
+    weekday: part("weekday"),
+    hour: part("hour"),
+  }
+}
+
+type FlightRow = {
+  distance: number | null
+  seconds: number | null
+  from: string
+  to: string
+  fromCode: string
+  toCode: string
+  airline: string
+}
+
+/** Airports by take-offs and landings, most first. */
+function airportCounts(ends: Array<{ iata: string; code: string }>) {
+  const counts = new Map<string, PassportAirport>()
+  for (const { iata, code } of ends) {
+    const airport = counts.get(iata) ?? { iata, code, count: 0 }
+    airport.count++
+    counts.set(iata, airport)
+  }
+  return [...counts.values()].toSorted(
+    (a, b) => b.count - a.count || a.iata.localeCompare(b.iata)
+  )
+}
+
+/** One year's totals, for the passport. */
+function passportYear(year: string, flights: Array<FlightRow>): PassportYear {
+  const ends = flights.flatMap(({ from, to, fromCode, toCode }) => [
+    { iata: from, code: fromCode },
+    { iata: to, code: toCode },
+  ])
+  const airports = airportCounts(ends)
+  const main = airports[0]
+
+  // Either direction is the same route, as on the map of every flight
+  const routes = new Map<string, Flights["routes"][number]>()
+  for (const { from, to, fromCode, toCode, distance } of flights) {
+    const [a, b] = [from, to].toSorted()
+    const type =
+      (distance ?? 0) >= LONG_HAUL_KM
+        ? "longHaul"
+        : fromCode === toCode
+          ? "domestic"
+          : "international"
+    const route = routes.get(`${a}-${b}`) ?? { from: a, to: b, count: 0, type }
+    route.count++
+    if (type === "longHaul") route.type = type
+    routes.set(`${a}-${b}`, route)
+  }
+
+  return {
+    year,
+    flights: flights.length,
+    distanceKm: Math.round(
+      flights.reduce((sum, { distance }) => sum + (distance ?? 0), 0)
+    ),
+    minutes: Math.round(
+      flights.reduce((sum, { seconds }) => sum + (seconds ?? 0), 0) / 60
+    ),
+    airports,
+    airlines: tally(flights.map(({ airline }) => airline)),
+    // Either end, as in the totals, most flights first
+    countries: tally(ends.map(({ code }) => code)).map(({ label }) => label),
+    mainAirport: main
+      ? {
+          ...main,
+          destinations: airportCounts(
+            flights.flatMap(({ from, to, fromCode, toCode }) =>
+              from === main.iata
+                ? [{ iata: to, code: toCode }]
+                : to === main.iata
+                  ? [{ iata: from, code: fromCode }]
+                  : []
+            )
+          ),
+        }
+      : null,
+    routes: [...routes.values()].toSorted(
+      (a, b) => b.count - a.count || a.from.localeCompare(b.from)
+    ),
+  }
+}
+
+/** The details for /stats/flights, aggregated here so no dates leave the Mac. */
+function readDetails(db: DatabaseSync, params: { owner: string }) {
+  const flights = db
+    .prepare(
+      `SELECT f.departs AS departs, f.distance AS distance,
+         f.seconds AS seconds, f.aircraft AS aircraft,
+         f.manufacturer AS manufacturer, f.delay AS delay,
+         dep.timeZoneIdentifier AS zone, dep.iata AS "from", arr.iata AS "to",
+         dep.city AS fromCity, arr.city AS toCity,
+         UPPER(dep.countryCode) AS fromCode, UPPER(arr.countryCode) AS toCode,
+         al.name AS airline,
+         al.alliance AS alliance
+       ${FLOWN}`
+    )
+    .all(params) as Array<{
+    departs: number
+    distance: number | null
+    seconds: number | null
+    aircraft: string | null
+    manufacturer: string | null
+    delay: number | null
+    zone: string | null
+    from: string
+    to: string
+    fromCity: string
+    toCity: string
+    fromCode: string
+    toCode: string
+    airline: string
+    alliance: string | null
+  }>
+  const times = flights.map(({ departs, zone }) => localTime(departs, zone))
+  // Every year from the first to the last, so one without flights shows as such
+  const yearNumbers = times.map(({ year }) => Number(year))
+  const years = tally(
+    times.map(({ year }) => year),
+    flights.length
+      ? Array.from(
+          {
+            length: Math.max(...yearNumbers) - Math.min(...yearNumbers) + 1,
+          },
+          (_, index) => String(Math.min(...yearNumbers) + index)
+        )
+      : []
+  )
+
+  const distanceByYear = years.map(({ label }) => ({
+    label,
+    count: Math.round(
+      flights.reduce(
+        (sum, { distance }, index) =>
+          times[index].year === label ? sum + (distance ?? 0) : sum,
+        0
+      )
+    ),
+  }))
+
+  const distanceLabels = DISTANCE_BUCKETS.map((start, index) => {
+    const end = DISTANCE_BUCKETS[index + 1]
+    return end
+      ? `${kilometres.format(start)}–${kilometres.format(end)}`
+      : `${kilometres.format(start)}+`
+  })
+  const distances = tally(
+    flights.map(({ distance }) => {
+      const index = DISTANCE_BUCKETS.findLastIndex(
+        (start) => (distance ?? 0) >= start
+      )
+      return distanceLabels[index]
+    }),
+    distanceLabels
+  )
+
+  // Seconds late leaving the gate, where Flighty knows when it did
+  const delays = flights.flatMap(({ delay }) => (delay === null ? [] : [delay]))
+  const delayBucket = (seconds: number) => {
+    const minutes = seconds / 60
+    if (minutes < 0) return DELAY_BUCKETS[0]
+    if (minutes < 15) return DELAY_BUCKETS[1]
+    if (minutes < 30) return DELAY_BUCKETS[2]
+    if (minutes < 60) return DELAY_BUCKETS[3]
+    return DELAY_BUCKETS[4]
+  }
+
+  // Longest and shortest by distance, with where from and to but not when
+  const byDistance = flights
+    .filter(({ distance }) => distance)
+    .toSorted((a, b) => (b.distance ?? 0) - (a.distance ?? 0))
+  const extreme = (
+    flight: (typeof flights)[number] | undefined
+  ): Extreme | null =>
+    flight
+      ? {
+          route: `${flight.fromCity} → ${flight.toCity}`,
+          distanceKm: Math.round(flight.distance ?? 0),
+          minutes: Math.round((flight.seconds ?? 0) / 60),
+        }
+      : null
+
+  const passport = years.map(({ label }) =>
+    passportYear(
+      label,
+      flights.filter((_, index) => times[index].year === label)
+    )
+  )
+
+  return {
+    passport,
+    years,
+    distanceByYear,
+    months: tally(
+      times.map(({ month }) => month),
+      MONTHS
+    ),
+    weekdays: tally(
+      times.map(({ weekday }) => weekday),
+      WEEKDAYS
+    ),
+    hours: tally(
+      times.map(({ hour }) => hour),
+      Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"))
+    ),
+    distances,
+    delays: tally(delays.map(delayBucket), DELAY_BUCKETS),
+    averageDelay: delays.length
+      ? Math.round(
+          delays.reduce((sum, seconds) => sum + seconds, 0) / delays.length / 60
+        )
+      : null,
+    aircraft: tally(
+      known(flights.map(({ aircraft }) => aircraft)),
+      undefined,
+      TOP_DETAILS
+    ),
+    manufacturers: tally(
+      known(flights.map(({ manufacturer }) => manufacturer)),
+      undefined,
+      TOP_DETAILS
+    ),
+    alliances: tally(flights.map(({ alliance }) => alliance || "None")),
+    airlines: tally(
+      flights.map(({ airline }) => airline),
+      undefined,
+      TOP_DETAILS
+    ),
+    airports: tally(
+      flights.flatMap(({ from, to, fromCity, toCity }) => [
+        `${from} · ${fromCity}`,
+        `${to} · ${toCity}`,
+      ]),
+      undefined,
+      TOP_DETAILS
+    ),
+    longest: extreme(byDistance[0]),
+    shortest: extreme(byDistance.at(-1)),
+  } satisfies FlightDetails
 }

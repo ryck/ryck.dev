@@ -46,15 +46,15 @@ import type { PlayedGame, PsnStats } from "@/lib/psn"
 const description =
   "Everything PlayStation knows about my gaming: hours, games, genres, sessions and trophies, with charts and top 10s."
 
-export const Route = createFileRoute("/psn")({
+export const Route = createFileRoute("/stats/psn")({
   loader: async () => ({ stats: await getPsnStats() }),
   head: () => ({
     meta: [
       ...shareMeta({
         title: "PlayStation",
         description,
-        meta: "ryck.dev/psn",
-        path: "/psn",
+        meta: "ryck.dev/stats/psn",
+        path: "/stats/psn",
       }),
       { title: `PlayStation - ${site.brand}` },
       { name: "description", content: description },
