@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router"
+import type { LinkProps } from "@tanstack/react-router"
 import { cn } from "cn"
 import type { CSSProperties, ReactNode } from "react"
 import { useInView } from "@/hooks/use-in-view"
@@ -41,6 +43,7 @@ export function TerminalSection({
   label,
   id = slug(label),
   command,
+  to,
   action,
   children,
   className,
@@ -50,11 +53,28 @@ export function TerminalSection({
   /** For linking to the section; defaults to the label, like "now-playing" */
   id?: string
   command: string
+  /** Makes the command a link, to the section's own page, without looking like one */
+  to?: LinkProps["to"]
   action?: ReactNode
   children: ReactNode
   className?: string
 }) {
   const [ref, inView] = useInView<HTMLElement>()
+  const prompt = (
+    <>
+      <span aria-hidden="true" className="text-primary">
+        ❯
+      </span>
+      <span aria-hidden="true" className="terminal-command ms-2">
+        {tokenize(command).map(({ part, kind }, index) => (
+          <span key={index} className={tokenClassNames[kind]}>
+            {part}
+          </span>
+        ))}
+      </span>
+      <span aria-hidden="true" className="terminal-cursor" />
+    </>
+  )
 
   return (
     <section
@@ -67,20 +87,22 @@ export function TerminalSection({
           the prompt rather than on the section's top padding */}
       <div
         id={id}
-        className="flex items-baseline justify-between gap-3 print:break-after-avoid"
+        // Wraps the action below when both don't fit, as on phones
+        className="flex flex-wrap items-baseline justify-between gap-3 print:break-after-avoid"
       >
         <h2 aria-label={label} className="flex items-center font-mono text-xs">
-          <span aria-hidden="true" className="text-primary">
-            ❯
-          </span>
-          <span aria-hidden="true" className="terminal-command ms-2">
-            {tokenize(command).map(({ part, kind }, index) => (
-              <span key={index} className={tokenClassNames[kind]}>
-                {part}
-              </span>
-            ))}
-          </span>
-          <span aria-hidden="true" className="terminal-cursor" />
+          {to ? (
+            <Link
+              to={to}
+              // With the command, as voice control says what's on screen
+              aria-label={`${command}: all the stats`}
+              className="flex items-center decoration-muted-foreground underline-offset-4 hover:underline"
+            >
+              {prompt}
+            </Link>
+          ) : (
+            prompt
+          )}
         </h2>
         {action}
       </div>

@@ -1,10 +1,9 @@
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import {
   ActivityIcon,
   AlarmClockIcon,
   AnchorIcon,
   ArmchairIcon,
-  ArrowRightIcon,
   AudioWaveformIcon,
   BatteryIcon,
   BedIcon,
@@ -680,34 +679,26 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
     <TerminalSection
       label="Music"
       command="spotify top --limit 5"
+      to="/stats/music"
       className="pt-12"
       action={
-        <div className="flex items-center gap-3">
-          <Link
-            to="/stats/music"
-            className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Wrapped
-            <ArrowRightIcon className="size-3.5" />
-          </Link>
-          <ToggleGroup
-            aria-label="Listening period"
-            variant="outline"
-            size="sm"
-            spacing={0}
-            value={[range]}
-            onValueChange={(value) => {
-              // Ignore deselecting the active item; one period is always picked
-              if (value[0]) setRange(value[0] as SpotifyRange)
-            }}
-          >
-            {SPOTIFY_RANGES.map((value) => (
-              <ToggleGroupItem key={value} value={value}>
-                {rangeLabels[value]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
+        <ToggleGroup
+          aria-label="Listening period"
+          variant="outline"
+          size="sm"
+          spacing={0}
+          value={[range]}
+          onValueChange={(value) => {
+            // Ignore deselecting the active item; one period is always picked
+            if (value[0]) setRange(value[0] as SpotifyRange)
+          }}
+        >
+          {SPOTIFY_RANGES.map((value) => (
+            <ToggleGroupItem key={value} value={value}>
+              {rangeLabels[value]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       }
     >
       <div className="grid gap-3 sm:grid-cols-3">
@@ -764,16 +755,8 @@ function Books({ stats }: { stats: BookStats }) {
     <TerminalSection
       label="Books"
       command="hardcover stats"
+      to="/stats/books"
       className="pt-12"
-      action={
-        <Link
-          to="/stats/books"
-          className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          All the stats
-          <ArrowRightIcon className="size-3.5" />
-        </Link>
-      }
     >
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -856,16 +839,8 @@ function Gaming({ stats }: { stats: GamingStats }) {
     <TerminalSection
       label="Games"
       command="psn stats"
+      to="/stats/games"
       className="pt-12"
-      action={
-        <Link
-          to="/stats/games"
-          className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          All the stats
-          <ArrowRightIcon className="size-3.5" />
-        </Link>
-      }
     >
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -1053,18 +1028,10 @@ function Flights({ stats }: { stats: FlightStats }) {
     <TerminalSection
       label="Flights"
       command="flighty stats"
+      to="/stats/flights"
       className="pt-12"
       action={
-        <div className="flex items-center gap-3">
-          <Updated at={stats.updatedAt} icon={CalendarIcon} format={fullDate} />
-          <Link
-            to="/stats/flights"
-            className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            All the stats
-            <ArrowRightIcon className="size-3.5" />
-          </Link>
-        </div>
+        <Updated at={stats.updatedAt} icon={CalendarIcon} format={fullDate} />
       }
     >
       <div className="flex flex-col gap-3">

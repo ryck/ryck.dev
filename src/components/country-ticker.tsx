@@ -120,7 +120,9 @@ export function CountryTicker({
       // doesn't focus one by itself
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className="@container flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain border-t [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)] py-2 text-sm [--fade-end:0px] [--fade-start:0px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-more-end:[--fade-end:3rem] data-more-start:[--fade-start:3rem]"
+      // Relative, so it clips the badges' sr-only text too, or Safari
+      // counts it in the page's width and zooms out on phones
+      className="@container relative flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain border-t [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)] py-2 text-sm [--fade-end:0px] [--fade-start:0px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-more-end:[--fade-end:3rem] data-more-start:[--fade-start:3rem]"
     >
       {list(false)}
       {list(true)}
