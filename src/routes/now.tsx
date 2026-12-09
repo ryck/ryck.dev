@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute } from "@tanstack/react-router"
 import {
+  ArrowRightIcon,
   BookOpenTextIcon,
   EighthNoteIcon,
   Gamepad2Icon,
@@ -18,6 +19,23 @@ import { shareMeta } from "@/lib/og"
 import { getWatching } from "@/lib/plex"
 import { getGaming } from "@/lib/psn"
 import { getListening } from "@/lib/spotify"
+
+/** To the section's page of stats, like the links on /stats. */
+function StatsLink({
+  to,
+}: {
+  to: "/stats/music" | "/stats/watch" | "/stats/games" | "/stats/books"
+}) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      All the stats
+      <ArrowRightIcon className="size-3.5" />
+    </Link>
+  )
+}
 
 const description =
   "What I'm listening to, watching, reading and playing right now, or the last thing I finished."
@@ -80,6 +98,7 @@ function Now() {
         label="Listening"
         command="spotify --now-playing"
         className="pt-8"
+        action={<StatsLink to="/stats/music" />}
       >
         {listening.isPending ? (
           <NowLoading media="size-16" icon={<EighthNoteIcon />} />
@@ -98,6 +117,7 @@ function Now() {
         label="Watching"
         command="plex --now-watching"
         className="pt-14"
+        action={<StatsLink to="/stats/watch" />}
       >
         {watching.isPending ? (
           <NowLoading media="h-24 w-16" icon={<TvIcon />} lines={3} />
@@ -115,6 +135,7 @@ function Now() {
         label="Reading"
         command="hardcover --now-reading"
         className="pt-14"
+        action={<StatsLink to="/stats/books" />}
       >
         {reading.isPending ? (
           <NowLoading media="h-24 w-16" icon={<BookOpenTextIcon />} lines={3} />
@@ -129,6 +150,7 @@ function Now() {
         label="Playing"
         command="playstation --now-playing"
         className="pt-14"
+        action={<StatsLink to="/stats/games" />}
       >
         {gaming.isPending ? (
           <NowLoading media="size-16" icon={<Gamepad2Icon />} />

@@ -402,7 +402,7 @@ function london(seconds: number) {
 const tags = (items: Array<{ tag: string }> | undefined) =>
   (items ?? []).map(({ tag }) => tag)
 
-/** Everything for /stats/plex, or null when Plex can't be reached. */
+/** Everything for /stats/watch, or null when Plex can't be reached. */
 export const getPlexStats = createServerFn({ method: "GET" }).handler(
   shareFor(3600, async (): Promise<PlexStats | null> => {
     try {

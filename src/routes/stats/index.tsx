@@ -26,6 +26,7 @@ import {
   EarthIcon,
   ExternalLinkIcon,
   EyeIcon,
+  FeatherIcon,
   FileTextIcon,
   FlagIcon,
   FlameIcon,
@@ -43,6 +44,7 @@ import {
   HourglassIcon,
   HouseIcon,
   LetterTextIcon,
+  LibraryIcon,
   ListMusicIcon,
   MapPinIcon,
   MedalIcon,
@@ -65,6 +67,7 @@ import {
   StarIcon,
   StethoscopeIcon,
   SunIcon,
+  TargetIcon,
   TagIcon,
   ThermometerIcon,
   TicketsPlaneIcon,
@@ -81,7 +84,7 @@ import type { LucideIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
-import { Stat, TopList } from "@/components/stat-cards"
+import { MeterList, Stat, TopList } from "@/components/stat-cards"
 import { CountryTicker } from "@/components/country-ticker"
 import { FlightMap } from "@/components/flight-map"
 import {
@@ -123,6 +126,8 @@ import { experience } from "@/content/resume"
 import { site } from "@/content/site"
 import { careerStats } from "@/lib/experience"
 import { getFlightStats } from "@/lib/flights"
+import { getBookStats } from "@/lib/hardcover"
+import type { BookStats } from "@/lib/hardcover"
 import type { FlightStats } from "@/lib/flights"
 import { getHealthStats } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
@@ -141,19 +146,21 @@ import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 
 const description =
-  "A few numbers about me: age, career, health, blog, GitHub, npm, Spotify, PlayStation, flights and my trip through space."
+  "A few numbers about me: age, career, health, blog, GitHub, npm, music, books, games, flights and my trip through space."
 
 export const Route = createFileRoute("/stats/")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
-    const [github, spotify, npm, health, flights, gaming] = await Promise.all([
-      getGitHubStats(),
-      getSpotifyStats(),
-      getNpmStats(),
-      getHealthStats(),
-      getFlightStats(),
-      getGamingStats(),
-    ])
+    const [github, spotify, npm, health, flights, gaming, books] =
+      await Promise.all([
+        getGitHubStats(),
+        getSpotifyStats(),
+        getNpmStats(),
+        getHealthStats(),
+        getFlightStats(),
+        getGamingStats(),
+        getBookStats(),
+      ])
     const now = new Date()
     return {
       life: lifeStats(now),
@@ -165,6 +172,7 @@ export const Route = createFileRoute("/stats/")({
       health,
       flights,
       gaming,
+      books,
     }
   },
   head: () => ({
@@ -670,7 +678,7 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
 
   return (
     <TerminalSection
-      label="Spotify"
+      label="Music"
       command="spotify top --limit 5"
       className="pt-12"
       action={
@@ -745,17 +753,113 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
 
 const grouped = new Intl.NumberFormat("en-GB")
 
+const finishedMonth = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+})
+
+function Books({ stats }: { stats: BookStats }) {
+  return (
+    <TerminalSection
+      label="Books"
+      command="hardcover stats"
+      className="pt-12"
+      action={
+        <Link
+          to="/stats/books"
+          className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          All the stats
+          <ArrowRightIcon className="size-3.5" />
+        </Link>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat
+            index={0}
+            label="Books read"
+            icon={LibraryIcon}
+            value={stats.read}
+          />
+          <Stat
+            index={1}
+            label="Pages"
+            icon={FileTextIcon}
+            value={stats.pages}
+          />
+          <Stat
+            index={2}
+            label="Authors"
+            icon={FeatherIcon}
+            value={stats.authors}
+          />
+          {stats.goal ? (
+            <Stat
+              index={3}
+              label={`${stats.goal.year} goal`}
+              icon={TargetIcon}
+              value={stats.goal.done}
+              unit={`of ${stats.goal.target}`}
+            />
+          ) : (
+            <Stat
+              index={3}
+              label="Average book"
+              icon={RulerIcon}
+              value={stats.averagePages}
+              unit="pages"
+            />
+          )}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <TopList
+            title="Recently finished"
+            icon={HistoryIcon}
+            items={stats.recent.slice(0, 5).map((book) => ({
+              key: book.key,
+              title: book.title,
+              description: [
+                book.author,
+                book.finishedAt &&
+                  finishedMonth.format(new Date(book.finishedAt)),
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              url: book.url,
+              image: book.cover,
+            }))}
+          />
+          <MeterList
+            title="Authors"
+            icon={UsersIcon}
+            unit="books"
+            items={stats.topAuthors.slice(0, 5)}
+          />
+          <MeterList
+            title="Genres"
+            icon={TagIcon}
+            unit="books"
+            items={stats.genres.slice(0, 5)}
+          />
+        </div>
+      </div>
+    </TerminalSection>
+  )
+}
+
 function Gaming({ stats }: { stats: GamingStats }) {
   const { platinum, gold, silver, bronze } = stats.trophies
 
   return (
     <TerminalSection
-      label="PlayStation"
+      label="Games"
       command="psn stats"
       className="pt-12"
       action={
         <Link
-          to="/stats/psn"
+          to="/stats/games"
           className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           All the stats
@@ -1106,8 +1210,18 @@ function BirthdayBadge({ daysLeft }: { daysLeft: number }) {
 }
 
 function Stats() {
-  const { life, career, blog, github, spotify, npm, health, flights, gaming } =
-    Route.useLoaderData()
+  const {
+    life,
+    career,
+    blog,
+    github,
+    spotify,
+    npm,
+    health,
+    flights,
+    gaming,
+    books,
+  } = Route.useLoaderData()
   // The sections in the order they show, leaving out the ones with no data
   const sections = useMemo(
     () =>
@@ -1119,14 +1233,15 @@ function Stats() {
         "This site",
         "GitHub",
         npm && "npm",
-        spotify && "Spotify",
-        gaming && gaming.games > 0 && "PlayStation",
+        spotify && "Music",
+        books && books.read > 0 && "Books",
+        gaming && gaming.games > 0 && "Games",
         flights && flights.flights > 0 && "Flights",
         "Space",
       ]
         .filter((title): title is string => Boolean(title))
         .map((title) => ({ id: slug(title), title })),
-    [health, npm, spotify, gaming, flights]
+    [health, npm, spotify, books, gaming, flights]
   )
   const contents = usePageContents(sections)
 
@@ -1418,6 +1533,8 @@ function Stats() {
         )}
 
         {spotify && <Spotify stats={spotify} />}
+
+        {books && books.read > 0 && <Books stats={books} />}
 
         {gaming && gaming.games > 0 && <Gaming stats={gaming} />}
 

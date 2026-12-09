@@ -9,6 +9,7 @@ import {
 import {
   ArrowUpIcon,
   AudioLinesIcon,
+  BookOpenTextIcon,
   CommandIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -114,10 +115,10 @@ export function CommandMenu() {
                 })}
                 {/* Not in the header: only here, and linked from Stats */}
                 <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/psn" }))}
+                  onSelect={() => run(() => navigate({ to: "/stats/games" }))}
                 >
                   <Gamepad2Icon />
-                  PlayStation
+                  Games
                 </CommandItem>
                 <CommandItem
                   onSelect={() => run(() => navigate({ to: "/stats/music" }))}
@@ -132,10 +133,16 @@ export function CommandMenu() {
                   Flights
                 </CommandItem>
                 <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/plex" }))}
+                  onSelect={() => run(() => navigate({ to: "/stats/watch" }))}
                 >
                   <TvIcon />
-                  Plex
+                  Films &amp; TV
+                </CommandItem>
+                <CommandItem
+                  onSelect={() => run(() => navigate({ to: "/stats/books" }))}
+                >
+                  <BookOpenTextIcon />
+                  Books
                 </CommandItem>
               </CommandGroup>
               <CommandSeparator />

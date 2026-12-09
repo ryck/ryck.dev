@@ -2,6 +2,7 @@ import type { Decorator, Preview } from "@storybook/tanstack-react"
 import { mswLoader } from "msw-storybook-addon/csf3"
 import { mocked } from "storybook/test"
 import {
+  bookStats,
   flightStats,
   game,
   gamingStats,
@@ -20,7 +21,7 @@ import { pageError, storyRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
 import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
-import { getReading } from "../src/lib/hardcover"
+import { getBookStats, getReading } from "../src/lib/hardcover"
 import { getHealthStats } from "../src/lib/health"
 import { setReducedMotion } from "../src/lib/motion"
 import { getPlexStats, getWatching } from "../src/lib/plex"
@@ -80,6 +81,7 @@ const preview: Preview = {
     mocked(getSpotifyWrapped).mockResolvedValue(spotifyWrapped)
     mocked(getHealthStats).mockResolvedValue(healthToday)
     mocked(getFlightStats).mockResolvedValue(flightStats)
+    mocked(getBookStats).mockResolvedValue(bookStats)
     pageError.current = undefined
   },
   // A page story that ends on the 500 page fails, with the error behind it,

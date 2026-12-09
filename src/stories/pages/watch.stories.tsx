@@ -1,26 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import { page } from "../../../.storybook/router"
 import { mobile } from "../../../.storybook/scenarios"
-import { Route } from "@/routes/stats/psn"
+import { Route } from "@/routes/stats/watch"
 
-// The PlayStation page. Its numbers come from a server function, which
+// The Films & TV page, from Plex. Its numbers come from a server function, which
 // Storybook mocks with the fixtures in .storybook/preview.tsx
 
 const meta = {
-  title: "Pages/PlayStation",
+  title: "Pages/Films & TV",
   parameters: { layout: "fullscreen", ...page(Route) },
 } satisfies Meta
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-const psn = (loader?: () => unknown): Story => ({
+const plex = (loader?: () => unknown): Story => ({
   parameters: page(Route, { loader }),
 })
 
-export const AllStats = psn()
+export const AllStats = plex()
 
-/** PSN can't be reached, or the token has run out. */
-export const Unavailable = psn(() => ({ stats: null }))
+/** The server at home can't be reached. */
+export const Unavailable = plex(() => ({ stats: null }))
 
-export const Mobile: Story = { ...psn(), ...mobile }
+export const Mobile: Story = { ...plex(), ...mobile }

@@ -27,10 +27,11 @@ import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as BlogRandomRouteImport } from './routes/blog/random'
 import { Route as StatsIndexRouteImport } from './routes/stats/index'
+import { Route as StatsBooksRouteImport } from './routes/stats/books'
 import { Route as StatsFlightsRouteImport } from './routes/stats/flights'
+import { Route as StatsGamesRouteImport } from './routes/stats/games'
 import { Route as StatsMusicRouteImport } from './routes/stats/music'
-import { Route as StatsPlexRouteImport } from './routes/stats/plex'
-import { Route as StatsPsnRouteImport } from './routes/stats/psn'
+import { Route as StatsWatchRouteImport } from './routes/stats/watch'
 import { Route as ApiSpotifyCallbackRouteImport } from './routes/api/spotify/callback'
 import { Route as BlogCategoriesIndexRouteImport } from './routes/blog/categories/index'
 import { Route as BlogCategoriesCategoryRouteImport } from './routes/blog/categories/$category'
@@ -125,9 +126,19 @@ const StatsIndexRoute = StatsIndexRouteImport.update({
   path: '/stats/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsBooksRoute = StatsBooksRouteImport.update({
+  id: '/stats/books',
+  path: '/stats/books',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatsFlightsRoute = StatsFlightsRouteImport.update({
   id: '/stats/flights',
   path: '/stats/flights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsGamesRoute = StatsGamesRouteImport.update({
+  id: '/stats/games',
+  path: '/stats/games',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatsMusicRoute = StatsMusicRouteImport.update({
@@ -135,14 +146,9 @@ const StatsMusicRoute = StatsMusicRouteImport.update({
   path: '/stats/music',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StatsPlexRoute = StatsPlexRouteImport.update({
-  id: '/stats/plex',
-  path: '/stats/plex',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StatsPsnRoute = StatsPsnRouteImport.update({
-  id: '/stats/psn',
-  path: '/stats/psn',
+const StatsWatchRoute = StatsWatchRouteImport.update({
+  id: '/stats/watch',
+  path: '/stats/watch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSpotifyCallbackRoute = ApiSpotifyCallbackRouteImport.update({
@@ -178,10 +184,11 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
+  '/stats/books': typeof StatsBooksRoute
   '/stats/flights': typeof StatsFlightsRoute
+  '/stats/games': typeof StatsGamesRoute
   '/stats/music': typeof StatsMusicRoute
-  '/stats/plex': typeof StatsPlexRoute
-  '/stats/psn': typeof StatsPsnRoute
+  '/stats/watch': typeof StatsWatchRoute
   '/blog/': typeof BlogIndexRoute
   '/stats/': typeof StatsIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
@@ -205,10 +212,11 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
+  '/stats/books': typeof StatsBooksRoute
   '/stats/flights': typeof StatsFlightsRoute
+  '/stats/games': typeof StatsGamesRoute
   '/stats/music': typeof StatsMusicRoute
-  '/stats/plex': typeof StatsPlexRoute
-  '/stats/psn': typeof StatsPsnRoute
+  '/stats/watch': typeof StatsWatchRoute
   '/blog': typeof BlogIndexRoute
   '/stats': typeof StatsIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
@@ -233,10 +241,11 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
+  '/stats/books': typeof StatsBooksRoute
   '/stats/flights': typeof StatsFlightsRoute
+  '/stats/games': typeof StatsGamesRoute
   '/stats/music': typeof StatsMusicRoute
-  '/stats/plex': typeof StatsPlexRoute
-  '/stats/psn': typeof StatsPsnRoute
+  '/stats/watch': typeof StatsWatchRoute
   '/blog/': typeof BlogIndexRoute
   '/stats/': typeof StatsIndexRoute
   '/api/spotify/callback': typeof ApiSpotifyCallbackRoute
@@ -262,10 +271,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
+    | '/stats/books'
     | '/stats/flights'
+    | '/stats/games'
     | '/stats/music'
-    | '/stats/plex'
-    | '/stats/psn'
+    | '/stats/watch'
     | '/blog/'
     | '/stats/'
     | '/api/spotify/callback'
@@ -289,10 +299,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
+    | '/stats/books'
     | '/stats/flights'
+    | '/stats/games'
     | '/stats/music'
-    | '/stats/plex'
-    | '/stats/psn'
+    | '/stats/watch'
     | '/blog'
     | '/stats'
     | '/api/spotify/callback'
@@ -316,10 +327,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/blog/$slug'
     | '/blog/random'
+    | '/stats/books'
     | '/stats/flights'
+    | '/stats/games'
     | '/stats/music'
-    | '/stats/plex'
-    | '/stats/psn'
+    | '/stats/watch'
     | '/blog/'
     | '/stats/'
     | '/api/spotify/callback'
@@ -344,10 +356,11 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogRandomRoute: typeof BlogRandomRoute
+  StatsBooksRoute: typeof StatsBooksRoute
   StatsFlightsRoute: typeof StatsFlightsRoute
+  StatsGamesRoute: typeof StatsGamesRoute
   StatsMusicRoute: typeof StatsMusicRoute
-  StatsPlexRoute: typeof StatsPlexRoute
-  StatsPsnRoute: typeof StatsPsnRoute
+  StatsWatchRoute: typeof StatsWatchRoute
   BlogIndexRoute: typeof BlogIndexRoute
   StatsIndexRoute: typeof StatsIndexRoute
   ApiSpotifyCallbackRoute: typeof ApiSpotifyCallbackRoute
@@ -483,11 +496,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats/books': {
+      id: '/stats/books'
+      path: '/stats/books'
+      fullPath: '/stats/books'
+      preLoaderRoute: typeof StatsBooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stats/flights': {
       id: '/stats/flights'
       path: '/stats/flights'
       fullPath: '/stats/flights'
       preLoaderRoute: typeof StatsFlightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats/games': {
+      id: '/stats/games'
+      path: '/stats/games'
+      fullPath: '/stats/games'
+      preLoaderRoute: typeof StatsGamesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stats/music': {
@@ -497,18 +524,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsMusicRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/stats/plex': {
-      id: '/stats/plex'
-      path: '/stats/plex'
-      fullPath: '/stats/plex'
-      preLoaderRoute: typeof StatsPlexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stats/psn': {
-      id: '/stats/psn'
-      path: '/stats/psn'
-      fullPath: '/stats/psn'
-      preLoaderRoute: typeof StatsPsnRouteImport
+    '/stats/watch': {
+      id: '/stats/watch'
+      path: '/stats/watch'
+      fullPath: '/stats/watch'
+      preLoaderRoute: typeof StatsWatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/spotify/callback': {
@@ -552,10 +572,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogRandomRoute: BlogRandomRoute,
+  StatsBooksRoute: StatsBooksRoute,
   StatsFlightsRoute: StatsFlightsRoute,
+  StatsGamesRoute: StatsGamesRoute,
   StatsMusicRoute: StatsMusicRoute,
-  StatsPlexRoute: StatsPlexRoute,
-  StatsPsnRoute: StatsPsnRoute,
+  StatsWatchRoute: StatsWatchRoute,
   BlogIndexRoute: BlogIndexRoute,
   StatsIndexRoute: StatsIndexRoute,
   ApiSpotifyCallbackRoute: ApiSpotifyCallbackRoute,

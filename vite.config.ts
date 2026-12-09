@@ -33,10 +33,11 @@ function sitePages() {
       sitemap: { lastmod: post.updatedAt ?? post.publishedAt },
     })),
     // Live numbers, like /stats, so rendered on request
-    { path: "/stats/psn", prerender: { enabled: false } },
+    { path: "/stats/games", prerender: { enabled: false } },
     { path: "/stats/music", prerender: { enabled: false } },
     { path: "/stats/flights", prerender: { enabled: false } },
-    { path: "/stats/plex", prerender: { enabled: false } },
+    { path: "/stats/watch", prerender: { enabled: false } },
+    { path: "/stats/books", prerender: { enabled: false } },
     // Prerendered, but not linked from the nav, so left out of the sitemap
     { path: "/snowfall", sitemap: { exclude: true } },
   ]

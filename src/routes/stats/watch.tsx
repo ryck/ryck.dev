@@ -43,26 +43,26 @@ import { getPlexStats } from "@/lib/plex"
 import type { PlexStats, PlexTally, PlexTitle } from "@/lib/plex"
 
 const description =
-  "What I've watched on Plex: films, shows, hours, genres, decades, directors, and when I watch."
+  "The films and shows I watch, from my Plex server: hours, genres, decades, directors, and when I watch."
 
-export const Route = createFileRoute("/stats/plex")({
+export const Route = createFileRoute("/stats/watch")({
   loader: async () => ({ stats: await getPlexStats() }),
   head: () => ({
     meta: [
       ...shareMeta({
-        title: "Plex",
+        title: "Films & TV",
         description,
-        meta: "ryck.dev/stats/plex",
-        path: "/stats/plex",
+        meta: "ryck.dev/stats/watch",
+        path: "/stats/watch",
       }),
-      { title: `Plex - ${site.brand}` },
+      { title: `Films & TV - ${site.brand}` },
       { name: "description", content: description },
     ],
   }),
   headers: () => ({
     "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
   }),
-  component: Plex,
+  component: Watch,
 })
 
 const fullDate = new Intl.DateTimeFormat("en-GB", {
@@ -408,7 +408,7 @@ function Lately({ stats }: { stats: PlexStats }) {
   )
 }
 
-function Plex() {
+function Watch() {
   const { stats } = Route.useLoaderData()
   const sections = useMemo(
     () =>
@@ -426,10 +426,12 @@ function Plex() {
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
-        <h1 className="text-4xl font-semibold tracking-tight">Plex</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">
+          Films &amp; TV
+        </h1>
         <p className="text-base text-muted-foreground">
-          What I've watched on my Plex server at home: films and shows, how
-          long, what kind, and when. Updated every hour.
+          The films and shows I watch, with the numbers from my Plex server at
+          home: how long, what kind, and when. Updated every hour.
         </p>
       </section>
 

@@ -44,19 +44,19 @@ import { getPsnStats } from "@/lib/psn"
 import type { PlayedGame, PsnStats } from "@/lib/psn"
 
 const description =
-  "Everything PlayStation knows about my gaming: hours, games, genres, sessions and trophies, with charts and top 10s."
+  "The games I play, from PlayStation Network: hours, games, genres, sessions and trophies, with charts and top 10s."
 
-export const Route = createFileRoute("/stats/psn")({
+export const Route = createFileRoute("/stats/games")({
   loader: async () => ({ stats: await getPsnStats() }),
   head: () => ({
     meta: [
       ...shareMeta({
-        title: "PlayStation",
+        title: "Games",
         description,
-        meta: "ryck.dev/stats/psn",
-        path: "/stats/psn",
+        meta: "ryck.dev/stats/games",
+        path: "/stats/games",
       }),
-      { title: `PlayStation - ${site.brand}` },
+      { title: `Games - ${site.brand}` },
       { name: "description", content: description },
     ],
   }),
@@ -272,10 +272,10 @@ function Psn() {
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
-        <h1 className="text-4xl font-semibold tracking-tight">PlayStation</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">Games</h1>
         <p className="text-base text-muted-foreground">
-          Everything my PlayStation knows about the games I play, updated every
-          hour.
+          The games I play, with the numbers from PlayStation Network: hours,
+          sessions, genres and trophies. Updated every hour.
         </p>
       </section>
 

@@ -1,5 +1,5 @@
 import type { FlightStats } from "../src/lib/flights"
-import type { Reading } from "../src/lib/hardcover"
+import type { BookStats, Reading, ShelfBook } from "../src/lib/hardcover"
 import type { HealthToday } from "../src/lib/health"
 import type { NowWatching, PlexStats } from "../src/lib/plex"
 import type { Game, GamingStats, PsnStats } from "../src/lib/psn"
@@ -729,5 +729,137 @@ export const plexStats: PlexStats = {
   recent: [
     film("20", "Bluey", "S3 E12 · Bike", "2026-12-08T17:30:00Z"),
     film("21", "Paddington in Peru", "2024", "2026-12-07T19:30:00Z"),
+  ],
+}
+
+const shelfBook = (
+  key: string,
+  title: string,
+  author: string,
+  pages: number,
+  year: number,
+  finishedAt: string | null
+): ShelfBook => ({
+  key,
+  title,
+  author,
+  cover: null,
+  url: `https://hardcover.app/books/${key}`,
+  pages,
+  year,
+  finishedAt,
+})
+
+export const bookStats: BookStats = {
+  read: 48,
+  reads: 50,
+  rereads: 2,
+  pages: 24_310,
+  authors: 31,
+  series: 9,
+  wantToRead: 6,
+  since: 2010,
+  averagePages: 498,
+  longest: shelfBook(
+    "monte-cristo",
+    "The Count of Monte Cristo",
+    "Alexandre Dumas",
+    1276,
+    1846,
+    "2018-03-31"
+  ),
+  oldest: shelfBook(
+    "monte-cristo",
+    "The Count of Monte Cristo",
+    "Alexandre Dumas",
+    1276,
+    1846,
+    "2018-03-31"
+  ),
+  goal: { year: 2026, target: 12, done: 5 },
+  years: Array.from({ length: 17 }, (_, index) => ({
+    label: String(2010 + index),
+    count: [4, 6, 2, 0, 3, 5, 1, 2, 8, 3, 0, 1, 2, 4, 2, 2, 5][index],
+  })),
+  decades: [
+    { label: "1840s", count: 1 },
+    { label: "1950s", count: 1 },
+    { label: "1990s", count: 12 },
+    { label: "2000s", count: 21 },
+    { label: "2010s", count: 9 },
+    { label: "2020s", count: 4 },
+  ],
+  lengths: [
+    { label: "0–200", count: 2 },
+    { label: "200–400", count: 14 },
+    { label: "400–600", count: 18 },
+    { label: "600–800", count: 9 },
+    { label: "800+", count: 5 },
+  ],
+  genres: [
+    { label: "Fantasy", count: 22 },
+    { label: "Adventure", count: 15 },
+    { label: "Thriller", count: 11 },
+    { label: "Science Fiction", count: 9 },
+    { label: "Classics", count: 7 },
+  ],
+  moods: [
+    { label: "Adventurous", count: 30 },
+    { label: "Dark", count: 18 },
+    { label: "Tense", count: 15 },
+    { label: "Funny", count: 8 },
+  ],
+  topAuthors: [
+    { label: "Terry Pratchett", count: 6 },
+    { label: "Ursula K. Le Guin", count: 4 },
+    { label: "Lee Child", count: 3 },
+  ],
+  topSeries: [
+    { label: "Discworld", count: 6 },
+    { label: "Earthsea", count: 4 },
+  ],
+  ratings: [
+    { label: "1★", count: 0 },
+    { label: "2★", count: 2 },
+    { label: "3★", count: 9 },
+    { label: "4★", count: 14 },
+    { label: "5★", count: 6 },
+  ],
+  recent: [
+    shelfBook(
+      "killing-floor",
+      "Killing Floor",
+      "Lee Child",
+      524,
+      1997,
+      "2026-11-30"
+    ),
+    shelfBook("mort", "Mort", "Terry Pratchett", 315, 1987, "2026-10-12"),
+    shelfBook(
+      "a-wizard-of-earthsea",
+      "A Wizard of Earthsea",
+      "Ursula K. Le Guin",
+      183,
+      1968,
+      "2026-08-02"
+    ),
+  ],
+  longestBooks: [
+    shelfBook(
+      "monte-cristo",
+      "The Count of Monte Cristo",
+      "Alexandre Dumas",
+      1276,
+      1846,
+      "2018-03-31"
+    ),
+    shelfBook(
+      "cryptonomicon",
+      "Cryptonomicon",
+      "Neal Stephenson",
+      1168,
+      1999,
+      null
+    ),
   ],
 }
