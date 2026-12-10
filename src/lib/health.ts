@@ -131,24 +131,21 @@ function pick<Key extends string>(
   return values
 }
 
-/**
- * The export's numbers for the day it was sent. Each export covers the past
- * week, one data point per day; null for the app's test ping or anything else
- * that isn't an export.
- */
-export function parseHealthExport(body: unknown): HealthToday | null {
+/** The delivery, or null for the app's test ping or anything else that isn't an export. */
+function asExport(body: unknown) {
   const data = body as Partial<HealthExport> | null
   if (!data?.export_date || data.test || !Array.isArray(data.metrics)) {
     return null
   }
-  const date = londonDay(data.export_date)
+  return data as HealthExport
+}
+
+/** One day's numbers from a delivery, and the night that ended that day. */
+function readDay(data: HealthExport, date: string) {
   const night = data.sleep_summaries?.findLast(
     (summary) => londonDay(summary.session_end) === date
   )
-
   return {
-    date,
-    updatedAt: data.export_date,
     metrics: pick(
       dailyMetrics,
       data.metrics,
@@ -156,6 +153,69 @@ export function parseHealthExport(body: unknown): HealthToday | null {
     ),
     sleep: night ? parseNight(night, data.metrics) : null,
   }
+}
+
+/**
+ * The export's numbers for the day it was sent. Each export covers the past
+ * week, one data point per day; null for the app's test ping or anything else
+ * that isn't an export.
+ */
+export function parseHealthExport(body: unknown): HealthToday | null {
+  const data = asExport(body)
+  if (!data) return null
+  const date = londonDay(data.export_date)
+  return { date, updatedAt: data.export_date, ...readDay(data, date) }
+}
+
+// The few metrics kept for each finished day, for the charts. Few on purpose:
+// a day is a small row, and a year of them is a few kilobytes
+const historyMetrics = [
+  "steps",
+  "exerciseMinutes",
+  "activeEnergyKcal",
+  "restingHeartRate",
+  "heartRateVariability",
+] as const satisfies ReadonlyArray<HealthMetric>
+
+export type HistoryMetric = (typeof historyMetrics)[number]
+
+/** A finished day as the charts keep it, in whole numbers. */
+export type HealthDay = {
+  /** "2026-11-14", in London */
+  date: string
+  sleepMinutes?: number
+} & Partial<Record<HistoryMetric, number>>
+
+/**
+ * The days before the export's own, which are over, so their numbers won't
+ * change much. Each delivery has the past week, so a missed one costs nothing.
+ */
+export function parseHealthDays(body: unknown): Array<HealthDay> {
+  const data = asExport(body)
+  if (!data) return []
+  const today = londonDay(data.export_date)
+  const dates = new Set(
+    data.metrics.flatMap((metric) =>
+      metric.data_points.map((point) => londonDay(point.timestamp))
+    )
+  )
+  return (
+    [...dates]
+      .filter((date) => date < today)
+      .toSorted()
+      .map((date) => {
+        const { metrics, sleep } = readDay(data, date)
+        const day: HealthDay = { date }
+        for (const key of historyMetrics) {
+          const value = metrics[key]
+          if (value != null) day[key] = Math.round(value)
+        }
+        if (sleep) day.sleepMinutes = sleep.minutes
+        return day
+      })
+      // Days with nothing kept, like one with only a night's breathing rate
+      .filter((day) => Object.keys(day).length > 1)
+  )
 }
 
 function parseNight(night: SleepSummary, metrics: Array<ExportMetric>) {
@@ -200,6 +260,26 @@ export const getHealthStats = createServerFn({ method: "GET" }).handler(
     } catch (error) {
       console.error("Health: couldn't read today's numbers", error)
       return null
+    }
+  }
+)
+
+/** The finished days in the last 30, oldest first; empty if none yet. */
+export const getHealthHistory = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Array<HealthDay>> => {
+    setResponseHeader(
+      "Cache-Control",
+      "public, s-maxage=300, stale-while-revalidate=300"
+    )
+    try {
+      const { getHistory, tagHealthResponse } =
+        await import("@/lib/health-store")
+      await tagHealthResponse()
+      const since = londonDay(new Date(Date.now() - 30 * 86_400_000))
+      return (await getHistory()).filter(({ date }) => date >= since)
+    } catch (error) {
+      console.error("Health: couldn't read the history", error)
+      return []
     }
   }
 )

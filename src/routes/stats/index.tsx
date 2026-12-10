@@ -1,30 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router"
 import {
-  ActivityIcon,
-  AlarmClockIcon,
-  AnchorIcon,
-  ArmchairIcon,
-  AudioWaveformIcon,
-  BatteryIcon,
-  BedIcon,
   BookMarkedIcon,
-  BrainIcon,
   BriefcaseIcon,
   BuildingIcon,
   CakeIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ClockIcon,
-  CloudMoonIcon,
-  CloudSunIcon,
   CodeIcon,
   ComponentIcon,
   DownloadIcon,
-  DropletIcon,
-  DumbbellIcon,
   EarthIcon,
   ExternalLinkIcon,
-  EyeIcon,
   FeatherIcon,
   FileTextIcon,
   FlagIcon,
@@ -33,11 +20,9 @@ import {
   FlaskConicalIcon,
   FootprintsIcon,
   Gamepad2Icon,
-  GaugeIcon,
   GlobeIcon,
   GitCommitHorizontalIcon,
   GitForkIcon,
-  HeartIcon,
   HeartPulseIcon,
   HistoryIcon,
   HourglassIcon,
@@ -49,37 +34,26 @@ import {
   MedalIcon,
   MicVocalIcon,
   MilestoneIcon,
-  MoonIcon,
-  MoonStarIcon,
   MountainIcon,
-  MoveHorizontalIcon,
+  MoonIcon,
   OrbitIcon,
   PartyPopperIcon,
-  PersonStandingIcon,
   PlaneIcon,
   PlaneTakeoffIcon,
   RouteIcon,
   RulerIcon,
-  ScaleIcon,
-  SigmaIcon,
-  SquareActivityIcon,
   StarIcon,
-  StethoscopeIcon,
   SunIcon,
   TargetIcon,
   TagIcon,
-  ThermometerIcon,
   TicketsPlaneIcon,
   TimerIcon,
   TrendingUpIcon,
   TrophyIcon,
   WatchIcon,
   UsersIcon,
-  WavesIcon,
-  WindIcon,
   ZapIcon,
 } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
@@ -93,6 +67,7 @@ import {
 } from "@/components/page-contents"
 import { TerminalSection, slug } from "@/components/terminal"
 import { Unavailable } from "@/components/unavailable"
+import { Updated, clock } from "@/components/updated"
 import {
   Card,
   CardAction,
@@ -204,49 +179,6 @@ const fullDate = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 })
-// Times of day in London, like "07:15"
-const clock = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/London",
-})
-
-const updatedFull = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "Europe/London",
-})
-
-/** When a section's data last changed: short beside the prompt, in full on hover. */
-function Updated({
-  at,
-  icon: Icon,
-  format,
-}: {
-  at: string
-  icon: LucideIcon
-  format: Intl.DateTimeFormat
-}) {
-  const date = new Date(at)
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <time
-            dateTime={at}
-            className="flex cursor-help items-center gap-1.5 font-mono text-xs text-muted-foreground tabular-nums"
-          />
-        }
-      >
-        <Icon aria-hidden="true" className="size-3.5" />
-        <span className="sr-only">Updated</span>
-        {format.format(date)}
-      </TooltipTrigger>
-      <TooltipContent>Updated {updatedFull.format(date)}</TooltipContent>
-    </Tooltip>
-  )
-}
-
 /**
  * Seconds since I was born, ticking. It starts from the loader's count, so
  * the server and the browser agree, then counts on each second.
@@ -421,244 +353,47 @@ function TopRepos({ repos }: { repos: GitHubStats["topRepos"] }) {
   )
 }
 
-const whole: Format = { maximumFractionDigits: 0 }
-const oneDecimal: Format = { maximumFractionDigits: 1 }
-
-type HealthStat = {
-  label: string
-  icon: LucideIcon
-  value: number | null | undefined
-  format?: Format
-  unit?: string
-  note?: string
-}
-
-/** Everything the phone sends, grouped; anything not measured today is left out. */
-function healthGroups({ metrics, sleep }: HealthToday) {
-  const groups: Array<{
-    title: string
-    icon: LucideIcon
-    stats: Array<HealthStat>
-  }> = [
-    {
-      title: "Activity",
-      icon: DumbbellIcon,
-      stats: [
-        { label: "Steps", icon: FootprintsIcon, value: metrics.steps },
-        {
-          label: "Distance",
-          icon: RouteIcon,
-          value: metrics.distanceKm,
-          format: oneDecimal,
-          unit: "km",
-        },
-        {
-          label: "Active energy",
-          icon: FlameKindlingIcon,
-          value: metrics.activeEnergyKcal,
-          unit: "kcal",
-        },
-        {
-          label: "Resting energy",
-          icon: BatteryIcon,
-          value: metrics.basalEnergyKcal,
-          unit: "kcal",
-        },
-        {
-          label: "Total energy",
-          icon: SigmaIcon,
-          value: metrics.totalEnergyKcal,
-          unit: "kcal",
-        },
-        {
-          label: "Exercise",
-          icon: TimerIcon,
-          value: metrics.exerciseMinutes,
-          unit: "min",
-        },
-        {
-          label: "Flights climbed",
-          icon: MountainIcon,
-          value: metrics.flightsClimbed,
-        },
-        {
-          label: "Daylight",
-          icon: CloudSunIcon,
-          value: metrics.daylightMinutes,
-          unit: "min",
-        },
-      ],
-    },
-    {
-      title: "Walking",
-      icon: PersonStandingIcon,
-      stats: [
-        {
-          label: "Walking speed",
-          icon: GaugeIcon,
-          value: metrics.walkingSpeedKmh,
-          format: oneDecimal,
-          unit: "km/h",
-        },
-        {
-          label: "Step length",
-          icon: MoveHorizontalIcon,
-          value: metrics.stepLengthCm,
-          unit: "cm",
-        },
-        {
-          label: "Walking asymmetry",
-          icon: ScaleIcon,
-          value: metrics.walkingAsymmetryPercent,
-          format: oneDecimal,
-          unit: "%",
-        },
-      ],
-    },
-    {
-      title: "Heart",
-      icon: HeartIcon,
-      stats: [
-        {
-          label: "Average heart rate",
-          icon: SquareActivityIcon,
-          value: metrics.heartRate,
-          unit: "bpm",
-        },
-        {
-          label: "Resting heart rate",
-          icon: ArmchairIcon,
-          value: metrics.restingHeartRate,
-          unit: "bpm",
-        },
-        {
-          label: "Walking heart rate",
-          icon: ActivityIcon,
-          value: metrics.walkingHeartRate,
-          unit: "bpm",
-        },
-        {
-          label: "Heart rate variability",
-          icon: AudioWaveformIcon,
-          value: metrics.heartRateVariability,
-          unit: "ms",
-        },
-      ],
-    },
-    {
-      title: "Vitals",
-      icon: StethoscopeIcon,
-      stats: [
-        {
-          label: "Blood oxygen",
-          icon: DropletIcon,
-          value: metrics.bloodOxygenPercent,
-          unit: "%",
-        },
-      ],
-    },
-    {
-      title: "Sleep",
-      icon: BedIcon,
-      stats: sleep
-        ? [
-            {
-              label: "Asleep",
-              icon: AlarmClockIcon,
-              value: sleep.minutes / 60,
-              format: oneDecimal,
-              unit: "h",
-              note: `${clock.format(new Date(sleep.start))} → ${clock.format(new Date(sleep.end))}`,
-            },
-            {
-              label: "Deep",
-              icon: AnchorIcon,
-              value: sleep.deepMinutes,
-              unit: "min",
-            },
-            {
-              label: "REM",
-              icon: BrainIcon,
-              value: sleep.remMinutes,
-              unit: "min",
-            },
-            {
-              label: "Core",
-              icon: CloudMoonIcon,
-              value: sleep.coreMinutes,
-              unit: "min",
-            },
-            {
-              label: "Awake",
-              icon: EyeIcon,
-              value: sleep.awakeMinutes,
-              unit: "min",
-            },
-            {
-              label: "Sleeping heart rate",
-              icon: MoonStarIcon,
-              value: sleep.heartRate,
-              unit: "bpm",
-            },
-            {
-              label: "Respiratory rate",
-              icon: WindIcon,
-              value: sleep.metrics.respiratoryRate,
-              format: oneDecimal,
-              unit: "breaths/min",
-            },
-            {
-              label: "Wrist temperature",
-              icon: ThermometerIcon,
-              value: sleep.metrics.wristTemperature,
-              format: oneDecimal,
-              unit: "°C",
-            },
-            {
-              label: "Breathing disturbances",
-              icon: WavesIcon,
-              value: sleep.metrics.breathingDisturbances,
-              format: oneDecimal,
-            },
-          ]
-        : [],
-    },
-  ]
-  return groups
-    .map((group) => ({
-      ...group,
-      stats: group.stats.filter(
-        (stat): stat is HealthStat & { value: number } => stat.value != null
-      ),
-    }))
-    .filter((group) => group.stats.length > 0)
-}
-
 function Health({ health }: { health: HealthToday }) {
+  const { metrics } = health
+  const stats = [
+    { label: "Steps", icon: FootprintsIcon, value: metrics.steps },
+    {
+      label: "Exercise",
+      icon: TimerIcon,
+      value: metrics.exerciseMinutes,
+      unit: "min",
+    },
+    {
+      label: "Active energy",
+      icon: FlameKindlingIcon,
+      value: metrics.activeEnergyKcal,
+      unit: "kcal",
+    },
+    {
+      label: "Flights climbed",
+      icon: MountainIcon,
+      value: metrics.flightsClimbed,
+    },
+  ].filter(
+    (stat): stat is typeof stat & { value: number } => stat.value != null
+  )
+
   return (
     <TerminalSection
       label="Health"
       command="health-export --today"
+      to="/stats/health"
       className="pt-12"
       action={<Updated at={health.updatedAt} icon={ClockIcon} format={clock} />}
     >
-      <div className="flex flex-col gap-6">
-        {healthGroups(health).map((group) => (
-          <section
-            key={group.title}
-            id={`health-${slug(group.title)}`}
-            className="flex flex-col gap-3"
-          >
-            <h3 className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <group.icon aria-hidden="true" className="size-4" />
-              {group.title}
-            </h3>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {group.stats.map((stat, index) => (
-                <Stat key={stat.label} index={index} format={whole} {...stat} />
-              ))}
-            </div>
-          </section>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {stats.map((stat, index) => (
+          <Stat
+            key={stat.label}
+            index={index}
+            format={{ maximumFractionDigits: 0 }}
+            {...stat}
+          />
         ))}
       </div>
     </TerminalSection>

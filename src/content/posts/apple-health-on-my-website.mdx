@@ -18,6 +18,8 @@ The [Stats](/stats) page shows today's numbers from Apple Health: steps, distanc
 
 This is how it works, from the iPhone to the page, with the code. Where all the site's live data comes from is in the [colophon](/blog/colophon-v2026#live-data).
 
+> **Update, 10 December 2026:** the numbers now have their own page, [Health](/stats/health), and [Stats](/stats) shows four of them. The site also keeps a few numbers from each finished day, for that page's charts of the last 30 days: steps, exercise, active energy, resting heart rate and heart rate variability, plus sleep when the phone sends it, as whole numbers. They go in a second private file in Blob, which keeps a year and is only written when a finished day changes, about once a day. Below is the first version, which kept only today's numbers.
+
 ## The idea
 
 Apple Health has no web API. The data lives on the phone, and only apps on the phone can read it. So something on the phone has to send it out.

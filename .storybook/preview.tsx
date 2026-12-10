@@ -8,6 +8,7 @@ import {
   gamingStats,
   psnStats,
   gitHubStats,
+  healthHistory,
   healthToday,
   nowPlaying,
   nowWatching,
@@ -22,7 +23,7 @@ import { pageError, storyRouter } from "./router"
 import "../src/styles.css"
 import { getFlightStats } from "../src/lib/flights"
 import { getBookStats, getReading } from "../src/lib/hardcover"
-import { getHealthStats } from "../src/lib/health"
+import { getHealthHistory, getHealthStats } from "../src/lib/health"
 import { setReducedMotion } from "../src/lib/motion"
 import { getPlexStats, getWatching } from "../src/lib/plex"
 import { getGaming, getGamingStats, getPsnStats } from "../src/lib/psn"
@@ -80,6 +81,7 @@ const preview: Preview = {
     mocked(getSpotifyStats).mockResolvedValue(spotifyStats)
     mocked(getSpotifyWrapped).mockResolvedValue(spotifyWrapped)
     mocked(getHealthStats).mockResolvedValue(healthToday)
+    mocked(getHealthHistory).mockResolvedValue(healthHistory)
     mocked(getFlightStats).mockResolvedValue(flightStats)
     mocked(getBookStats).mockResolvedValue(bookStats)
     pageError.current = undefined

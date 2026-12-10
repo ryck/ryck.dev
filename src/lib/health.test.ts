@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { londonDay, parseHealthExport } from "@/lib/health"
+import { londonDay, parseHealthDays, parseHealthExport } from "@/lib/health"
 
 // Shaped like a Health Data Export delivery (daily totals for the past week),
 // trimmed to two days and with made-up numbers
@@ -148,6 +148,22 @@ describe("parseHealthExport", () => {
     expect(parseHealthExport(ping)).toBeNull()
     expect(parseHealthExport(null)).toBeNull()
     expect(parseHealthExport({ hello: 1 })).toBeNull()
+  })
+})
+
+describe("parseHealthDays", () => {
+  it("keeps the finished days, rounded, with a few metrics each", () => {
+    // Not the export's own day, which is still going, nor 13 November, with
+    // only the night's breathing rate, which isn't kept
+    expect(parseHealthDays(delivery)).toEqual([
+      { date: "2026-11-14", steps: 8432, sleepMinutes: 440 },
+    ])
+  })
+
+  it("has nothing for the app's test ping", () => {
+    expect(
+      parseHealthDays({ test: true, export_date: "x", metrics: [] })
+    ).toEqual([])
   })
 })
 

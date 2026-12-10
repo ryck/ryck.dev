@@ -38,6 +38,7 @@ function sitePages() {
     { path: "/stats/flights", prerender: { enabled: false } },
     { path: "/stats/watch", prerender: { enabled: false } },
     { path: "/stats/books", prerender: { enabled: false } },
+    { path: "/stats/health", prerender: { enabled: false } },
     // Prerendered, but not linked from the nav, so left out of the sitemap
     { path: "/snowfall", sitemap: { exclude: true } },
   ]

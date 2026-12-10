@@ -1,17 +1,18 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { createFileRoute } from "@tanstack/react-router"
-import { parseHealthExport } from "@/lib/health"
+import { parseHealthDays, parseHealthExport } from "@/lib/health"
 import {
   clearHealthCache,
   getCurrentToday,
+  saveHistory,
   saveToday,
   tagHealthResponse,
 } from "@/lib/health-store"
 
 /**
  * Webhook for the Health Data Export iOS app. It POSTs JSON here on its
- * schedule with the bearer token set in the app, and only today's numbers are
- * kept. Anyone can GET them: they're what /stats already shows.
+ * schedule with the bearer token set in the app. Today's numbers are kept, and
+ * a few from each finished day for the charts on /stats/health. Anyone can GET them: they're what /stats already shows.
  */
 export const Route = createFileRoute("/api/health")({
   server: {
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/api/health")({
         // The app's test ping has no numbers; accept it without a write
         if (today) {
           await saveToday(today)
+          await saveHistory(parseHealthDays(body))
           await clearHealthCache()
         }
         return new Response(null, { status: 204 })

@@ -14,6 +14,7 @@ import {
   ExternalLinkIcon,
   FileTextIcon,
   Gamepad2Icon,
+  HeartPulseIcon,
   PlaneIcon,
   SearchIcon,
   SunMoonIcon,
@@ -143,6 +144,12 @@ export function CommandMenu() {
                 >
                   <BookOpenTextIcon />
                   Books
+                </CommandItem>
+                <CommandItem
+                  onSelect={() => run(() => navigate({ to: "/stats/health" }))}
+                >
+                  <HeartPulseIcon />
+                  Health
                 </CommandItem>
               </CommandGroup>
               <CommandSeparator />

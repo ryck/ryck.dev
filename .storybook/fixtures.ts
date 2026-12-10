@@ -1,6 +1,6 @@
 import type { FlightStats } from "../src/lib/flights"
 import type { BookStats, Reading, ShelfBook } from "../src/lib/hardcover"
-import type { HealthToday } from "../src/lib/health"
+import type { HealthDay, HealthToday } from "../src/lib/health"
 import type { NowWatching, PlexStats } from "../src/lib/plex"
 import type { Game, GamingStats, PsnStats } from "../src/lib/psn"
 import type {
@@ -262,6 +262,26 @@ export const spotifyStats: SpotifyStats = {
     playedAt: new Date(Date.UTC(2026, 10, 14, 18 - index)).toISOString(),
   })),
 }
+
+// A month of finished days before healthToday, with made-up numbers
+export const healthHistory: Array<HealthDay> = Array.from(
+  { length: 30 },
+  (_, index) => {
+    const date = new Date(Date.UTC(2026, 9, 16 + index))
+      .toISOString()
+      .slice(0, 10)
+    const weekend = [0, 6].includes(new Date(date).getUTCDay())
+    return {
+      date,
+      steps: weekend ? 11_200 + index * 40 : 6400 + (index % 5) * 900,
+      exerciseMinutes: weekend ? 48 : 12 + (index % 4) * 6,
+      activeEnergyKcal: weekend ? 640 : 380 + (index % 5) * 30,
+      restingHeartRate: 58 + (index % 4),
+      heartRateVariability: 38 + (index % 6) * 2,
+      sleepMinutes: 400 + (index % 7) * 12,
+    }
+  }
+)
 
 export const healthToday: HealthToday = {
   date: "2026-11-15",
