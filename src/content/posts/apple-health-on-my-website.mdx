@@ -18,7 +18,7 @@ The [Stats](/stats) page shows today's numbers from Apple Health: steps, distanc
 
 This is how it works, from the iPhone to the page, with the code. Where all the site's live data comes from is in the [colophon](/blog/colophon-v2026#live-data).
 
-> **Update, 10 December 2026:** the numbers now have their own page, [Health](/stats/health), and [Stats](/stats) shows four of them. The site also keeps a few numbers from each finished day, for that page's charts of the last 30 days: steps, exercise, active energy, resting heart rate and heart rate variability, plus sleep when the phone sends it, as whole numbers. They go in a second private file in Blob, which keeps a year and is only written when a finished day changes, about once a day. Below is the first version, which kept only today's numbers.
+> **Update, 10 December 2026:** the numbers now have their own page, [Health](/stats/health), and [Stats](/stats) shows four of them. The site also keeps a few numbers from each finished day, for that page's charts of the last 30 days: steps, exercise, active energy, resting heart rate and heart rate variability, plus sleep when the phone sends it, as whole numbers. They go in a second private file in Blob, which keeps a year and is only written when a finished day changes, about once a day. How it works is in [Keeping a little history](#keeping-a-little-history); the rest of the post describes the first version, which kept only today's numbers.
 
 ## The idea
 
@@ -331,6 +331,110 @@ export async function getCurrentToday() {
   return today?.date === londonDay(new Date()) ? today : null
 }
 ```
+
+## Keeping a little history
+
+A week in, I wanted [charts](/stats/health) of the last 30 days, so the site now keeps some history after all. I went back on "nothing but today", but only a little: a handful of numbers a day, and nothing raw.
+
+### A week in every delivery
+
+The phone already sends the past week every hour. Every day before the export's own is over, so its numbers are final, or close to it. The webhook turns those days into small rows, with a few metrics each, rounded to whole numbers. [`src/lib/health.ts`](https://github.com/ryck/new.ryck.dev/blob/main/src/lib/health.ts):
+
+```ts
+const historyMetrics = [
+  "steps",
+  "exerciseMinutes",
+  "activeEnergyKcal",
+  "restingHeartRate",
+  "heartRateVariability",
+] as const satisfies ReadonlyArray<HealthMetric>
+
+export type HealthDay = {
+  date: string
+  sleepMinutes?: number
+} & Partial<Record<(typeof historyMetrics)[number], number>>
+
+export function parseHealthDays(body: unknown): Array<HealthDay> {
+  const data = asExport(body)
+  if (!data) return []
+  const today = londonDay(data.export_date)
+  const dates = new Set(
+    data.metrics.flatMap((metric) =>
+      metric.data_points.map((point) => londonDay(point.timestamp))
+    )
+  )
+  return [...dates]
+    .filter((date) => date < today)
+    .toSorted()
+    .map((date) => {
+      const { metrics, sleep } = readDay(data, date)
+      const day: HealthDay = { date }
+      for (const key of historyMetrics) {
+        const value = metrics[key]
+        if (value != null) day[key] = Math.round(value)
+      }
+      if (sleep) day.sleepMinutes = sleep.minutes
+      return day
+    })
+    .filter((day) => Object.keys(day).length > 1)
+}
+```
+
+`readDay` is the same code that picks today's numbers, given another date. Today is left out on purpose: it's still going, and its numbers change every hour, which would mean a write every hour.
+
+Because every delivery carries a week, a missed one costs nothing. If the phone goes quiet for a few days, the next delivery fills them in. It also means the charts start with six days from the very first delivery.
+
+### Writing only when a day changes
+
+Blob's free tier counts writes, and `today.json` already takes one an hour. So the history file is only written when a day in the delivery is new or different. [`src/lib/health-store.ts`](https://github.com/ryck/new.ryck.dev/blob/main/src/lib/health-store.ts):
+
+```ts
+const HISTORY = "health/history.json"
+const KEEP_DAYS = 366
+
+export async function saveHistory(days: Array<HealthDay>) {
+  if (days.length === 0) return
+  const kept = await getHistory()
+  const byDate = new Map(kept.map((day) => [day.date, day]))
+  const changed = days.filter(
+    (day) => JSON.stringify(byDate.get(day.date)) !== JSON.stringify(day)
+  )
+  if (changed.length === 0) return
+  for (const day of changed) byDate.set(day.date, day)
+  const history = [...byDate.values()]
+    .toSorted((a, b) => a.date.localeCompare(b.date))
+    .slice(-KEEP_DAYS)
+  await put(HISTORY, JSON.stringify(history), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+  })
+}
+```
+
+Most deliveries repeat six days already kept, so they read the file and stop. The first one after midnight adds yesterday, and one or two more may follow when the watch syncs late. That's about one write a day, or 30 to 90 a month, next to `today.json`'s 720, well under the free tier's 2,000. Reads are cheaper: the free tier allows 10,000.
+
+The webhook calls it right after saving today:
+
+```ts
+if (today) {
+  await saveToday(today)
+  await saveHistory(parseHealthDays(body))
+  await clearHealthCache()
+}
+```
+
+### How much is kept
+
+A day is about 100 bytes, and the file keeps a year, so it tops out around 36 KB. The page only asks for the last 30 days:
+
+```ts
+const since = londonDay(new Date(Date.now() - 30 * 86_400_000))
+return (await getHistory()).filter(({ date }) => date >= since)
+```
+
+I said above that a year of my heart rate in a bucket is a liability, and I still think so about raw samples. This is one resting heart rate a day, in a private file, and the last 30 days of it are on the page for anyone to see anyway. That trade felt fine for the charts.
 
 ## Caching, and clearing it
 
