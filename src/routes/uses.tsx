@@ -12,7 +12,7 @@ import { toolGroups } from "@/content/uses"
 import { shareMeta } from "@/lib/og"
 
 const description =
-  "The hardware on my desk and the software I use the most: apps, utilities, development tools and dotfiles."
+  "The hardware on my desk, my home network and the software I use the most: apps, utilities, development tools and dotfiles."
 
 export const Route = createFileRoute("/uses")({
   head: () => ({

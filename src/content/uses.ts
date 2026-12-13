@@ -7,7 +7,7 @@ export type ToolGroup = {
   tools: Array<Tool>
 }
 
-/** Hardware on the desk, and software Rick uses often and recently. */
+/** Hardware on the desk, the home network, and software Rick uses often and recently. */
 export const toolGroups: Array<ToolGroup> = [
   {
     label: "Hardware",
@@ -60,7 +60,7 @@ export const toolGroups: Array<ToolGroup> = [
       },
       {
         name: "iPhone 16 Pro",
-        description: "Phone",
+        description: "256 GB, in Black Titanium",
         url: "https://support.apple.com/en-gb/121031",
       },
     ],
@@ -136,6 +136,16 @@ export const toolGroups: Array<ToolGroup> = [
         url: "https://rectangleapp.com",
       },
       {
+        name: "BetterDisplay",
+        description: "Sharper scaling and brightness for the display",
+        url: "https://github.com/waydabber/BetterDisplay",
+      },
+      {
+        name: "Tailscale",
+        description: "Private network between my devices, from anywhere",
+        url: "https://tailscale.com",
+      },
+      {
         name: "Handy",
         description: "Speech to text",
         url: "https://handy.computer",
@@ -186,6 +196,57 @@ export const toolGroups: Array<ToolGroup> = [
         name: "Dotfiles",
         description: "Zsh, prompt, aliases and command-line tools",
         url: "https://dotfiles.ryck.dev/",
+      },
+    ],
+  },
+  {
+    label: "Network",
+    command: "ubnt-device-info summary",
+    tools: [
+      {
+        name: "Community Fibre",
+        description: "5 Gbps fibre, as fast up as down",
+        url: "https://communityfibre.co.uk",
+      },
+      {
+        name: "UniFi Dream Machine SE",
+        description: "Gateway and firewall",
+        url: "https://store.ui.com/uk/en/products/udm-se",
+      },
+      {
+        name: "UniFi Switch Pro 24",
+        description: "Main switch, with a 10 Gb uplink",
+        url: "https://store.ui.com/uk/en/products/usw-pro-24",
+      },
+      {
+        name: "UniFi Switch Aggregation",
+        description: "10 Gb SFP+ backbone",
+        url: "https://store.ui.com/uk/en/products/usw-aggregation",
+      },
+      {
+        name: "UniFi Switch 8 PoE (×3)",
+        description: "Power and Ethernet around the house",
+        url: "https://store.ui.com/uk/en/products/us-8-60w",
+      },
+      {
+        name: "UniFi Flex Mini",
+        description: "Small switch on the desk",
+        url: "https://store.ui.com/uk/en/products/usw-flex-mini",
+      },
+      {
+        name: "U7 Pro XG",
+        description: "Wi-Fi 7 access point, on 10 Gb",
+        url: "https://store.ui.com/uk/en/products/u7-pro-xg",
+      },
+      {
+        name: "U6 Pro",
+        description: "Wi-Fi 6 access point",
+        url: "https://store.ui.com/uk/en/products/u6-pro",
+      },
+      {
+        name: "UniFi In-Wall HD (×2)",
+        description: "Wi-Fi in the wall, with Ethernet ports",
+        url: "https://store.ui.com/uk/en/products/uap-iw-hd",
       },
     ],
   },
