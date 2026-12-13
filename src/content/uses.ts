@@ -1,13 +1,21 @@
-export type Tool = { name: string; description: string; url: string }
+export type Tool = {
+  name: string
+  description: string
+  url: string
+  /** How many, shown as a badge when there's more than one */
+  count?: number
+}
 
 export type ToolGroup = {
   label: string
   /** Shown as the section's shell prompt */
   command: string
+  /** A link at the top right of the section */
+  aside?: { label: string; url: string }
   tools: Array<Tool>
 }
 
-/** Hardware on the desk, the home network, and software Rick uses often and recently. */
+/** Rick's hardware, homelab, smart home and network, and the software he uses often and recently. */
 export const toolGroups: Array<ToolGroup> = [
   {
     label: "Hardware",
@@ -62,6 +70,26 @@ export const toolGroups: Array<ToolGroup> = [
         name: "iPhone 16 Pro",
         description: "256 GB, in Black Titanium",
         url: "https://support.apple.com/en-gb/121031",
+      },
+      {
+        name: "MacBook Pro",
+        description: "13-inch, Apple M1",
+        url: "https://support.apple.com/en-gb/111893",
+      },
+      {
+        name: "iPad Pro",
+        description: "Apple M4, 256 GB",
+        url: "https://support.apple.com/en-gb/119892",
+      },
+      {
+        name: "Apple Watch Series 9",
+        description: "GPS",
+        url: "https://support.apple.com/en-gb/111833",
+      },
+      {
+        name: "Kindle Paperwhite",
+        description: "First generation, still going",
+        url: "https://en.wikipedia.org/wiki/Kindle_Paperwhite",
       },
     ],
   },
@@ -193,21 +221,105 @@ export const toolGroups: Array<ToolGroup> = [
     command: "cat ~/.zshrc",
     tools: [
       {
-        name: "Dotfiles",
+        name: "My .dotfiles",
         description: "Zsh, prompt, aliases and command-line tools",
         url: "https://dotfiles.ryck.dev/",
       },
     ],
   },
   {
-    label: "Network",
-    command: "ubnt-device-info summary",
+    label: "Homelab",
+    command: "cat /etc/hosts",
     tools: [
       {
-        name: "Community Fibre",
-        description: "5 Gbps fibre, as fast up as down",
-        url: "https://communityfibre.co.uk",
+        name: "NAS",
+        description: "Custom build in a Fractal Node 304, running Unraid",
+        url: "https://unraid.net",
       },
+      {
+        name: "kisima",
+        description:
+          "HP Elite Mini 800 G9, Intel i5-12500T, 32 GB, on Ubuntu 24.04",
+        url: "https://hp.com/ie-en/products/desktops/product-details/product-specifications/2101272903",
+      },
+      {
+        name: "shimo",
+        description:
+          "HP Elite Mini 800 G9, Intel i5-12500T, 16 GB, on Ubuntu 24.04",
+        url: "https://hp.com/ie-en/products/desktops/product-details/product-specifications/2101272903",
+      },
+      {
+        name: "JetKVM",
+        description: "Keyboard, screen and mouse of a server, from a browser",
+        url: "https://jetkvm.com",
+      },
+    ],
+  },
+  {
+    label: "Smart home",
+    command: "ls ~/home",
+    tools: [
+      {
+        name: "Homey Pro",
+        description: "Hub that ties all of it together",
+        url: "https://homey.app/en-gb/homey-pro/",
+      },
+      {
+        name: "Google Nest Hub",
+        description: "Smart display",
+        url: "https://store.google.com/gb/product/nest_hub_2nd_gen",
+        count: 2,
+      },
+      {
+        name: "Google Home Mini",
+        description: "Smart speaker",
+        url: "https://en.wikipedia.org/wiki/Google_Nest_(smart_speakers)",
+        count: 2,
+      },
+      {
+        name: "Chromecast",
+        description: "Streaming to the TV",
+        url: "https://en.wikipedia.org/wiki/Chromecast",
+        count: 2,
+      },
+      {
+        name: "Nest Doorbell",
+        description: "Video doorbell",
+        url: "https://en.wikipedia.org/wiki/Google_Nest",
+      },
+      {
+        name: "Nest Cam",
+        description: "Indoor and outdoor cameras",
+        url: "https://store.google.com/gb/product/nest_cam",
+        count: 5,
+      },
+      {
+        name: "Nest Protect",
+        description: "Smoke and carbon monoxide alarm",
+        url: "https://en.wikipedia.org/wiki/Google_Nest",
+        count: 6,
+      },
+      {
+        name: "LaMetric TIME",
+        description: "Pixel clock, with notifications",
+        url: "https://lametric.com/en-US/time",
+      },
+      {
+        name: "Roomba",
+        description: "Robot vacuums",
+        url: "https://www.irobot.co.uk",
+        count: 2,
+      },
+    ],
+  },
+  {
+    label: "Network",
+    command: "ubnt-device-info summary",
+    aside: {
+      label: "Community Fibre, 5 Gbps up and down",
+      url: "https://communityfibre.co.uk",
+    },
+    tools: [
       {
         name: "UniFi Dream Machine SE",
         description: "Gateway and firewall",
@@ -224,9 +336,10 @@ export const toolGroups: Array<ToolGroup> = [
         url: "https://store.ui.com/uk/en/products/usw-aggregation",
       },
       {
-        name: "UniFi Switch 8 PoE (×3)",
+        name: "UniFi Switch 8 PoE",
         description: "Power and Ethernet around the house",
         url: "https://store.ui.com/uk/en/products/us-8-60w",
+        count: 3,
       },
       {
         name: "UniFi Flex Mini",
@@ -244,9 +357,10 @@ export const toolGroups: Array<ToolGroup> = [
         url: "https://store.ui.com/uk/en/products/u6-pro",
       },
       {
-        name: "UniFi In-Wall HD (×2)",
+        name: "UniFi In-Wall HD",
         description: "Wi-Fi in the wall, with Ethernet ports",
         url: "https://store.ui.com/uk/en/products/uap-iw-hd",
+        count: 2,
       },
     ],
   },

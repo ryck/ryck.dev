@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { TerminalSection, revealStyle } from "@/components/terminal"
+import { Badge } from "@/components/ui/badge"
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
@@ -12,7 +14,7 @@ import { toolGroups } from "@/content/uses"
 import { shareMeta } from "@/lib/og"
 
 const description =
-  "The hardware on my desk, my home network and the software I use the most: apps, utilities, development tools and dotfiles."
+  "My hardware, homelab, smart home and network, and the software I use the most: apps, utilities, development tools and dotfiles."
 
 export const Route = createFileRoute("/uses")({
   head: () => ({
@@ -38,20 +40,31 @@ function Uses() {
       <section className="flex flex-col gap-3 pt-18 pb-4">
         <h1 className="text-4xl font-semibold tracking-tight">Uses</h1>
         <p className="text-base text-muted-foreground">
-          The hardware on my desk, and the software I use the most, picked from
-          what I actually open on my Mac and type in my terminal.
+          My hardware, homelab and smart home, and the software I use the most,
+          picked from what I actually open on my Mac and type in my terminal.
         </p>
       </section>
 
-      {toolGroups.map(({ label, command, tools }, index) => (
+      {toolGroups.map(({ label, command, aside, tools }, index) => (
         <TerminalSection
           key={label}
           label={label}
           command={command}
+          action={
+            aside && (
+              <a
+                href={aside.url}
+                {...external}
+                className="font-mono text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {aside.label}
+              </a>
+            )
+          }
           className={index === 0 ? "pt-8" : "pt-14"}
         >
           <ItemGroup className="grid gap-2 sm:grid-cols-2">
-            {tools.map(({ name, description: what, url }, toolIndex) => (
+            {tools.map(({ name, description: what, url, count }, toolIndex) => (
               <li
                 key={name}
                 data-reveal
@@ -71,6 +84,11 @@ function Uses() {
                       {what}
                     </ItemDescription>
                   </ItemContent>
+                  {count && count > 1 && (
+                    <ItemActions className="self-start">
+                      <Badge className="tabular-nums">×{count}</Badge>
+                    </ItemActions>
+                  )}
                 </Item>
               </li>
             ))}
