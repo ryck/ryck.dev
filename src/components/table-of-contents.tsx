@@ -665,9 +665,7 @@ function TableOfContentsMobileContent({
   title,
 }: TableOfContentsMobileContentProps) {
   return (
-    <div
-      className={tableOfContentsStyles.mobileHeader}
-    >
+    <div className={tableOfContentsStyles.mobileHeader}>
       <CollapsibleTrigger
         render={
           <Button
