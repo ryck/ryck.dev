@@ -9,13 +9,13 @@ allowBuilds:
 minimumReleaseAge: 1440 # 1 day, in minutes
 
 permissions:
-  '@tanstack/devtools-vite':
+  "@tanstack/devtools-vite":
     skills: true
-  '@tanstack/react-hotkeys':
+  "@tanstack/react-hotkeys":
     skills: true
-  '@tanstack/react-router':
+  "@tanstack/react-router":
     skills: [router-query, migrate-from-react-router, react-router]
-  '@tanstack/react-start':
+  "@tanstack/react-start":
     skills: [migrate-from-nextjs, react-start]
 
 skills:
@@ -28,3 +28,9 @@ skills:
     - .github/skills
 
 engineStrict: true
+
+# Security overrides for transitive advisories the direct parents don't fix yet.
+overrides:
+  "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
+  "zod@>=4.0.0 <4.6.6": "^4.6.6"
+  "minimatch@>=11.0.6 <11.0.10": "^11.0.10"

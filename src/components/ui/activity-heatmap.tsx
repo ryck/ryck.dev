@@ -491,8 +491,7 @@ export function ActivityHeatmap({
               layout.startDate,
               layout.startDate.slice(0, 4) !== layout.endDate.slice(0, 4)
             )}{" "}
-            &ndash;{" "}
-            {formatDateLabel(layout.endDate, true)}
+            &ndash; {formatDateLabel(layout.endDate, true)}
           </span>
           <div
             role="group"
