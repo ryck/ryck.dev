@@ -10,6 +10,7 @@ import {
 import { cn } from "cn"
 import { CopyButton } from "@/components/copy-button"
 import { LocalTime } from "@/components/local-time"
+import { QrFlip } from "@/components/qr-flip"
 import {
   PageContentsBar,
   PageContentsBody,
@@ -227,14 +228,8 @@ function ContactCard() {
             <span className="max-sm:hidden">Download</span> vCard
           </Button>
         </div>
-        {/* Dark on white so cameras read it; small on paper, to save room */}
-        <img
-          src="/QR-vCard.svg"
-          alt="QR code with my contact card"
-          width={400}
-          height={400}
-          className="col-start-2 row-start-1 size-20 self-start rounded-lg bg-white p-1.5 sm:row-end-3 sm:size-32 sm:self-center sm:p-2 print:size-20 print:p-1.5"
-        />
+        {/* Small on paper, to save room */}
+        <QrFlip className="col-start-2 row-start-1 size-20 self-start sm:row-end-3 sm:size-32 sm:self-center print:size-20" />
       </CardContent>
     </Card>
   )
