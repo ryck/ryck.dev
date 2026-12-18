@@ -19,9 +19,26 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { featuredProjects } from "@/content/projects"
+import { site } from "@/content/site"
 import { getPosts } from "@/lib/posts"
 
-export const Route = createFileRoute("/")({ component: Home })
+export const Route = createFileRoute("/")({
+  head: () => ({
+    // Animated, unlike other pages: `whoami` typed out, then my name and role.
+    // Recorded by scripts/og-home.ts
+    meta: [
+      { property: "og:image", content: `${site.url}/og-home.gif` },
+      { property: "og:image:type", content: "image/gif" },
+      { name: "twitter:image", content: `${site.url}/og-home.gif` },
+      // The same, as a video: Telegram shows only a GIF's first frame
+      { property: "og:video", content: `${site.url}/og-home.mp4` },
+      { property: "og:video:type", content: "video/mp4" },
+      { property: "og:video:width", content: "1200" },
+      { property: "og:video:height", content: "630" },
+    ],
+  }),
+  component: Home,
+})
 
 const latestPosts = getPosts()
   .filter((post) => post.lang === "en")
