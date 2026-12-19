@@ -96,7 +96,8 @@ export function TerminalSection({
               to={to}
               // With the command, as voice control says what's on screen
               aria-label={`${command}: all the stats`}
-              className="flex items-center decoration-muted-foreground underline-offset-4 hover:underline"
+              // Hovered, the cursor turns into an underline one instead
+              className="terminal-link flex items-center"
             >
               {prompt}
             </Link>

@@ -382,7 +382,16 @@
     width: 1ch;
     height: 1.2em;
     margin-inline-start: 2px;
-    background: var(--primary);
+    /* Painted, not filled, so it can shrink to an underline without the box
+       changing size and nudging the line */
+    background: linear-gradient(var(--primary), var(--primary)) bottom / 100%
+      100% no-repeat;
+  }
+
+  /* A heading that links to its own page shows it with an underline cursor
+     rather than an underlined command */
+  .terminal-link:is(:hover, :focus-visible) .terminal-cursor {
+    background-size: 100% 2px;
   }
 
   /* On paper, terminal headings print as their plain label, such as "Experience" */
