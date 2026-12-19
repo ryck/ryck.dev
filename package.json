@@ -26,7 +26,8 @@
     "ncu": "pnpm dlx npm-check-updates --interactive --format group --cooldown 1d",
     "flights:push": "node --env-file-if-exists=.env.local scripts/flights-push.ts",
     "psn:npsso": "node scripts/psn-npsso.ts",
-    "og:home": "node scripts/og-home.ts"
+    "og:home": "node scripts/og-home.ts",
+    "avatars": "node scripts/avatars.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -113,6 +114,7 @@
     "oxlint": "^1.98.0",
     "playwright": "1.66.1",
     "portless": "^0.19.0",
+    "sharp": "^0.35.6",
     "storybook": "11.0.7",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vfile": "^6.0.3",
