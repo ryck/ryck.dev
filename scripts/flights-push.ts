@@ -13,6 +13,7 @@
  * Sending needs FLIGHTS_WEBHOOK_TOKEN (in .env.local). FLIGHTS_API_URL sends
  * them elsewhere, such as the dev server.
  */
+import { existsSync } from "node:fs"
 import { mkdir, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
 import { DatabaseSync } from "node:sqlite"
@@ -33,6 +34,13 @@ const DB =
   process.env.FLIGHTY_DB_PATH ??
   `${homedir()}/Library/Containers/com.flightyapp.flighty/Data/Documents/MainFlightyDatabase.db`
 
+if (!existsSync(DB)) {
+  console.error(
+    `No Flighty database at ${DB}\n` +
+      "Install Flighty on this Mac, sign in and let it sync, or point FLIGHTY_DB_PATH at a copy"
+  )
+  process.exit(1)
+}
 const db = new DatabaseSync(DB, { readOnly: true })
 
 // The account signed in to Flighty on this Mac. The database also holds
