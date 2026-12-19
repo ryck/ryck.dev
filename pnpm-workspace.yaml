@@ -34,15 +34,6 @@ permissions:
   "@tanstack/react-start":
     skills: [migrate-from-nextjs, react-start]
 
-skills:
-  dirs:
-    - .agent/skills
-    - .agents/skills
-    - .claude/skills
-    - .cursor/skills
-    - .gemini/skills
-    - .github/skills
-
 engineStrict: true
 
 # Security overrides for transitive advisories the direct parents don't fix yet.
