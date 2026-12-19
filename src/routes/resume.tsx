@@ -79,7 +79,7 @@ function Resume() {
         className={cn(
           "flex flex-col gap-5 border-b pt-18 pb-10 print:pt-0 print:pb-6",
           // The contents bar, where it shows, is the divider instead
-          contents.toc.length > 0 && "max-2xl:border-b-0"
+          contents.toc.length > 0 && "max-toc:border-b-0"
         )}
       >
         {/* The resume's contact; the summary below belongs to the resume, not the card */}

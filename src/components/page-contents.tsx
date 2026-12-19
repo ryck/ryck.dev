@@ -40,7 +40,7 @@ export function PageContentsBar({ toc, activeId }: PageContentsProps) {
     <TableOfContentsMobile
       items={toc}
       activeId={activeId}
-      className="-mx-6 2xl:hidden print:hidden"
+      className="-mx-6 toc:hidden print:hidden"
     />
   )
 }
@@ -58,7 +58,7 @@ export function PageContentsAside({
   return (
     <aside
       className={cn(
-        "absolute start-full top-0 bottom-0 ms-10 hidden w-52 2xl:block print:hidden",
+        "absolute start-full top-0 bottom-0 ms-8 hidden w-44 toc:block print:hidden",
         className
       )}
     >
@@ -94,7 +94,7 @@ export function PageContentsBody({
       <div
         className={cn(
           // Jumps land below the phone bar too, while it's showing
-          toc.length > 0 && "max-2xl:[&_[id]]:scroll-mt-12",
+          toc.length > 0 && "max-toc:[&_[id]]:scroll-mt-12",
           className
         )}
       >

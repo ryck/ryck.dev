@@ -251,7 +251,7 @@ function Post() {
           </header>
           {/* The contents bar, where it shows, is the divider instead */}
           <Separator
-            className={cn(contents.toc.length > 0 && "max-2xl:hidden")}
+            className={cn(contents.toc.length > 0 && "max-toc:hidden")}
           />
 
           <PageContentsBar {...contents} />

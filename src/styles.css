@@ -31,6 +31,10 @@
 @theme inline {
   /* Width of the header, footer and page content (max-w-page) */
   --container-page: var(--breakpoint-lg);
+  /* Wide enough for the table of contents in the margin beside the page: the
+     page, a 2rem gap and an 11rem column on each side, with room to spare. A
+     1440pt Mac screen, such as a MacBook Air's, just fits */
+  --breakpoint-toc: 90rem;
   --font-heading: var(--font-sans);
   --font-sans: "Inter Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;
