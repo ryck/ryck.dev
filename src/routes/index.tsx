@@ -153,12 +153,16 @@ function Home() {
           aria-label="Hola, I'm Rick."
           className={cn(enter, "text-5xl font-semibold tracking-tight")}
         >
-          <TypingHeadline
-            words={greetings}
-            paused={paused}
-            holdMs={7000}
-            loop={false}
-          />
+          {/* Just the Spanish on phones; the translations type out from sm up */}
+          <span className="sm:hidden">Hola</span>
+          <span className="max-sm:hidden">
+            <TypingHeadline
+              words={greetings}
+              paused={paused}
+              holdMs={7000}
+              loop={false}
+            />
+          </span>
           , I&apos;m Rick.
         </h1>
         <p
