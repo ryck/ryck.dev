@@ -35,8 +35,15 @@ const colors = {
   accent: "#d08700",
 }
 
-const clamp = (value: string | null, max: number) =>
-  value ? value.trim().slice(0, max) : undefined
+/** Up to max characters, cut at the last whole word, with an ellipsis. */
+function clamp(value: string | null, max: number) {
+  const text = value?.trim()
+  if (!text) return undefined
+  if (text.length <= max) return text
+  const cut = text.slice(0, max - 1)
+  const space = cut.lastIndexOf(" ")
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, "")}…`
+}
 
 function Card({
   title,
