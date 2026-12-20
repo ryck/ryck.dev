@@ -7,7 +7,7 @@
  *
  * With a folder, it first copies in the images there, named avatar_$style
  * from their file names without any number in front (09_chibi.jpg becomes
- * avatar_chibi), square and 320px, the size the card needs at 2x. Styles
+ * avatar_chibi), square and 512px. Styles
  * already there are skipped, so a new picture never replaces an old one. Then
  * it makes
  * whichever format each avatar is missing; existing files are left alone.
@@ -19,7 +19,7 @@ import { basename, extname, join } from "node:path"
 import sharp, { type Sharp } from "sharp"
 
 const DIR = "public/images/avatars"
-const SIZE = 320
+const SIZE = 512
 const IMAGE = /\.(jpe?g|png|webp|avif)$/i
 
 const save = (image: Sharp, file: string) =>

@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { cn } from "cn"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { getReducedMotion } from "@/lib/motion"
 
-// Each comes as .webp and .jpg; `pnpm avatars` makes them
+// Each comes as .webp and .jpg, 512px; `pnpm avatars` makes them
 const avatar = (style: string, alt: string) => ({
   src: `/images/avatars/avatar_${style}`,
   alt,
@@ -66,6 +71,8 @@ export function QrFlip({ className }: { className?: string }) {
   // The next one, picked and downloaded before it's needed
   const upcoming = useRef<number>(undefined)
   const flipped = turns % 2 === 1
+  // Hovered, whichever side is up, so the tooltip shows as soon as it turns
+  const [hovered, setHovered] = useState(false)
 
   useEffect(() => {
     upcoming.current = pickAvatar()
@@ -73,64 +80,80 @@ export function QrFlip({ className }: { className?: string }) {
   }, [])
 
   return (
-    <div
-      onDoubleClick={() => {
-        if (!flipped) {
-          const next = upcoming.current ?? pickAvatar()
-          setShown(next)
-          upcoming.current = pickAvatar(next)
-          preload(upcoming.current)
-        } else if (getReducedMotion()) {
-          // No turn to wait for, so the back empties now
-          setShown(undefined)
-        }
-        setTurns(turns + 1)
-      }}
-      // Double taps flip it instead of zooming the page
-      className={cn(
-        "touch-manipulation select-none perspective-[600px]",
-        className
-      )}
+    // Turned over, the avatar's description shows on hover too
+    <Tooltip
+      open={hovered && flipped && shown !== undefined}
+      onOpenChange={setHovered}
     >
-      <div
-        style={{ transform: `rotateY(${turns * 180}deg)` }}
-        onTransitionEnd={(event) => {
-          // Back on the QR code: empty the back until the next flip
-          if (event.target === event.currentTarget && !flipped) {
+      <TooltipTrigger
+        // A double click is how it turns, so a click mustn't close the tooltip
+        closeOnClick={false}
+        render={<div />}
+        onDoubleClick={() => {
+          if (!flipped) {
+            const next = upcoming.current ?? pickAvatar()
+            setShown(next)
+            upcoming.current = pickAvatar(next)
+            preload(upcoming.current)
+          } else if (getReducedMotion()) {
+            // No turn to wait for, so the back empties now
             setShown(undefined)
           }
+          setTurns(turns + 1)
         }}
-        className="relative size-full transition-transform duration-700 ease-in-out transform-3d motion-reduce:transition-none print:transform-none!"
+        // Double taps flip it instead of zooming the page
+        className={cn(
+          "touch-manipulation select-none perspective-[600px]",
+          flipped && "cursor-help",
+          className
+        )}
       >
-        {/* Dark on white so cameras read it */}
-        <img
-          src="/QR-vCard.svg"
-          alt="QR code with my contact card"
-          aria-hidden={flipped || undefined}
-          width={400}
-          height={400}
-          draggable={false}
-          className="size-full rounded-lg bg-white p-1.5 backface-hidden sm:p-2 print:p-1.5"
-        />
         <div
-          aria-hidden={!flipped || undefined}
-          className="absolute inset-0 rotate-y-180 overflow-hidden rounded-lg backface-hidden print:hidden"
+          style={{ transform: `rotateY(${turns * 180}deg)` }}
+          onTransitionEnd={(event) => {
+            // Back on the QR code: empty the back until the next flip
+            if (event.target === event.currentTarget && !flipped) {
+              setShown(undefined)
+            }
+          }}
+          className="relative size-full transition-transform duration-700 ease-in-out transform-3d motion-reduce:transition-none print:transform-none!"
         >
-          {shown !== undefined && (
-            <picture>
-              <source srcSet={`${avatars[shown].src}.webp`} type="image/webp" />
-              <img
-                src={`${avatars[shown].src}.jpg`}
-                alt={avatars[shown].alt}
-                width={320}
-                height={320}
-                draggable={false}
-                className="size-full object-cover"
-              />
-            </picture>
-          )}
+          {/* Dark on white so cameras read it */}
+          <img
+            src="/QR-vCard.svg"
+            alt="QR code with my contact card"
+            aria-hidden={flipped || undefined}
+            width={400}
+            height={400}
+            draggable={false}
+            className="size-full rounded-lg bg-white p-1.5 backface-hidden sm:p-2 print:p-1.5"
+          />
+          <div
+            aria-hidden={!flipped || undefined}
+            className="absolute inset-0 rotate-y-180 overflow-hidden rounded-lg backface-hidden print:hidden"
+          >
+            {shown !== undefined && (
+              <picture>
+                <source
+                  srcSet={`${avatars[shown].src}.webp`}
+                  type="image/webp"
+                />
+                <img
+                  src={`${avatars[shown].src}.jpg`}
+                  alt={avatars[shown].alt}
+                  width={512}
+                  height={512}
+                  draggable={false}
+                  className="size-full object-cover"
+                />
+              </picture>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
+      </TooltipTrigger>
+      {shown !== undefined && (
+        <TooltipContent>{avatars[shown].alt}</TooltipContent>
+      )}
+    </Tooltip>
   )
 }
