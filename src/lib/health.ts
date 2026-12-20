@@ -113,6 +113,22 @@ export function londonDay(date: Date | string) {
   return londonDays.format(new Date(date))
 }
 
+/** The day a number of days after another, like "2026-11-14" plus 1. */
+export function addDays(date: string, days: number) {
+  // At noon, so no clock change can tip it into the next or previous day
+  const noon = new Date(`${date}T12:00:00Z`)
+  noon.setUTCDate(noon.getUTCDate() + days)
+  return noon.toISOString().slice(0, 10)
+}
+
+/** Whole days from one day to a later one: 1 from "2026-11-14" to "2026-11-15". */
+export function daysBetween(from: string, to: string) {
+  return Math.round(
+    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
+      86_400_000
+  )
+}
+
 const minutes = (seconds: number) => Math.round(seconds / 60)
 
 /** The metrics with a matching data point, converted. */
@@ -242,9 +258,55 @@ function parseNight(night: SleepSummary, metrics: Array<ExportMetric>) {
   }
 }
 
-/** Today's health numbers, or null before the phone has sent any today. */
+/** The latest numbers, and how old they were when they were served. */
+export type LatestHealth = HealthToday & {
+  /** 0 for today's numbers, 1 for yesterday's, in London. */
+  daysAgo: number
+}
+
+const dayName = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+})
+
+/** "Today", "Yesterday", or the day itself, like "Sun 15 Nov". */
+export function healthDayLabel({ date, daysAgo }: LatestHealth) {
+  if (daysAgo === 0) return "Today"
+  if (daysAgo === 1) return "Yesterday"
+  return dayName.format(new Date(`${date}T12:00:00Z`))
+}
+
+/** The command for a section showing them, like `health-export --yesterday`. */
+export function healthDayCommand({ date, daysAgo }: LatestHealth) {
+  if (daysAgo === 0) return "health-export --today"
+  if (daysAgo === 1) return "health-export --yesterday"
+  return `health-export --date ${date}`
+}
+
+/**
+ * Every day from the first kept one through the last finished one, so a day
+ * the phone sent nothing for shows as a gap in the charts, not as no day at
+ * all. Those days have only their date.
+ */
+export function fillDays(days: Array<HealthDay>, through: string) {
+  if (days.length === 0) return []
+  const byDate = new Map(days.map((day) => [day.date, day]))
+  const first = days[0].date
+  return Array.from({ length: daysBetween(first, through) + 1 }, (_, index) => {
+    const date = addDays(first, index)
+    return byDate.get(date) ?? { date }
+  })
+}
+
+/**
+ * The latest health numbers, or null before the phone has sent any. Usually
+ * today's; after a day without exports, or after midnight before the first
+ * one, the last ones sent, with how many days old they are.
+ */
 export const getHealthStats = createServerFn({ method: "GET" }).handler(
-  async (): Promise<HealthToday | null> => {
+  async (): Promise<LatestHealth | null> => {
     // Exports arrive hourly, so visitors can share one answer for a while
     setResponseHeader(
       "Cache-Control",
@@ -252,11 +314,15 @@ export const getHealthStats = createServerFn({ method: "GET" }).handler(
     )
     try {
       // Imported here so the Blob and file system code stays on the server
-      const { getCurrentToday, tagHealthResponse } =
-        await import("@/lib/health-store")
+      const { getToday, tagHealthResponse } = await import("@/lib/health-store")
       // Pages showing these numbers are cleared from the CDN on each export
       await tagHealthResponse()
-      return await getCurrentToday()
+      const latest = await getToday()
+      if (!latest) return null
+      return {
+        ...latest,
+        daysAgo: daysBetween(latest.date, londonDay(new Date())),
+      }
     } catch (error) {
       console.error("Health: couldn't read today's numbers", error)
       return null
@@ -264,7 +330,10 @@ export const getHealthStats = createServerFn({ method: "GET" }).handler(
   }
 )
 
-/** The finished days in the last 30, oldest first; empty if none yet. */
+/**
+ * The finished days in the last 30, oldest first, with a date-only entry for
+ * each day nothing was kept; empty if none yet.
+ */
 export const getHealthHistory = createServerFn({ method: "GET" }).handler(
   async (): Promise<Array<HealthDay>> => {
     setResponseHeader(
@@ -275,8 +344,10 @@ export const getHealthHistory = createServerFn({ method: "GET" }).handler(
       const { getHistory, tagHealthResponse } =
         await import("@/lib/health-store")
       await tagHealthResponse()
-      const since = londonDay(new Date(Date.now() - 30 * 86_400_000))
-      return (await getHistory()).filter(({ date }) => date >= since)
+      const today = londonDay(new Date())
+      const since = addDays(today, -30)
+      const kept = (await getHistory()).filter(({ date }) => date >= since)
+      return fillDays(kept, addDays(today, -1))
     } catch (error) {
       console.error("Health: couldn't read the history", error)
       return []

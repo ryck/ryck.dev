@@ -12,7 +12,7 @@ import { mobile } from "../../../.storybook/scenarios"
 import { experience } from "@/content/resume"
 import { careerStats } from "@/lib/experience"
 import { lifeStats } from "@/lib/life"
-import type { HealthToday } from "@/lib/health"
+import type { LatestHealth } from "@/lib/health"
 import { getBlogStats } from "@/lib/posts"
 import { Route } from "@/routes/stats"
 
@@ -60,7 +60,7 @@ export const WithoutExtras = stats(() => ({
 }))
 
 /** Every source as usual, with a different day of health numbers. */
-const withHealth = (health: HealthToday | null) =>
+const withHealth = (health: LatestHealth | null) =>
   stats(() => ({
     life: lifeStats(new Date()),
     career: careerStats(experience, new Date()),
@@ -117,7 +117,23 @@ export const HealthSingleMetric = withHealth({
   sleep: null,
 })
 
-/** Nothing sent yet today: the section is left out. */
-export const HealthNotYetToday = withHealth(null)
+/** Nothing sent yet today: yesterday's last numbers, with the day they're from. */
+export const HealthYesterday = withHealth({
+  ...healthToday,
+  date: "2026-11-14",
+  updatedAt: "2026-11-14T22:47:00Z",
+  daysAgo: 1,
+})
+
+/** Nothing sent for a few days: the last numbers, dated. */
+export const HealthDaysOld = withHealth({
+  ...healthToday,
+  date: "2026-11-12",
+  updatedAt: "2026-11-12T18:20:00Z",
+  daysAgo: 3,
+})
+
+/** No health numbers at all: the section is left out. */
+export const HealthNone = withHealth(null)
 
 export const Mobile: Story = { ...stats(), ...mobile }

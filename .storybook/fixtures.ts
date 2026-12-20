@@ -1,6 +1,6 @@
 import type { FlightStats } from "../src/lib/flights"
 import type { BookStats, Reading, ShelfBook } from "../src/lib/hardcover"
-import type { HealthDay, HealthToday } from "../src/lib/health"
+import type { HealthDay, LatestHealth } from "../src/lib/health"
 import type { NowWatching, PlexStats } from "../src/lib/plex"
 import type { Game, GamingStats, PsnStats } from "../src/lib/psn"
 import type {
@@ -283,8 +283,15 @@ export const healthHistory: Array<HealthDay> = Array.from(
   }
 )
 
-export const healthToday: HealthToday = {
+/** The history with nothing kept for these days, as the server returns them. */
+export const healthHistoryWithout = (dates: Array<string>) =>
+  healthHistory.map((day) =>
+    dates.includes(day.date) ? { date: day.date } : day
+  )
+
+export const healthToday: LatestHealth = {
   date: "2026-11-15",
+  daysAgo: 0,
   updatedAt: "2026-11-15T12:08:37Z",
   metrics: {
     steps: 6214,

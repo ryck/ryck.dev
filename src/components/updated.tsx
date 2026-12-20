@@ -12,6 +12,15 @@ export const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London",
 })
 
+// A day and time in London, like "19 Dec, 23:40", for older updates
+export const dayAndClock = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/London",
+})
+
 const updatedFull = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
   timeStyle: "short",

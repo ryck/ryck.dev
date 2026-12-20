@@ -18,6 +18,8 @@ export type Row = { label: string; value: number }
 
 type ChartProps = {
   rows: Array<Row>
+  /** Every column, in order, when some have no bar, like a day with no numbers */
+  labels?: Array<string>
   title: string
   icon: LucideIcon
   index: number
@@ -40,6 +42,7 @@ const count = (value: number, unit: string) =>
 /** Vertical bars, in the order given: years, lengths, hours. */
 export function ColumnChart({
   rows,
+  labels,
   title,
   icon,
   index,
@@ -61,10 +64,15 @@ export function ColumnChart({
         marks: [barY(rows, { x: "label", y: "value", inset: 2, radius: 3 })],
         scales: {
           x: {
-            scale: () =>
-              scaleBand<string>()
-                .domain(rows.map(({ label }) => label))
-                .padding(0.1),
+            // An instance keeps its domain, so every label gets a column; a
+            // factory has its domain inferred from the bars, and would drop
+            // the empty ones
+            scale: labels
+              ? scaleBand<string>().domain(labels).padding(0.1)
+              : () =>
+                  scaleBand<string>()
+                    .domain(rows.map(({ label }) => label))
+                    .padding(0.1),
             axis: { label: axisLabel, ticks: { size: 0, format: tick } },
           },
           y: {
@@ -79,8 +87,9 @@ export function ColumnChart({
           format: ({ datum }) => `${datum.label}: ${describe(datum.value)}`,
         },
       }),
-    [rows, describe, tick, axisLabel]
+    [rows, labels, describe, tick, axisLabel]
   )
+  const values = new Map(rows.map(({ label, value }) => [label, value]))
   return (
     <ChartCard index={index} title={title} icon={icon} className={className}>
       <AnimatedChart
@@ -88,8 +97,11 @@ export function ColumnChart({
         height={height}
         initialWidth={INITIAL_WIDTH}
         ariaLabel={ariaLabel}
-        ariaDescription={rows
-          .map(({ label, value }) => `${label}: ${describe(value)}`)
+        ariaDescription={(labels ?? [...values.keys()])
+          .map((label) => {
+            const value = values.get(label)
+            return `${label}: ${value == null ? "nothing" : describe(value)}`
+          })
           .join(", ")}
       />
     </ChartCard>

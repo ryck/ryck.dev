@@ -67,7 +67,7 @@ import {
 } from "@/components/page-contents"
 import { TerminalSection, slug } from "@/components/terminal"
 import { Unavailable } from "@/components/unavailable"
-import { Updated, clock } from "@/components/updated"
+import { Updated, clock, dayAndClock } from "@/components/updated"
 import {
   Card,
   CardAction,
@@ -103,8 +103,8 @@ import { getFlightStats } from "@/lib/flights"
 import { getBookStats } from "@/lib/hardcover"
 import type { BookStats } from "@/lib/hardcover"
 import type { FlightStats } from "@/lib/flights"
-import { getHealthStats } from "@/lib/health"
-import type { HealthToday } from "@/lib/health"
+import { getHealthStats, healthDayCommand } from "@/lib/health"
+import type { LatestHealth } from "@/lib/health"
 import { lifeStats, secondsAlive } from "@/lib/life"
 import { getGamingStats } from "@/lib/psn"
 import type { GamingStats } from "@/lib/psn"
@@ -353,7 +353,7 @@ function TopRepos({ repos }: { repos: GitHubStats["topRepos"] }) {
   )
 }
 
-function Health({ health }: { health: HealthToday }) {
+function Health({ health }: { health: LatestHealth }) {
   const { metrics } = health
   const stats = [
     { label: "Steps", icon: FootprintsIcon, value: metrics.steps },
@@ -381,10 +381,17 @@ function Health({ health }: { health: HealthToday }) {
   return (
     <TerminalSection
       label="Health"
-      command="health-export --today"
+      // Before any arrive today, the last numbers sent, dated
+      command={healthDayCommand(health)}
       to="/stats/health"
       className="pt-12"
-      action={<Updated at={health.updatedAt} icon={ClockIcon} format={clock} />}
+      action={
+        <Updated
+          at={health.updatedAt}
+          icon={ClockIcon}
+          format={health.daysAgo === 0 ? clock : dayAndClock}
+        />
+      }
     >
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((stat, index) => (

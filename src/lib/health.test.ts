@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { londonDay, parseHealthDays, parseHealthExport } from "@/lib/health"
+import {
+  addDays,
+  daysBetween,
+  fillDays,
+  healthDayCommand,
+  healthDayLabel,
+  londonDay,
+  parseHealthDays,
+  parseHealthExport,
+} from "@/lib/health"
 
 // Shaped like a Health Data Export delivery (daily totals for the past week),
 // trimmed to two days and with made-up numbers
@@ -172,5 +181,56 @@ describe("londonDay", () => {
   it("uses London's date, not UTC's", () => {
     expect(londonDay("2026-07-01T23:30:00Z")).toBe("2026-07-02")
     expect(londonDay("2026-11-15T23:30:00Z")).toBe("2026-11-15")
+  })
+})
+
+// The latest numbers as the server sends them, a number of days old
+const latest = (date: string, daysAgo: number) => ({
+  date,
+  updatedAt: `${date}T12:00:00Z`,
+  metrics: {},
+  sleep: null,
+  daysAgo,
+})
+
+describe("days", () => {
+  it("counts across months and clock changes", () => {
+    expect(addDays("2026-10-31", 1)).toBe("2026-11-01")
+    // The clocks go back in London on 25 October 2026
+    expect(addDays("2026-10-24", 2)).toBe("2026-10-26")
+    expect(daysBetween("2026-10-24", "2026-10-26")).toBe(2)
+    expect(daysBetween("2026-11-15", "2026-11-15")).toBe(0)
+  })
+
+  it("names the latest numbers' day", () => {
+    expect(healthDayLabel(latest("2026-11-15", 0))).toBe("Today")
+    expect(healthDayLabel(latest("2026-11-14", 1))).toBe("Yesterday")
+    expect(healthDayLabel(latest("2026-11-12", 3))).toBe("Thu 12 Nov")
+    expect(healthDayCommand(latest("2026-11-14", 1))).toBe(
+      "health-export --yesterday"
+    )
+    expect(healthDayCommand(latest("2026-11-12", 3))).toBe(
+      "health-export --date 2026-11-12"
+    )
+  })
+})
+
+describe("fillDays", () => {
+  it("gives a day with nothing kept its date only", () => {
+    const days = [
+      { date: "2026-11-10", steps: 1 },
+      { date: "2026-11-12", steps: 3 },
+    ]
+    expect(fillDays(days, "2026-11-14")).toEqual([
+      { date: "2026-11-10", steps: 1 },
+      { date: "2026-11-11" },
+      { date: "2026-11-12", steps: 3 },
+      { date: "2026-11-13" },
+      { date: "2026-11-14" },
+    ])
+  })
+
+  it("is empty with nothing kept", () => {
+    expect(fillDays([], "2026-11-14")).toEqual([])
   })
 })

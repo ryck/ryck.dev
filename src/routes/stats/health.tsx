@@ -45,10 +45,15 @@ import {
 import { Stat } from "@/components/stat-cards"
 import { TerminalSection, slug } from "@/components/terminal"
 import { Unavailable } from "@/components/unavailable"
-import { Updated, clock } from "@/components/updated"
+import { Updated, clock, dayAndClock } from "@/components/updated"
 import { site } from "@/content/site"
-import { getHealthHistory, getHealthStats } from "@/lib/health"
-import type { HealthDay, HealthToday } from "@/lib/health"
+import {
+  getHealthHistory,
+  getHealthStats,
+  healthDayCommand,
+  healthDayLabel,
+} from "@/lib/health"
+import type { HealthDay, HealthToday, LatestHealth } from "@/lib/health"
 import { shareMeta } from "@/lib/og"
 
 const description =
@@ -93,7 +98,7 @@ type HealthStat = {
   note?: string
 }
 
-/** Everything the phone sends, grouped; anything not measured today is left out. */
+/** Everything the phone sends, grouped; anything not measured that day is left out. */
 function healthGroups({ metrics, sleep }: HealthToday) {
   const groups: Array<{
     title: string
@@ -294,13 +299,23 @@ function healthGroups({ metrics, sleep }: HealthToday) {
     .filter((group) => group.stats.length > 0)
 }
 
-function Today({ health }: { health: HealthToday }) {
+/**
+ * The latest numbers: today's, or, before any arrive today, the last ones
+ * sent, under the day they're for.
+ */
+function Latest({ health }: { health: LatestHealth }) {
   return (
     <TerminalSection
-      label="Today"
-      command="health-export --today"
+      label={healthDayLabel(health)}
+      command={healthDayCommand(health)}
       className="pt-8"
-      action={<Updated at={health.updatedAt} icon={ClockIcon} format={clock} />}
+      action={
+        <Updated
+          at={health.updatedAt}
+          icon={ClockIcon}
+          format={health.daysAgo === 0 ? clock : dayAndClock}
+        />
+      }
     >
       <div className="flex flex-col gap-6">
         {healthGroups(health).map((group) => (
@@ -335,7 +350,12 @@ const dayLabel = new Intl.DateTimeFormat("en-GB", {
 const grouped = new Intl.NumberFormat("en-GB")
 const hours = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 })
 
-/** One column a day, for the days with that number. */
+// The day under each column, every day in the history, including any the
+// phone sent nothing for
+const columnLabels = (days: Array<HealthDay>) =>
+  days.map((day) => dayLabel.format(new Date(`${day.date}T12:00:00Z`)))
+
+/** A bar for each day with that number; days without it are left as gaps. */
 function toRows(
   days: Array<HealthDay>,
   pick: (day: HealthDay) => number | undefined
@@ -353,17 +373,18 @@ const average = (rows: Array<Row>) =>
     ? rows.reduce((sum, { value }) => sum + value, 0) / rows.length
     : null
 
-// Every seventh day counting back from the latest, so the ticks fit on a phone
-function weekly(rows: Array<Row>) {
+// Every seventh day counting back from the latest, so the ticks fit on a
+// phone and stay on the same weekday, gaps or not
+function weekly(labels: Array<string>) {
   const shown = new Set(
-    rows
-      .filter((_, index) => (rows.length - 1 - index) % 7 === 0)
-      .map(({ label }) => label)
+    labels.filter((_, index) => (labels.length - 1 - index) % 7 === 0)
   )
   return (label: string) => (shown.has(label) ? label.split(" ")[1] : "")
 }
 
 function LastDays({ days }: { days: Array<HealthDay> }) {
+  const labels = useMemo(() => columnLabels(days), [days])
+  const tick = useMemo(() => weekly(labels), [labels])
   const charts = useMemo(() => {
     const all = [
       {
@@ -465,11 +486,12 @@ function LastDays({ days }: { days: Array<HealthDay> }) {
               key={chart.title}
               index={index}
               rows={chart.rows}
+              labels={labels}
               title={chart.title}
               icon={chart.icon}
               unit={chart.unit}
               format={chart.format}
-              tick={weekly(chart.rows)}
+              tick={tick}
               height={180}
               ariaLabel={`${chart.title} each day, for the last 30 days`}
             />
@@ -484,7 +506,7 @@ function Health() {
   const { today, days } = Route.useLoaderData()
   const sections = useMemo(
     () =>
-      [today && "Today", days.length > 0 && "Last 30 days"]
+      [today && healthDayLabel(today), days.length > 0 && "Last 30 days"]
         .filter((title): title is string => Boolean(title))
         .map((title) => ({ id: slug(title), title })),
     [today, days]
@@ -505,7 +527,7 @@ function Health() {
         <>
           <PageContentsBar {...contents} />
           <PageContentsBody {...contents}>
-            {today && <Today health={today} />}
+            {today && <Latest health={today} />}
             {days.length > 0 && <LastDays days={days} />}
           </PageContentsBody>
         </>
