@@ -7,15 +7,13 @@ import {
 } from "@/components/ui/tooltip"
 import { getReducedMotion } from "@/lib/motion"
 
-// Each comes as .webp and .jpg, 512px; `pnpm avatars` makes them
+// JPEGs, 512px; `pnpm avatars` makes them
 const avatar = (style: string, alt: string) => ({
-  src: `/images/avatars/avatar_${style}`,
+  src: `/images/avatars/avatar_${style}.jpg`,
   alt,
 })
 
-// avatar_photo, avatar_cartoon and avatar_comic are kept, but not shown
 const avatars = [
-  avatar("photo_style", "Me, in a studio portrait"),
   avatar("vector_cartoon", "Me, as a vector cartoon"),
   avatar("caricature", "Me, as a caricature"),
   avatar("anime", "Me, drawn as anime"),
@@ -31,7 +29,6 @@ const avatars = [
   avatar("doodle", "Me, as a doodle"),
   avatar("stained_glass_mosaic", "Me, in stained glass"),
   avatar("pixel_art", "Me, in pixel art"),
-  avatar("photorealistic", "Me, in a photo"),
   avatar("vector_illustration", "Me, as a vector illustration"),
   avatar("neon_cyberpunk", "Me, lit by cyberpunk neon"),
   avatar("stencil", "Me, as a black and white stencil"),
@@ -53,8 +50,7 @@ function pickAvatar(except?: number) {
 function preload(index: number) {
   const image = new Image()
   image.fetchPriority = "low"
-  // The WebP, as the <picture> below picks in every current browser
-  image.src = `${avatars[index].src}.webp`
+  image.src = avatars[index].src
 }
 
 /**
@@ -133,20 +129,14 @@ export function QrFlip({ className }: { className?: string }) {
             className="absolute inset-0 rotate-y-180 overflow-hidden rounded-lg backface-hidden print:hidden"
           >
             {shown !== undefined && (
-              <picture>
-                <source
-                  srcSet={`${avatars[shown].src}.webp`}
-                  type="image/webp"
-                />
-                <img
-                  src={`${avatars[shown].src}.jpg`}
-                  alt={avatars[shown].alt}
-                  width={512}
-                  height={512}
-                  draggable={false}
-                  className="size-full object-cover"
-                />
-              </picture>
+              <img
+                src={avatars[shown].src}
+                alt={avatars[shown].alt}
+                width={512}
+                height={512}
+                draggable={false}
+                className="size-full object-cover"
+              />
             )}
           </div>
         </div>
