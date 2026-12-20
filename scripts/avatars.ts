@@ -7,7 +7,9 @@
  *
  * With a folder, it first copies in the images there, named avatar_$style
  * from their file names without any number in front (09_chibi.jpg becomes
- * avatar_chibi), square and 320px, the size the card needs at 2x. Then it makes
+ * avatar_chibi), square and 320px, the size the card needs at 2x. Styles
+ * already there are skipped, so a new picture never replaces an old one. Then
+ * it makes
  * whichever format each avatar is missing; existing files are left alone.
  * New avatars still need adding to src/components/qr-flip.tsx.
  */
@@ -31,6 +33,10 @@ if (source) {
   for (const name of (await readdir(source)).filter((f) => IMAGE.test(f))) {
     const style = basename(name, extname(name)).replace(/^\d+[_-]/, "")
     const file = join(DIR, `avatar_${style}.webp`)
+    if (existsSync(file) || existsSync(join(DIR, `avatar_${style}.jpg`))) {
+      console.log(`Skipped ${name}: avatar_${style} is already there`)
+      continue
+    }
     await save(sharp(join(source, name)).resize(SIZE, SIZE), file)
     console.log(`Added ${file}`)
   }

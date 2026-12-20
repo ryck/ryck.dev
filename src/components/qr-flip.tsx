@@ -26,6 +26,16 @@ const avatars = [
   avatar("doodle", "Me, as a doodle"),
   avatar("stained_glass_mosaic", "Me, in stained glass"),
   avatar("pixel_art", "Me, in pixel art"),
+  avatar("photorealistic", "Me, in a photo"),
+  avatar("vector_illustration", "Me, as a vector illustration"),
+  avatar("neon_cyberpunk", "Me, lit by cyberpunk neon"),
+  avatar("stencil", "Me, as a black and white stencil"),
+  avatar("lego", "Me, as a LEGO minifigure"),
+  avatar("3d_cartoon", "Me, as a 3D cartoon"),
+  avatar("sumi_e_ink", "Me, in sumi-e ink"),
+  avatar("comic_book", "Me, as a comic book hero"),
+  avatar("stained_glass", "Me, in a stained glass window"),
+  avatar("holographic_wireframe", "Me, as a holographic wireframe"),
 ]
 
 /** Any avatar but the one given, so it's never the same one twice in a row. */
