@@ -152,7 +152,8 @@ export function QrFlip({ className }: { className?: string }) {
         </div>
       </TooltipTrigger>
       {shown !== undefined && (
-        <TooltipContent>{avatars[shown].alt}</TooltipContent>
+        // The image's alt already says it, so screen readers skip this copy
+        <TooltipContent aria-hidden>{avatars[shown].alt}</TooltipContent>
       )}
     </Tooltip>
   )
