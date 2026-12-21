@@ -8,17 +8,11 @@ import {
 } from "@tanstack/react-hotkeys"
 import {
   ArrowUpIcon,
-  AudioLinesIcon,
-  BookOpenTextIcon,
   CommandIcon,
   ExternalLinkIcon,
   FileTextIcon,
-  Gamepad2Icon,
-  HeartPulseIcon,
-  PlaneIcon,
   SearchIcon,
   SunMoonIcon,
-  TvIcon,
   ContactRoundIcon,
   KeyboardIcon,
 } from "lucide-react"
@@ -40,7 +34,7 @@ import { ShortcutsDialog } from "@/components/shortcuts-dialog"
 import { socialIcons } from "@/components/social-icons"
 import { scrollToTop, usePlatform } from "@/components/keyboard-shortcuts"
 import { socialLinks } from "@/content/site"
-import { pages } from "@/lib/pages"
+import { pages, statsPages } from "@/lib/pages"
 import { getPosts, postYear } from "@/lib/posts"
 import { toggleTheme } from "@/lib/theme"
 
@@ -52,7 +46,6 @@ export function CommandMenu() {
   const scope = `command-menu-${useId()}`
   const navigate = useNavigate()
   const hotkeys = useAppHotkeys()
-  const format = useFormatForDisplay()
   const isMac = usePlatform() === "mac"
 
   useHotkey(hotkeys["search.open"], () => setOpen(true))
@@ -108,49 +101,27 @@ export function CommandMenu() {
                     >
                       <Icon />
                       {label}
-                      {shortcut && (
-                        <CommandShortcut>{format(shortcut)}</CommandShortcut>
-                      )}
+                      {shortcut && <Keys hotkey={shortcut} />}
                     </CommandItem>
                   )
                 })}
-                {/* Not in the header: only here, and linked from Stats */}
-                <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/games" }))}
-                >
-                  <Gamepad2Icon />
-                  Games
-                </CommandItem>
-                <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/music" }))}
-                >
-                  <AudioLinesIcon />
-                  Music
-                </CommandItem>
-                <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/flights" }))}
-                >
-                  <PlaneIcon />
-                  Flights
-                </CommandItem>
-                <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/watch" }))}
-                >
-                  <TvIcon />
-                  Films &amp; TV
-                </CommandItem>
-                <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/books" }))}
-                >
-                  <BookOpenTextIcon />
-                  Books
-                </CommandItem>
-                <CommandItem
-                  onSelect={() => run(() => navigate({ to: "/stats/health" }))}
-                >
-                  <HeartPulseIcon />
-                  Health
-                </CommandItem>
+              </CommandGroup>
+              <CommandSeparator />
+              {/* Not in the header: only here, and linked from Stats */}
+              <CommandGroup heading="Stats">
+                {statsPages.map(({ to, label, icon: Icon, hotkey }) => {
+                  const shortcut = hotkeys[hotkey].hotkey
+                  return (
+                    <CommandItem
+                      key={to}
+                      onSelect={() => run(() => navigate({ to }))}
+                    >
+                      <Icon />
+                      {label}
+                      {shortcut && <Keys hotkey={shortcut} />}
+                    </CommandItem>
+                  )
+                })}
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Actions">
@@ -158,36 +129,28 @@ export function CommandMenu() {
                   <SunMoonIcon />
                   Toggle theme
                   {hotkeys["theme.cycle"].hotkey && (
-                    <CommandShortcut>
-                      {format(hotkeys["theme.cycle"].hotkey)}
-                    </CommandShortcut>
+                    <Keys hotkey={hotkeys["theme.cycle"].hotkey} />
                   )}
                 </CommandItem>
                 <CommandItem onSelect={() => run(() => setContactOpen(true))}>
                   <ContactRoundIcon />
                   Contact card
                   {hotkeys["contact.open"].hotkey && (
-                    <CommandShortcut>
-                      {format(hotkeys["contact.open"].hotkey)}
-                    </CommandShortcut>
-                  )}
-                </CommandItem>
-                <CommandItem onSelect={() => run(() => setShortcutsOpen(true))}>
-                  <KeyboardIcon />
-                  Keyboard shortcuts
-                  {hotkeys["shortcuts.open"].hotkey && (
-                    <CommandShortcut>
-                      {format(hotkeys["shortcuts.open"].hotkey)}
-                    </CommandShortcut>
+                    <Keys hotkey={hotkeys["contact.open"].hotkey} />
                   )}
                 </CommandItem>
                 <CommandItem onSelect={() => run(scrollToTop)}>
                   <ArrowUpIcon />
                   Scroll to top
                   {hotkeys["nav.top"].hotkey && (
-                    <CommandShortcut>
-                      {format(hotkeys["nav.top"].hotkey)}
-                    </CommandShortcut>
+                    <Keys hotkey={hotkeys["nav.top"].hotkey} />
+                  )}
+                </CommandItem>
+                <CommandItem onSelect={() => run(() => setShortcutsOpen(true))}>
+                  <KeyboardIcon />
+                  Keyboard shortcuts
+                  {hotkeys["shortcuts.open"].hotkey && (
+                    <Keys hotkey={hotkeys["shortcuts.open"].hotkey} />
                   )}
                 </CommandItem>
               </CommandGroup>
@@ -248,5 +211,35 @@ export function CommandMenu() {
       <ContactCardDialog open={contactOpen} onOpenChange={setContactOpen} />
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </>
+  )
+}
+
+/**
+ * A shortcut as keys, one box each, like the shortcuts dialog: the boxes keep
+ * their width, so the keys line up down the list where plain text wouldn't.
+ * A sequence's steps are formatted with a space between them ("G H").
+ */
+function Keys({
+  hotkey,
+}: {
+  hotkey: Parameters<ReturnType<typeof useFormatForDisplay>>[0]
+}) {
+  const format = useFormatForDisplay()
+  return (
+    // In CommandShortcut, so the item hides its check mark for it
+    <CommandShortcut className="tracking-normal">
+      <KbdGroup>
+        {format(hotkey)
+          .split(" ")
+          .map((key, index) => (
+            <Kbd
+              key={index}
+              className="group-data-selected/command-item:bg-background group-data-selected/command-item:text-foreground"
+            >
+              {key}
+            </Kbd>
+          ))}
+      </KbdGroup>
+    </CommandShortcut>
   )
 }

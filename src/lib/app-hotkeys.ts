@@ -45,6 +45,31 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["G", "G"],
     meta: { name: "Scroll to top", group: "Navigation" },
   },
+  // The pages under Stats: S, then the page's first letter
+  "stats.games": {
+    hotkey: ["S", "G"],
+    meta: { name: "Games", group: "Stats" },
+  },
+  "stats.music": {
+    hotkey: ["S", "M"],
+    meta: { name: "Music", group: "Stats" },
+  },
+  "stats.flights": {
+    hotkey: ["S", "F"],
+    meta: { name: "Flights", group: "Stats" },
+  },
+  "stats.watch": {
+    hotkey: ["S", "W"],
+    meta: { name: "Watch", group: "Stats" },
+  },
+  "stats.books": {
+    hotkey: ["S", "B"],
+    meta: { name: "Books", group: "Stats" },
+  },
+  "stats.health": {
+    hotkey: ["S", "H"],
+    meta: { name: "Health", group: "Stats" },
+  },
   // Only while reading a post. Not the arrow keys: they're part of the Konami code
   "post.older": {
     hotkey: "J",

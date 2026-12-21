@@ -10,7 +10,7 @@ import { createContext, useContext } from "react"
 import type { ReactNode } from "react"
 import { useDetectedPlatform } from "@/hooks/use-platform"
 import { appHotkeys } from "@/lib/app-hotkeys"
-import { pages } from "@/lib/pages"
+import { pages, statsPages } from "@/lib/pages"
 import { celebrate } from "@/lib/confetti"
 import { toggleTheme } from "@/lib/theme"
 
@@ -65,7 +65,7 @@ function GlobalHotkeys() {
   const hotkeys = useAppHotkeys()
 
   useHotkeys(
-    pages.map(({ to, hotkey }) => ({
+    [...pages, ...statsPages].map(({ to, hotkey }) => ({
       hotkey: hotkeys[hotkey],
       callback: () => navigate({ to }),
     }))

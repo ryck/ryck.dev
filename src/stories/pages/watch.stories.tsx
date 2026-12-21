@@ -3,11 +3,11 @@ import { page } from "../../../.storybook/router"
 import { mobile } from "../../../.storybook/scenarios"
 import { Route } from "@/routes/stats/watch"
 
-// The Films & TV page, from Plex. Its numbers come from a server function, which
+// The Watch page, from Plex. Its numbers come from a server function, which
 // Storybook mocks with the fixtures in .storybook/preview.tsx
 
 const meta = {
-  title: "Pages/Films & TV",
+  title: "Pages/Watch",
   parameters: { layout: "fullscreen", ...page(Route) },
 } satisfies Meta
 

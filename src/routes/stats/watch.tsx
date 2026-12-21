@@ -50,12 +50,12 @@ export const Route = createFileRoute("/stats/watch")({
   head: () => ({
     meta: [
       ...shareMeta({
-        title: "Films & TV",
+        title: "Watch",
         description,
         meta: "ryck.dev/stats/watch",
         path: "/stats/watch",
       }),
-      { title: `Films & TV - ${site.brand}` },
+      { title: `Watch - ${site.brand}` },
       { name: "description", content: description },
     ],
   }),
@@ -427,7 +427,7 @@ function Watch() {
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
         <h1 className="text-4xl font-semibold tracking-tight">
-          Films &amp; TV
+          Watch
         </h1>
         <p className="text-base text-muted-foreground">
           The films and shows I watch, with the numbers from my Plex server at
