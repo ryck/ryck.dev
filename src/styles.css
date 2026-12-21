@@ -434,6 +434,27 @@
     }
   }
 
+  /* Icon previews on /icons: the size, stroke width and colour come from the
+     page's customizer. CSS beats the SVG's own stroke-width attribute, and
+     animated icons keep their own strokes and colours */
+  .icon-preview > svg {
+    width: var(--icon-size, 24px);
+    height: var(--icon-size, 24px);
+  }
+
+  .icon-preview[data-set="lucide"] > svg {
+    stroke-width: var(--icon-stroke, 2);
+  }
+
+  /* Lucide's 24×24 grid behind an icon, a square per unit */
+  .icon-grid {
+    background-image:
+      linear-gradient(to right, var(--border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: calc(100% / 24) calc(100% / 24);
+    box-shadow: inset -1px -1px var(--border);
+  }
+
   /* Main nav: an accent line under the current page. Each link has its own,
      shown until the header has measured the links (data-indicator); then one
      shared line marks the current page instead, and slides from link to link
