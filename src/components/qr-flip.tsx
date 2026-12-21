@@ -45,6 +45,8 @@ export const avatars = [
   avatar("comic_noir", "Me, in a noir comic"),
   avatar("cubist", "Me, as a cubist painting"),
   avatar("astronaut", "Me, as an astronaut"),
+  avatar("vaporwave", "Me, in vaporwave"),
+  avatar("graffiti", "Me, sprayed as graffiti"),
 ]
 
 /** Any avatar but the one given, so it's never the same one twice in a row. */
