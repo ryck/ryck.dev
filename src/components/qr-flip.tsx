@@ -9,11 +9,13 @@ import { getReducedMotion } from "@/lib/motion"
 
 // JPEGs, 512px; `pnpm avatars` makes them
 const avatar = (style: string, alt: string) => ({
+  style,
   src: `/images/avatars/avatar_${style}.jpg`,
   alt,
 })
 
-const avatars = [
+/** The avatars the QR code flips to, in the order they were added. */
+export const avatars = [
   avatar("vector_cartoon", "Me, as a vector cartoon"),
   avatar("caricature", "Me, as a caricature"),
   avatar("anime", "Me, drawn as anime"),
