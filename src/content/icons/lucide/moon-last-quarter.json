@@ -1,0 +1,24 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["danielbayley", "jguddas", "ryck"],
+  "use-cases": [
+    "Showing the last quarter moon phase in weather, astronomy or calendar apps"
+  ],
+  "tags": [
+    "moon",
+    "dark",
+    "night",
+    "lunar",
+    "phase",
+    "lunar cycle",
+    "astronomy",
+    "celestial",
+    "calendar",
+    "third quarter",
+    "half moon",
+    "shrinking",
+    "decreasing",
+    "waning"
+  ],
+  "categories": ["weather", "science", "time"]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["danielbayley", "jguddas", "ryck"],
+  "use-cases": [
+    "Showing the waning gibbous moon phase in weather, astronomy or calendar apps"
+  ],
+  "tags": [
+    "moon",
+    "dark",
+    "night",
+    "lunar",
+    "phase",
+    "lunar cycle",
+    "astronomy",
+    "celestial",
+    "calendar",
+    "shrinking",
+    "decreasing"
+  ],
+  "categories": ["weather", "science", "time"]
+}

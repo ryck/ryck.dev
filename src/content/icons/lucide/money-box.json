@@ -1,0 +1,16 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["ryck"],
+  "tags": [
+    "piggy bank",
+    "savings",
+    "save",
+    "money",
+    "coins",
+    "budget",
+    "finance",
+    "bank",
+    "deposit"
+  ],
+  "categories": ["finance"]
+}

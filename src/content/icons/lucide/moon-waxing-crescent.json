@@ -1,0 +1,22 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["danielbayley", "jguddas", "ryck"],
+  "use-cases": [
+    "Showing the waxing crescent moon phase in weather, astronomy or calendar apps"
+  ],
+  "tags": [
+    "moon",
+    "dark",
+    "night",
+    "lunar",
+    "phase",
+    "lunar cycle",
+    "astronomy",
+    "celestial",
+    "calendar",
+    "growing",
+    "increasing",
+    "evening"
+  ],
+  "categories": ["weather", "science", "time"]
+}

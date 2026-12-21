@@ -1,0 +1,14 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["ryck"],
+  "tags": [
+    "fractal",
+    "triangle",
+    "geometry",
+    "math",
+    "pattern",
+    "recursion",
+    "self-similar"
+  ],
+  "categories": ["math", "shapes"]
+}

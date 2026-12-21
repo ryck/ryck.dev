@@ -1,0 +1,15 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["ryck"],
+  "tags": [
+    "bird",
+    "home",
+    "eggs",
+    "nature",
+    "tree",
+    "twigs",
+    "spring",
+    "nesting"
+  ],
+  "categories": ["animals", "nature", "home"]
+}

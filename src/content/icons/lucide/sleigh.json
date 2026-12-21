@@ -1,0 +1,16 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["ryck"],
+  "tags": [
+    "christmas",
+    "santa",
+    "winter",
+    "snow",
+    "sledge",
+    "sled",
+    "holiday",
+    "gifts",
+    "reindeer"
+  ],
+  "categories": ["seasons", "transportation"]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../icon.schema.json",
+  "contributors": ["ryck"],
+  "tags": [
+    "flower",
+    "remembrance",
+    "memorial",
+    "armistice",
+    "veterans",
+    "red",
+    "nature",
+    "plant",
+    "bloom"
+  ],
+  "categories": ["nature", "seasons"]
+}
