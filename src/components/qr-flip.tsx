@@ -34,6 +34,15 @@ const avatars = [
   avatar("comic_book", "Me, as a comic book hero"),
   avatar("stained_glass", "Me, in a stained glass window"),
   avatar("holographic_wireframe", "Me, as a holographic wireframe"),
+  avatar("claymation", "Me, in claymation"),
+  avatar("vintage_1950s", "Me, in a 1950s advert"),
+  avatar("blueprint", "Me, as a blueprint"),
+  avatar("origami", "Me, framed in origami"),
+  avatar("embroidery", "Me, embroidered"),
+  avatar("japanese_manga", "Me, drawn as manga"),
+  avatar("comic_noir", "Me, in a noir comic"),
+  avatar("cubist", "Me, as a cubist painting"),
+  avatar("astronaut", "Me, as an astronaut"),
 ]
 
 /** Any avatar but the one given, so it's never the same one twice in a row. */
