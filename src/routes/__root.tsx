@@ -162,7 +162,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             },
           ]}
         />
-        <Analytics />
+        {/* Quiet in dev: it logs every page view, which devtools pipes to the terminal */}
+        <Analytics debug={false} />
         <Scripts />
       </body>
     </html>
