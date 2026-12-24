@@ -17,6 +17,8 @@ export type Project = {
   logo: string
   links: Array<ProjectLink>
   tags: Array<string>
+  /** Still in development, so it may change between versions */
+  status?: "alpha"
 }
 
 export const featuredProjects: Array<Project> = [
@@ -61,6 +63,16 @@ export const featuredProjects: Array<Project> = [
       { label: "GitHub", href: "https://github.com/ryck/shadcn-family-tree" },
     ],
     tags: ["shadcn/ui", "Registry", "TypeScript"],
+  },
+  {
+    name: "trmnl-x",
+    description:
+      "A home dashboard for the TRMNL X e-ink display: weather, buses, trains, bin day and a family calendar, served by a tiny BYOS server, with no TRMNL cloud needed.",
+    url: "https://trmnl-x.ryck.dev/",
+    logo: "https://raw.githubusercontent.com/ryck/trmnl-x.ryck.dev/HEAD/public/logo.svg",
+    links: [{ label: "GitHub", href: "https://github.com/ryck/trmnl-x" }],
+    tags: ["TRMNL", "E-ink", "Hono"],
+    status: "alpha",
   },
 ]
 

@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router"
 import { ArrowUpRightIcon } from "lucide-react"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
+import { ProjectStatus } from "@/components/project-status"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -88,7 +89,7 @@ function Projects() {
                 />
               </ItemMedia>
               <ItemContent className="min-w-0 gap-2">
-                <ItemTitle className="text-base">
+                <ItemTitle className="flex-wrap text-base">
                   <a
                     href={project.url}
                     {...external}
@@ -97,6 +98,7 @@ function Projects() {
                     {project.name}
                     <ArrowUpRightIcon className="size-4 text-muted-foreground group-hover/title:text-primary motion-safe:transition-transform motion-safe:group-hover/title:translate-x-0.5 motion-safe:group-hover/title:-translate-y-0.5" />
                   </a>
+                  <ProjectStatus status={project.status} />
                 </ItemTitle>
                 <ItemDescription className="line-clamp-none text-sm">
                   {project.description}

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
+import { ArrowRightIcon } from "lucide-react"
 import { cn } from "cn"
 import { useState } from "react"
 import type { ReactNode } from "react"
@@ -19,6 +19,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { featuredProjects } from "@/content/projects"
+import { ProjectStatus } from "@/components/project-status"
 import { site } from "@/content/site"
 import { getPosts } from "@/lib/posts"
 
@@ -198,12 +199,20 @@ function Home() {
       >
         <div className="flex flex-col gap-4">
           {featuredProjects.map((project, index) => (
+            // The whole card is the link: there's nothing else in it to click
             <Item
               key={project.url}
               variant="outline"
               data-reveal
               style={revealStyle(index)}
               className="items-start gap-4 rounded-lg bg-card p-4"
+              render={
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
             >
               <ItemMedia className="hidden md:flex">
                 <img
@@ -215,16 +224,11 @@ function Home() {
                 />
               </ItemMedia>
               <ItemContent className="min-w-0 gap-2">
-                <ItemTitle className="text-base">
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group/title inline-flex items-center gap-1 hover:text-primary"
-                  >
+                <ItemTitle className="flex-wrap text-base">
+                  <span className="transition-colors duration-100 group-hover/item:text-primary">
                     {project.name}
-                    <ArrowUpRightIcon className="size-4 text-muted-foreground group-hover/title:text-primary motion-safe:transition-transform motion-safe:group-hover/title:translate-x-0.5 motion-safe:group-hover/title:-translate-y-0.5" />
-                  </a>
+                  </span>
+                  <ProjectStatus status={project.status} />
                 </ItemTitle>
                 <ItemDescription className="line-clamp-none text-sm">
                   {project.description}
@@ -232,7 +236,12 @@ function Home() {
               </ItemContent>
               <ItemActions className="basis-full flex-wrap gap-1.5 sm:max-w-72 sm:basis-auto sm:justify-end">
                 {project.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    // Still a pill on the hovered card's grey
+                    className="transition-colors duration-100 group-hover/item:bg-background"
+                  >
                     {tag}
                   </Badge>
                 ))}
