@@ -183,6 +183,16 @@ export function parseHealthExport(body: unknown): HealthToday | null {
   return { date, updatedAt: data.export_date, ...readDay(data, date) }
 }
 
+/**
+ * Whether an export has any of the day's numbers. One sent while the phone is
+ * locked can have none, as iOS keeps Health data locked too; saved, it would
+ * replace the last good numbers with nothing. Sleep isn't exported, so only
+ * the metrics count.
+ */
+export function hasNumbers(today: HealthToday) {
+  return Object.keys(today.metrics).length > 0
+}
+
 // The few metrics kept for each finished day, for the charts. Few on purpose:
 // a day is a small row, and a year of them is a few kilobytes
 const historyMetrics = [

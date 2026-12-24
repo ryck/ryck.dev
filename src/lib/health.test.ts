@@ -3,6 +3,7 @@ import {
   addDays,
   daysBetween,
   fillDays,
+  hasNumbers,
   healthDayCommand,
   healthDayLabel,
   londonDay,
@@ -157,6 +158,26 @@ describe("parseHealthExport", () => {
     expect(parseHealthExport(ping)).toBeNull()
     expect(parseHealthExport(null)).toBeNull()
     expect(parseHealthExport({ hello: 1 })).toBeNull()
+  })
+})
+
+describe("hasNumbers", () => {
+  it("is true with any of the day's metrics", () => {
+    expect(hasNumbers(parseHealthExport(delivery)!)).toBe(true)
+  })
+
+  it("is false for an export with nothing for its day, as when locked", () => {
+    const locked = parseHealthExport({
+      ...delivery,
+      export_date: "2026-11-16T18:13:11Z",
+    })
+    expect(locked?.metrics).toEqual({})
+    expect(hasNumbers(locked!)).toBe(false)
+  })
+
+  it("only counts the metrics, not sleep", () => {
+    const today = parseHealthExport(delivery)!
+    expect(hasNumbers({ ...today, metrics: {} })).toBe(false)
   })
 })
 

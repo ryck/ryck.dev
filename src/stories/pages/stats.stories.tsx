@@ -136,4 +136,11 @@ export const HealthDaysOld = withHealth({
 /** No health numbers at all: the section is left out. */
 export const HealthNone = withHealth(null)
 
+/** An export with nothing in it, as one sent while the phone is locked: left out too. */
+export const HealthEmpty = withHealth({
+  ...healthToday,
+  metrics: {},
+  sleep: null,
+})
+
 export const Mobile: Story = { ...stats(), ...mobile }

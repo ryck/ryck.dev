@@ -103,7 +103,7 @@ import { getFlightStats } from "@/lib/flights"
 import { getBookStats } from "@/lib/hardcover"
 import type { BookStats } from "@/lib/hardcover"
 import type { FlightStats } from "@/lib/flights"
-import { getHealthStats, healthDayCommand } from "@/lib/health"
+import { getHealthStats, hasNumbers, healthDayCommand } from "@/lib/health"
 import type { LatestHealth } from "@/lib/health"
 import { lifeStats, secondsAlive } from "@/lib/life"
 import { getGamingStats } from "@/lib/psn"
@@ -931,17 +931,18 @@ function Stats() {
     gaming,
     books,
   } = Route.useLoaderData()
+  const showHealth = health !== null && hasNumbers(health)
   // The sections in the order they show, leaving out the ones with no data
   const sections = useMemo(
     () =>
       [
         "Age",
         "Career",
-        health && "Health",
         "Blog",
         "This site",
         "GitHub",
         npm && "npm",
+        showHealth && "Health",
         spotify && "Music",
         books && books.read > 0 && "Books",
         gaming && gaming.games > 0 && "Games",
@@ -950,7 +951,7 @@ function Stats() {
       ]
         .filter((title): title is string => Boolean(title))
         .map((title) => ({ id: slug(title), title })),
-    [health, npm, spotify, books, gaming, flights]
+    [showHealth, npm, spotify, books, gaming, flights]
   )
   const contents = usePageContents(sections)
 
@@ -1034,8 +1035,6 @@ function Stats() {
             />
           </div>
         </TerminalSection>
-
-        {health && <Health health={health} />}
 
         <TerminalSection
           label="Blog"
@@ -1240,6 +1239,9 @@ function Stats() {
             </div>
           </TerminalSection>
         )}
+
+        {/* Hidden when the last export had nothing in it */}
+        {showHealth && <Health health={health} />}
 
         {spotify && <Spotify stats={spotify} />}
 

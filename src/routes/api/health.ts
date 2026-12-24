@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { createFileRoute } from "@tanstack/react-router"
-import { parseHealthDays, parseHealthExport } from "@/lib/health"
+import { hasNumbers, parseHealthDays, parseHealthExport } from "@/lib/health"
 import {
   clearHealthCache,
   getCurrentToday,
@@ -29,9 +29,12 @@ export const Route = createFileRoute("/api/health")({
         }
 
         const today = parseHealthExport(body)
-        // The app's test ping has no numbers; accept it without a write
+        // The app's test ping isn't an export; accept it without a write
         if (today) {
-          await saveToday(today)
+          // An export with nothing for today keeps the last numbers shown
+          if (hasNumbers(today)) await saveToday(today)
+          // The finished days are saved either way: an empty export has none,
+          // so it changes nothing there
           await saveHistory(parseHealthDays(body))
           await clearHealthCache()
         }
