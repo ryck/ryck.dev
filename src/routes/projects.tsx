@@ -1,5 +1,4 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { ArrowUpRightIcon } from "lucide-react"
 import { TerminalSection, revealStyle } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
 import { ProjectStatus } from "@/components/project-status"
@@ -93,10 +92,9 @@ function Projects() {
                   <a
                     href={project.url}
                     {...external}
-                    className="group/title inline-flex items-center gap-1 hover:text-primary"
+                    className="transition-colors duration-100 hover:text-primary"
                   >
                     {project.name}
-                    <ArrowUpRightIcon className="size-4 text-muted-foreground group-hover/title:text-primary motion-safe:transition-transform motion-safe:group-hover/title:translate-x-0.5 motion-safe:group-hover/title:-translate-y-0.5" />
                   </a>
                   <ProjectStatus status={project.status} />
                 </ItemTitle>
