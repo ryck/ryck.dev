@@ -66,6 +66,7 @@ const greetings = (
     ["Γεια σου", "el", "gr", "Greek"],
     ["Merhaba", "tr", "tr", "Turkish"],
     ["こんにちは", "ja", "jp", "Japanese"],
+    ["안녕하세요", "ko", "kr", "Korean"],
     // And a few from fiction, with an emoji where there's no flag
     ["nuqneH", "tlh", "🖖", "Klingon"],
     ["Mae govannen", "sjn", "🧝", "Sindarin"],
