@@ -9,6 +9,7 @@ import {
   londonDay,
   parseHealthDays,
   parseHealthExport,
+  pointDay,
 } from "@/lib/health"
 
 // Shaped like a Health Data Export delivery (daily totals for the past week),
@@ -138,6 +139,7 @@ describe("parseHealthExport", () => {
     const today = parseHealthExport({
       ...delivery,
       export_date: "2026-11-14T21:00:00Z",
+      date_range: { ...delivery.date_range, end: "2026-11-14T23:59:59Z" },
     })
     expect(today?.metrics).toEqual({ steps: 8432, distanceKm: 6.1204 })
     expect(today?.sleep).toMatchObject({
@@ -161,6 +163,46 @@ describe("parseHealthExport", () => {
   })
 })
 
+describe("a phone an hour east of the UK", () => {
+  // As the app sent it on Christmas morning: each day stamped at the phone's
+  // midnight, 23:00 the day before in UTC
+  const east = {
+    export_date: "2026-12-25T09:49:08Z",
+    date_range: {
+      days: 7,
+      start: "2026-12-18T23:00:00Z",
+      end: "2026-12-25T22:59:59Z",
+    },
+    metrics: [
+      {
+        id: "HKQuantityTypeIdentifierStepCount",
+        aggregation_level: "daily",
+        data_points: [
+          { ...point("2026-12-23", 5978), timestamp: "2026-12-23T23:00:00Z" },
+          { ...point("2026-12-24", 311), timestamp: "2026-12-24T23:00:00Z" },
+        ],
+      },
+    ],
+  }
+
+  it("reads each total on the phone's day", () => {
+    expect(pointDay({ timestamp: "2026-12-24T23:00:00Z" })).toBe("2026-12-25")
+    expect(pointDay({ timestamp: "2026-12-25T00:00:00Z" })).toBe("2026-12-25")
+    expect(pointDay({ timestamp: "2026-06-24T23:00:00Z" })).toBe("2026-06-25")
+  })
+
+  it("has today's numbers on today", () => {
+    expect(parseHealthExport(east)).toMatchObject({
+      date: "2026-12-25",
+      metrics: { steps: 311 },
+    })
+  })
+
+  it("keeps finished days on their own dates", () => {
+    expect(parseHealthDays(east)).toEqual([{ date: "2026-12-24", steps: 5978 }])
+  })
+})
+
 describe("hasNumbers", () => {
   it("is true with any of the day's metrics", () => {
     expect(hasNumbers(parseHealthExport(delivery)!)).toBe(true)
@@ -170,6 +212,7 @@ describe("hasNumbers", () => {
     const locked = parseHealthExport({
       ...delivery,
       export_date: "2026-11-16T18:13:11Z",
+      date_range: { ...delivery.date_range, end: "2026-11-16T23:59:59Z" },
     })
     expect(locked?.metrics).toEqual({})
     expect(hasNumbers(locked!)).toBe(false)

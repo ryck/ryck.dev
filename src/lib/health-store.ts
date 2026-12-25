@@ -62,7 +62,8 @@ export async function getToday(): Promise<HealthToday | null> {
 /** Today's numbers, or null before the phone has sent any today. */
 export async function getCurrentToday() {
   const today = await getToday()
-  return today?.date === londonDay(new Date()) ? today : null
+  // Or later: a phone east of the UK starts its day first
+  return today && today.date >= londonDay(new Date()) ? today : null
 }
 
 async function readJson<T>(pathname: string, localFile: string) {

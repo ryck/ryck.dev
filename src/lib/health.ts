@@ -98,6 +98,8 @@ type SleepSummary = {
 }
 type HealthExport = {
   export_date: string
+  /** The phone's days the export covers, from its midnight to its 23:59:59 */
+  date_range?: { start: string; end: string }
   test?: boolean
   metrics: Array<ExportMetric>
   sleep_summaries?: Array<SleepSummary>
@@ -147,6 +149,28 @@ function pick<Key extends string>(
   return values
 }
 
+const HALF_DAY = 12 * 60 * 60 * 1000
+
+/**
+ * The phone's day for a daily total. Each is stamped at the phone's midnight,
+ * which is 23:00 the day before in UTC an hour east of the UK: half a day
+ * later is always the right date, wherever the phone is.
+ */
+export function pointDay({ timestamp }: Pick<DataPoint, "timestamp">) {
+  return new Date(Date.parse(timestamp) + HALF_DAY).toISOString().slice(0, 10)
+}
+
+/**
+ * The phone's today: the last day the export covers, which ends at its
+ * 23:59:59. Without the range, the export's day in London.
+ */
+function exportDay(data: HealthExport) {
+  const end = data.date_range?.end
+  return end
+    ? new Date(Date.parse(end) - HALF_DAY).toISOString().slice(0, 10)
+    : londonDay(data.export_date)
+}
+
 /** The delivery, or null for the app's test ping or anything else that isn't an export. */
 function asExport(body: unknown) {
   const data = body as Partial<HealthExport> | null
@@ -165,7 +189,7 @@ function readDay(data: HealthExport, date: string) {
     metrics: pick(
       dailyMetrics,
       data.metrics,
-      (point) => londonDay(point.timestamp) === date
+      (point) => pointDay(point) === date
     ),
     sleep: night ? parseNight(night, data.metrics) : null,
   }
@@ -179,7 +203,7 @@ function readDay(data: HealthExport, date: string) {
 export function parseHealthExport(body: unknown): HealthToday | null {
   const data = asExport(body)
   if (!data) return null
-  const date = londonDay(data.export_date)
+  const date = exportDay(data)
   return { date, updatedAt: data.export_date, ...readDay(data, date) }
 }
 
@@ -219,11 +243,9 @@ export type HealthDay = {
 export function parseHealthDays(body: unknown): Array<HealthDay> {
   const data = asExport(body)
   if (!data) return []
-  const today = londonDay(data.export_date)
+  const today = exportDay(data)
   const dates = new Set(
-    data.metrics.flatMap((metric) =>
-      metric.data_points.map((point) => londonDay(point.timestamp))
-    )
+    data.metrics.flatMap((metric) => metric.data_points.map(pointDay))
   )
   return (
     [...dates]
@@ -331,7 +353,8 @@ export const getHealthStats = createServerFn({ method: "GET" }).handler(
       if (!latest) return null
       return {
         ...latest,
-        daysAgo: daysBetween(latest.date, londonDay(new Date())),
+        // Not below 0: a phone east of the UK starts its day first
+        daysAgo: Math.max(0, daysBetween(latest.date, londonDay(new Date()))),
       }
     } catch (error) {
       console.error("Health: couldn't read today's numbers", error)

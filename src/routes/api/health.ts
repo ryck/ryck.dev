@@ -19,16 +19,30 @@ export const Route = createFileRoute("/api/health")({
     handlers: {
       POST: async ({ request }) => {
         const denied = checkToken(request)
-        if (denied) return denied
+        if (denied) {
+          if (import.meta.env.DEV) {
+            console.warn(`Health: export refused (${denied.status})`)
+          }
+          return denied
+        }
 
+        const text = await request.text()
+        if (import.meta.env.DEV) await keepRawExport(text)
         let body: unknown
         try {
-          body = JSON.parse(await request.text())
+          body = JSON.parse(text)
         } catch {
           return new Response("Expected a JSON body", { status: 400 })
         }
 
         const today = parseHealthExport(body)
+        if (import.meta.env.DEV) {
+          console.log(
+            `Health: export for ${today?.date ?? "nothing (test ping?)"}, ` +
+              `${Object.keys(today?.metrics ?? {}).length} metrics today, ` +
+              `${parseHealthDays(body).length} finished days`
+          )
+        }
         // The app's test ping isn't an export; accept it without a write
         if (today) {
           // An export with nothing for today keeps the last numbers shown
@@ -72,4 +86,15 @@ function checkToken(request: Request) {
     return new Response("Unauthorized", { status: 401 })
   }
   return null
+}
+
+/**
+ * In development only: each delivery as it arrived, in .health/exports, to see
+ * what the phone actually sends.
+ */
+async function keepRawExport(text: string) {
+  const { mkdir, writeFile } = await import("node:fs/promises")
+  await mkdir(".health/exports", { recursive: true })
+  const name = new Date().toISOString().replaceAll(":", "-")
+  await writeFile(`.health/exports/${name}.json`, text)
 }
