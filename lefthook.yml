@@ -1,8 +1,8 @@
-# The checks CI runs (.github/workflows/ci.yml), before they reach it.
+# CI's quick checks (.github/workflows/ci.yml) on each commit; the tests and
+# the build are left to CI.
 # Installed by `pnpm install` (the prepare script). Skip once with
-# `LEFTHOOK=0 git commit` or `git push --no-verify`.
+# `LEFTHOOK=0 git commit`.
 
-# Quick ones on each commit
 pre-commit:
   parallel: true
   jobs:
@@ -19,13 +19,3 @@ pre-commit:
     - name: typecheck
       glob: "*.{ts,tsx}"
       run: pnpm typecheck
-
-# The slower ones before a push
-pre-push:
-  parallel: true
-  jobs:
-    - name: test
-      run: pnpm test
-
-    - name: build
-      run: pnpm build
