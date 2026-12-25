@@ -426,9 +426,7 @@ function Watch() {
   return (
     <main className="mx-auto flex max-w-page flex-col px-6 pb-24">
       <section className="flex flex-col gap-3 pt-18 pb-4">
-        <h1 className="text-4xl font-semibold tracking-tight">
-          Watch
-        </h1>
+        <h1 className="text-4xl font-semibold tracking-tight">Watch</h1>
         <p className="text-base text-muted-foreground">
           The films and shows I watch, with the numbers from my Plex server at
           home: how long, what kind, and when. Updated every hour.
