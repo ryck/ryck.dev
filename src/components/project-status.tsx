@@ -6,7 +6,10 @@ export function ProjectStatus({ status }: Pick<Project, "status">) {
   if (!status) return null
   return (
     // Darker red in light mode, for contrast at this size
-    <Badge variant="destructive" className="text-red-700 dark:text-destructive">
+    <Badge
+      variant="destructive"
+      className="text-red-700 uppercase dark:text-destructive"
+    >
       {status}
     </Badge>
   )
