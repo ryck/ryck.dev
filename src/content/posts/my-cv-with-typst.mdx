@@ -1,0 +1,173 @@
+---
+title: My CV, built with Typst
+publishedAt: '2026-12-25'
+published: true
+summary: My CV used to be a Google Doc that I exported as a PDF. Now Typst builds it from the same data as the resume page, every time the site is built, in the site's own design.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - typst
+  - pdf
+  - resume
+lang: en
+series: Building a website in 2026
+---
+
+The [resume page](/resume) has a "Download CV" button. Until today it opened a Google Doc, exported as a PDF on the fly. Now it opens a PDF that the site builds itself, with [Typst](https://typst.app/), from the same data as the page, every time the site is deployed.
+
+![The first page of the new CV: my name and logo, a QR code, the contact details in three columns, and my experience with the site's terminal-style heading](/images/my-cv-with-typst/page-1.jpg)
+
+## How it was
+
+The old CV lived in Google Docs. The button linked to the document's export address, which turns it into a PDF every time someone asks:
+
+```text
+https://docs.google.com/document/d/…/export?format=pdf
+```
+
+That worked, and it's a trick worth knowing, but it meant my career was written down twice: once on the resume page, and once in the doc. Every new role, every rewritten highlight, had to be done in both places, and nothing told me when they'd drifted apart.
+
+It also looked nothing like the site. The page has a terminal feel, with mono headings like `ls -lt ~/experience`, tags on every role and a yellow accent. The doc was a doc: black text, default fonts, four pages long.
+
+## How it is now
+
+The resume's content is TypeScript, in [`src/content/resume.ts`](https://github.com/ryck/ryck.dev/blob/main/src/content/resume.ts): the title, the about, the skills, and every role with its dates, highlights and tags. The page renders it, and now the CV does too.
+
+A script reads it, shapes it into what the CV needs, and hands it to Typst, which lays it out and writes a PDF to `public/`. The build runs the script first:
+
+```json
+{
+  "scripts": {
+    "build": "node scripts/cv.ts && vite build",
+    "cv": "node scripts/cv.ts"
+  }
+}
+```
+
+So the PDF can't fall behind the page: they're built from the same file, at the same time. The PDF isn't in git either. It's made fresh on every build, so there's nothing to forget to commit.
+
+## Why Typst
+
+[Typst](https://typst.app/) is a typesetting system, like LaTeX but with a language you can read. Pages, grids, text styles and loops are all just code:
+
+```typ
+#for company in data.companies {
+  block(breakable: true, below: 8pt, {
+    // The company, then each of its roles
+  })
+}
+```
+
+It's fast, too. The whole script, data, QR code and PDF, takes about a third of a second, which matters when it runs on every build, and even more when you're nudging a margin to see if something fits on page two.
+
+The other options were rendering the resume page to a PDF in a headless browser, or a React PDF library. A headless browser in a Vercel build is heavy, and the page is made for a screen, not paper. A React PDF library would have meant rebuilding the layout with its own components anyway. Typst is made for paper.
+
+## Typst in the build
+
+Vercel's build machines don't have Typst installed, and I didn't want a step that downloads a binary. [typst.ts](https://github.com/Myriad-Dreamin/typst.ts) has a Node package, `@myriaddreamin/typst-ts-node-compiler`, with Typst's compiler built in, so it comes with `pnpm install` like everything else.
+
+The data goes in as JSON, through Typst's `sys.inputs`:
+
+```ts
+const compiler = NodeCompiler.create({
+  workspace: ROOT,
+  fontArgs: [{ fontPaths: [join(ROOT, "cv/fonts")] }],
+})
+const compiled = compiler.compile({
+  mainFilePath: join(ROOT, "cv/cv.typ"),
+  inputs: { data: JSON.stringify(data) },
+})
+```
+
+And the template reads it back on its first line:
+
+```typ
+#let data = json(bytes(sys.inputs.data))
+```
+
+If anything's wrong, the script prints Typst's errors and fails the build, so a broken CV never ships.
+
+### The same dates as the page
+
+Each role on the page shows its dates and how long it lasted, like "Jul 2019 – Jul 2025 | 6y 1m". That's worked out by the site's own code, in `src/lib/experience.ts`, and I wanted the CV to use exactly the same code rather than a copy of it.
+
+The trouble is that the site imports with `@/`, a Vite alias, and the script runs on plain Node. Node's [`registerHooks`](https://nodejs.org/api/module.html#customization-hooks) fixes that in a few lines, by pointing `@/` at `src/` before anything is imported:
+
+```ts
+registerHooks({
+  resolve(specifier, context, next) {
+    if (!specifier.startsWith("@/")) return next(specifier, context)
+    const file = join(ROOT, "src", `${specifier.slice(2)}.ts`)
+    return next(pathToFileURL(file).href, context)
+  },
+})
+const { groupByCompany, period } = await import("@/lib/experience")
+```
+
+Node runs the TypeScript directly, so there's no build step for the script either.
+
+## In the site's design
+
+The CV uses the site's light theme. The colours come from the site's CSS, turned from OKLCH into hex: the near-black text, the grey for anything secondary, the light borders and the yellow accent.
+
+The fonts are the site's too, [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/). They're in the repo, in `cv/fonts`, with their licences, so the build machine has them. They're the static files rather than the variable ones, because that's what Typst handles best.
+
+Each section starts with a heading like the ones on the page, a prompt and a command:
+
+```typ
+#section("ls -lt ~/experience")
+#section("ls ~/skills")
+#section("locale -a")
+#section("cat ~/education")
+```
+
+The command is mono, with the path in yellow and the arguments in grey. On the page, the headings also have a blinking cursor at the end. On paper a cursor doesn't blink, it's just a block, so the CV leaves it out.
+
+The tags under each role and the skills are small mono pills, like the site's badges. The header has my logo, my name and title, and a QR code. The QR code points at the resume page, so a printed copy always leads to the latest version. The script makes it with [uqr](https://github.com/unjs/uqr), as an SVG, so it's sharp at any size, and Typst makes it a link too, for anyone reading on a screen.
+
+Under it, the contact details are in three columns, which saves a lot of space at the top of page one. The PDF also has my phone number, which the page doesn't.
+
+## Two pages
+
+The old CV was four pages. The new one is two, and it's built to stay that way.
+
+Most of that came from the layout. The contact details are in columns. Each role has its dates on the same line as its title. The skills are in two columns, the languages are on one line, and education is in two columns at the end.
+
+The rest came from leaving two jobs out.
+
+### The first two jobs
+
+My first two jobs were in Spain, before I moved to the UK, and they're on the resume page, where there's room for the whole story. On a two-page CV, though, they took space from the roles that matter more to whoever's reading it now.
+
+So the script leaves them out, by country:
+
+```ts
+// Without the first two jobs, in Spain: the website keeps them
+companies: groupByCompany(
+  experience.filter((role) => role.country !== "es")
+),
+```
+
+It's a filter on the data, not a copy of it. The page still has every role, and if I ever want them back, it's one line.
+
+## Education and languages, on the page too
+
+Writing the CV showed me what the page was missing. The old CV had my education, and the page didn't. So now the resume page has an education section, `cat ~/education`, with each qualification's Spanish title, its English name and what it's equivalent to in the UK. Above it is a new languages section, `locale -a`: Spanish and Galician, my native languages, and English.
+
+Both are in `resume.ts`, so both are on the CV as well, without me doing anything else.
+
+## cv.ryck.dev
+
+The short links, like [github.ryck.dev](https://github.ryck.dev) and [x.ryck.dev](https://x.ryck.dev), are redirects in a small repo of their own, [links.ryck.dev](https://github.com/ryck/links.ryck.dev), which is just a `vercel.json`. There's one more now: [cv.ryck.dev](https://cv.ryck.dev) goes straight to the PDF.
+
+It's a temporary redirect rather than a permanent one, so browsers don't remember it forever if the PDF ever moves.
+
+## What I learnt
+
+- **Write it down once.** The CV and the page come from the same file, so they can't disagree.
+- **Build it, don't commit it.** A file made on every build is never out of date.
+- **Paper isn't a screen.** The same design works, but a cursor that can't blink is just a block, and columns save more space on a page than they do in a browser.
+- **Leave things out by filtering, not deleting.** The page has everything, and the CV picks what fits.
+- **Typst is a joy.** It's fast, it reads like code, and it's made for exactly this.
