@@ -20,9 +20,7 @@ export const Route = createFileRoute("/api/health")({
       POST: async ({ request }) => {
         const denied = checkToken(request)
         if (denied) {
-          if (import.meta.env.DEV) {
-            console.warn(`Health: export refused (${denied.status})`)
-          }
+          console.warn(`Health: export refused (${denied.status})`)
           return denied
         }
 
@@ -36,13 +34,13 @@ export const Route = createFileRoute("/api/health")({
         }
 
         const today = parseHealthExport(body)
-        if (import.meta.env.DEV) {
-          console.log(
-            `Health: export for ${today?.date ?? "nothing (test ping?)"}, ` +
-              `${Object.keys(today?.metrics ?? {}).length} metrics today, ` +
-              `${parseHealthDays(body).length} finished days`
-          )
-        }
+        // Counts only, no numbers, so it's safe in the logs: an empty export
+        // shows as 0 metrics today
+        console.log(
+          `Health: export for ${today?.date ?? "nothing (test ping?)"}, ` +
+            `${Object.keys(today?.metrics ?? {}).length} metrics today, ` +
+            `${parseHealthDays(body).length} finished days`
+        )
         // The app's test ping isn't an export; accept it without a write
         if (today) {
           // An export with nothing for today keeps the last numbers shown
