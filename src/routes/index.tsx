@@ -43,7 +43,7 @@ export const Route = createFileRoute("/")({
 
 const latestPosts = getPosts()
   .filter((post) => post.lang === "en")
-  .slice(0, 3)
+  .slice(0, 6)
 
 // Hero elements fade up one after another on load. The fade starts at half
 // opacity, not zero: Chrome doesn't count invisible text as painted, which held
