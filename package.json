@@ -8,6 +8,7 @@
     "pnpm": ">=12.23.0"
   },
   "scripts": {
+    "prepare": "lefthook install",
     "dev": "portless run --name ryck vite dev --host",
     "generate-routes": "tsr generate",
     "health:pull": "node --env-file-if-exists=.env.local scripts/health-pull.ts",
@@ -107,6 +108,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/browser": "5.1.2",
     "@vitest/browser-playwright": "5.1.2",
+    "lefthook": "^2.3.3",
     "microformats-parser": "^2.0.6",
     "msw": "3.0.13",
     "msw-storybook-addon": "3.0.4",

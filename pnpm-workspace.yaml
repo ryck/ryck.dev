@@ -5,6 +5,8 @@ allowBuilds:
   lightningcss: true
   unrs-resolver: true
   msw: false
+  # Hooks are installed by the prepare script instead
+  lefthook: false
 
 minimumReleaseAge: 1440 # 1 day, in minutes
 
