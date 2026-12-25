@@ -30,3 +30,6 @@ todos.json
 
 # Flight totals pushed in dev
 .flights
+
+# The CV, built from src/content/resume.ts on every build (pnpm cv)
+/public/ricardo-gonzalez-cv.pdf

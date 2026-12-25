@@ -19,10 +19,11 @@ import {
 import { Signature } from "@/components/signature"
 import { TerminalSection, revealStyle, slug } from "@/components/terminal"
 import { WorkExperience } from "@/components/work-experience"
+import { Flag } from "@/components/flags/flag"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { experience, resume, skills } from "@/content/resume"
+import { education, experience, resume, skills } from "@/content/resume"
 import { site } from "@/content/site"
 import type { TableOfContentsItem } from "@/hooks/use-table-of-contents"
 import { companyPeriod, groupByCompany } from "@/lib/experience"
@@ -47,7 +48,10 @@ const sections: Array<TableOfContentsItem> = [
     title: name,
     depth: 3,
   })),
+  { id: "education", title: "Education", depth: 2 },
 ]
+
+const regions = new Intl.DisplayNames("en", { type: "region" })
 
 export const Route = createFileRoute("/resume")({
   head: () => ({
@@ -145,9 +149,59 @@ function Resume() {
           </div>
         </TerminalSection>
 
+        <TerminalSection
+          label="Education"
+          command="cat ~/education"
+          className="pt-14 print:pt-8"
+        >
+          <ol className="flex flex-col gap-6">
+            {education.map((qualification, index) => (
+              <li
+                key={qualification.title}
+                data-reveal
+                style={revealStyle(index)}
+                // Microformats, like the roles: each one an h-event
+                className="p-education h-event flex flex-col gap-1 print:break-inside-avoid"
+              >
+                <h3 className="p-name text-base font-semibold">
+                  {qualification.english}
+                </h3>
+                <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+                  <span className="p-location">{qualification.school}</span>
+                  <Flag
+                    code={qualification.country}
+                    width={16}
+                    alt={`In ${regions.of(qualification.country.toUpperCase())}`}
+                    className="rounded-xs"
+                  />
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <time className="dt-start" dateTime={qualification.start}>
+                      {qualification.start}
+                    </time>
+                    –
+                    <time className="dt-end" dateTime={qualification.end}>
+                      {qualification.end}
+                    </time>
+                  </span>
+                </p>
+                <p lang="es" className="text-sm text-muted-foreground italic">
+                  {qualification.title}
+                </p>
+                <p className="p-summary text-sm text-muted-foreground">
+                  {qualification.equivalent}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </TerminalSection>
+
         <footer className="flex flex-col items-end gap-2 pt-14 print:break-inside-avoid print:pt-6">
           {/* Paper never scrolls it into view, so print shows it whole */}
-          <Signature className="w-28 print:[&_path]:opacity-100! print:[&_path]:[stroke-dasharray:none]!" />
+          <Signature
+            replay
+            className="w-28 print:[&_path]:opacity-100! print:[&_path]:[stroke-dasharray:none]!"
+          />
           <p className="border-t pt-2 text-sm font-medium">{site.name}</p>
         </footer>
       </PageContentsBody>

@@ -4,8 +4,10 @@ export const resume = {
   title: "Senior Software Engineer / Manager",
   location: "London, UK",
   email: "info@ryck.dev",
-  pdfUrl:
-    "https://docs.google.com/document/d/1ssO3Fj086DYUb9aeWsSLcszMXl52eAW9SRL3lvBdk0c/export?format=pdf&tab=t.0",
+  /** On the PDF only, not the page */
+  phone: "+44 7783 979481",
+  // Built from this file by scripts/cv.ts (pnpm cv), on every build
+  pdfUrl: "/ricardo-gonzalez-cv.pdf",
   about: [
     "I'm a Senior Software Engineer who has spent more than 20 years building for the web, with a strong focus on the front end: React, TypeScript and CSS. I care about the quality of what I ship: interfaces that are fast, accessible and easy to use, and that still feel right in the small details, like a well-timed transition, a clear focus state or a helpful empty state.",
     "I use AI tools every day to move faster, but carefully. I treat what they produce as a first draft: I read, test and check every change before it goes anywhere, because I'm the one responsible for the result.",
@@ -333,5 +335,44 @@ export const skills: Array<{
       "Design systems",
       "Incremental migrations",
     ],
+  },
+]
+
+export type Qualification = {
+  /** As it's called in Spain */
+  title: string
+  /** What it is in English */
+  english: string
+  school: string
+  /** Where it was, as a country code like "es" */
+  country: string
+  start: string
+  end: string
+  /** What it compares to in the UK */
+  equivalent: string
+}
+
+// Newest first
+export const education: Array<Qualification> = [
+  {
+    title:
+      "Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Informáticas",
+    english: "Higher Vocational Training in Software Development",
+    school: "I.E.S. Chan do Monte",
+    country: "es",
+    start: "2001",
+    end: "2003",
+    equivalent:
+      "Equivalent to a UK Higher National Diploma (HND), RQF Level 5, in Software Development",
+  },
+  {
+    title: "Formación Profesional II en Informática de Gestión",
+    english: "Higher Vocational Training in Business Information Systems",
+    school: "I.E.S. Chan do Monte",
+    country: "es",
+    start: "1999",
+    end: "2001",
+    equivalent:
+      "Equivalent to a UK Higher National Diploma (HND), RQF Level 5, in Information Systems Management",
   },
 ]

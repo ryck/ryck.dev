@@ -12,7 +12,8 @@
     "dev": "portless run --name ryck vite dev --host",
     "generate-routes": "tsr generate",
     "health:pull": "node --env-file-if-exists=.env.local scripts/health-pull.ts",
-    "build": "vite build",
+    "build": "node scripts/cv.ts && vite build",
+    "cv": "node scripts/cv.ts",
     "preview": "vite preview",
     "lint": "oxlint",
     "format": "oxfmt",
@@ -90,6 +91,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@myriaddreamin/typst-ts-node-compiler": "^0.7.0",
     "@playwright/test": "1.66.1",
     "@storybook/addon-a11y": "11.1.0",
     "@storybook/addon-vitest": "11.1.0",
