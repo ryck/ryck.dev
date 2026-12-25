@@ -23,6 +23,17 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+/** A button: each click writes it out again. */
+export const Replay: Story = {
+  args: { replay: true },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", {
+      name: "Write my signature again",
+    })
+    await userEvent.click(button)
+  },
+}
+
 function Panel({
   label,
   dark,

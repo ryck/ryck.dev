@@ -1,6 +1,6 @@
 import { MotionConfigContext, motion } from "motion/react"
 import type { Transition } from "motion/react"
-import { useContext } from "react"
+import { useContext, useState } from "react"
 import type { ComponentProps } from "react"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "cn"
@@ -35,21 +35,41 @@ type SignatureProps = Omit<ComponentProps<typeof motion.svg>, "children"> & {
   delay?: number
   /** How each stroke speeds up and slows down. */
   ease?: Transition["ease"]
+  /** A button that writes it out again on each click. */
+  replay?: boolean
 }
 
 /**
  * Ryck's signature, written out when it first scrolls into view. Drawn in
  * the current text colour, so it follows the theme; with reduced motion
  * (the system's, or a surrounding MotionConfig's) it fades in whole instead.
+ * With `replay`, clicking it writes it out again.
  */
-export function Signature({
+export function Signature({ replay, className, ...props }: SignatureProps) {
+  const [writes, setWrites] = useState(0)
+  if (!replay) return <Strokes className={className} {...props} />
+  return (
+    <button
+      type="button"
+      aria-label="Write my signature again"
+      onClick={() => setWrites((count) => count + 1)}
+      // Hover, press and keyboard focus each look different
+      className="cursor-pointer rounded-md outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-safe:transition-[color,scale] motion-safe:active:scale-95"
+    >
+      {/* A new key draws it from the start again, as it's already in view */}
+      <Strokes key={writes} className={className} {...props} />
+    </button>
+  )
+}
+
+function Strokes({
   duration = 2,
   delay = 0,
   // CSS's `ease`: brisk, with a long settle
   ease = [0.25, 0.1, 0.25, 1],
   className,
   ...props
-}: SignatureProps) {
+}: Omit<SignatureProps, "replay">) {
   // A MotionConfig around it decides, as in the stories; otherwise the
   // site's setting, which follows the OS unless changed in the theme menu
   const { reducedMotion } = useContext(MotionConfigContext)
