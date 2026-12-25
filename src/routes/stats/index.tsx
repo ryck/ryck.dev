@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import {
+  CalendarsIcon,
   BookMarkedIcon,
   BriefcaseIcon,
   BuildingIcon,
@@ -33,10 +34,10 @@ import {
   MapPinIcon,
   MedalIcon,
   MicVocalIcon,
-  MilestoneIcon,
-  MountainIcon,
   MoonIcon,
   OrbitIcon,
+  MilestoneIcon,
+  MountainIcon,
   PartyPopperIcon,
   PlaneIcon,
   PlaneTakeoffIcon,
@@ -54,6 +55,7 @@ import {
   UsersIcon,
   ZapIcon,
 } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import type { Format } from "@number-flow/react"
 import { AnimatedNumber } from "@/components/animated-number"
@@ -407,10 +409,11 @@ function Health({ health }: { health: LatestHealth }) {
   )
 }
 
-const rangeLabels: Record<SpotifyRange, string> = {
-  short_term: "4 weeks",
-  medium_term: "6 months",
-  long_term: "1 year",
+// A month's days, several months, and an orbit round the Sun
+const ranges: Record<SpotifyRange, { label: string; icon: LucideIcon }> = {
+  short_term: { label: "4 weeks", icon: CalendarDaysIcon },
+  medium_term: { label: "6 months", icon: CalendarsIcon },
+  long_term: { label: "1 year", icon: OrbitIcon },
 }
 
 function Spotify({ stats }: { stats: SpotifyStats }) {
@@ -435,11 +438,15 @@ function Spotify({ stats }: { stats: SpotifyStats }) {
             if (value[0]) setRange(value[0] as SpotifyRange)
           }}
         >
-          {SPOTIFY_RANGES.map((value) => (
-            <ToggleGroupItem key={value} value={value}>
-              {rangeLabels[value]}
-            </ToggleGroupItem>
-          ))}
+          {SPOTIFY_RANGES.map((value) => {
+            const { label, icon: Icon } = ranges[value]
+            return (
+              <ToggleGroupItem key={value} value={value}>
+                <Icon aria-hidden="true" data-icon="inline-start" />
+                {label}
+              </ToggleGroupItem>
+            )
+          })}
         </ToggleGroup>
       }
     >
