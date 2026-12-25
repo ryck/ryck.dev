@@ -23,7 +23,13 @@ import { Flag } from "@/components/flags/flag"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { education, experience, resume, skills } from "@/content/resume"
+import {
+  education,
+  experience,
+  languages,
+  resume,
+  skills,
+} from "@/content/resume"
 import { site } from "@/content/site"
 import type { TableOfContentsItem } from "@/hooks/use-table-of-contents"
 import { companyPeriod, groupByCompany } from "@/lib/experience"
@@ -48,6 +54,7 @@ const sections: Array<TableOfContentsItem> = [
     title: name,
     depth: 3,
   })),
+  { id: "languages", title: "Languages", depth: 2 },
   { id: "education", title: "Education", depth: 2 },
 ]
 
@@ -147,6 +154,38 @@ function Resume() {
               </div>
             ))}
           </div>
+        </TerminalSection>
+
+        <TerminalSection
+          label="Languages"
+          command="locale -a"
+          className="pt-14 print:pt-8"
+        >
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {languages.map((language, index) => (
+              <li
+                key={language.code}
+                data-reveal
+                style={revealStyle(index)}
+                className="flex flex-col gap-0.5"
+              >
+                <h3 className="text-base font-semibold">
+                  {language.name}
+                  {language.native && (
+                    <span
+                      lang={language.code}
+                      className="ms-1.5 text-sm font-normal text-muted-foreground"
+                    >
+                      {language.native}
+                    </span>
+                  )}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {language.level}
+                </p>
+              </li>
+            ))}
+          </ul>
         </TerminalSection>
 
         <TerminalSection

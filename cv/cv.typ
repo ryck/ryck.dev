@@ -21,7 +21,7 @@
 )
 #set page(
   paper: "a4",
-  margin: (x: 15mm, top: 14mm, bottom: 16mm),
+  margin: (x: 15mm, top: 12mm, bottom: 14mm),
   footer: context {
     set text(font: mono, size: 7pt, fill: muted)
     link(data.url + "/resume")[#data.domain/resume]
@@ -110,8 +110,8 @@
 #{
   section("ls -lt ~/experience", above: 0pt)
   for company in data.companies {
-    block(breakable: true, below: 10pt, {
-      block(sticky: true, below: 5pt, {
+    block(breakable: true, below: 8pt, {
+      block(sticky: true, below: 4pt, {
         set text(size: 10pt, weight: "semibold")
         if company.logo != none {
           box(baseline: 2pt, image(company.logo, width: 11pt, height: 11pt, fit: "contain"))
@@ -124,7 +124,7 @@
         if company.current { h(4pt); box(baseline: -1pt, circle(radius: 2.2pt, fill: primary)) }
       })
       for role in company.roles {
-        block(breakable: true, below: 8pt, inset: (left: 16pt), {
+        block(breakable: true, below: 6pt, inset: (left: 16pt), {
           // The title, with its dates on the same line
           block(sticky: true, below: 4pt, grid(
             columns: (1fr, auto),
@@ -134,7 +134,7 @@
           ))
           if role.highlights.len() > 0 {
             set text(fill: muted, size: 8pt)
-            set list(marker: text(fill: border)[•], indent: 1pt, body-indent: 4pt, spacing: 0.45em)
+            set list(marker: text(fill: border)[•], indent: 1pt, body-indent: 4pt, spacing: 0.35em)
             list(..role.highlights)
           }
           if role.tags.len() > 0 { v(1pt); pills(role.tags) }
@@ -162,8 +162,19 @@
   }),
 )
 
+// Languages, on one line
+#section("locale -a", above: 14pt)
+#{
+  set text(size: 8.5pt)
+  data.languages.map(l => {
+    text(weight: "semibold", l.name)
+    if "native" in l { h(3pt); text(fill: muted, lang: l.code, l.native) }
+    text(fill: muted)[ · #l.level]
+  }).join(h(16pt))
+}
+
 // Education, side by side like the skills
-#section("cat ~/education", above: 16pt)
+#section("cat ~/education", above: 14pt)
 #grid(
   columns: (1fr, 1fr),
   column-gutter: 16pt,

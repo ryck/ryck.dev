@@ -338,6 +338,21 @@ export const skills: Array<{
   },
 ]
 
+export type Language = {
+  name: string
+  /** Its own name for itself, if not English */
+  native?: string
+  /** BCP 47 code, for the native name's lang attribute */
+  code: string
+  level: "Native" | "Fluent"
+}
+
+export const languages: Array<Language> = [
+  { name: "Spanish", native: "Español", code: "es", level: "Native" },
+  { name: "Galician", native: "Galego", code: "gl", level: "Native" },
+  { name: "English", code: "en", level: "Fluent" },
+]
+
 export type Qualification = {
   /** As it's called in Spain */
   title: string

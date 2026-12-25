@@ -24,7 +24,7 @@ registerHooks({
     return next(pathToFileURL(file).href, context)
   },
 })
-const { education, experience, resume, skills } =
+const { education, experience, languages, resume, skills } =
   await import("@/content/resume")
 const { site, socialLinks } = await import("@/content/site")
 const { groupByCompany, period } = await import("@/lib/experience")
@@ -78,6 +78,7 @@ const data = {
       }
     }),
   })),
+  languages,
   education: education.map((qualification) => ({
     ...qualification,
     country: country(qualification.country),
