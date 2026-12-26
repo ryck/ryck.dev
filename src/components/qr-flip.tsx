@@ -1,3 +1,4 @@
+import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys"
 import { useEffect, useRef, useState } from "react"
 import { cn } from "cn"
 import {
@@ -65,6 +66,7 @@ function preload(index: number) {
 /**
  * The vCard QR code. A double click, or a double tap, flips it over to one of
  * my avatars, never the same one twice in a row, and another flips it back.
+ * Q does the same from the keyboard.
  * It always turns the same way, and on paper it's always the QR code.
  */
 export function QrFlip({ className }: { className?: string }) {
@@ -84,6 +86,20 @@ export function QrFlip({ className }: { className?: string }) {
     preload(upcoming.current)
   }, [])
 
+  const flip = () => {
+    if (!flipped) {
+      const next = upcoming.current ?? pickAvatar()
+      setShown(next)
+      upcoming.current = pickAvatar(next)
+      preload(upcoming.current)
+    } else if (getReducedMotion()) {
+      // No turn to wait for, so the back empties now
+      setShown(undefined)
+    }
+    setTurns((count) => count + 1)
+  }
+  useHotkey(useAppHotkeys()["resume.flip"], flip)
+
   return (
     // Turned over, the avatar's description shows on hover too
     <Tooltip
@@ -94,18 +110,7 @@ export function QrFlip({ className }: { className?: string }) {
         // A double click is how it turns, so a click mustn't close the tooltip
         closeOnClick={false}
         render={<div />}
-        onDoubleClick={() => {
-          if (!flipped) {
-            const next = upcoming.current ?? pickAvatar()
-            setShown(next)
-            upcoming.current = pickAvatar(next)
-            preload(upcoming.current)
-          } else if (getReducedMotion()) {
-            // No turn to wait for, so the back empties now
-            setShown(undefined)
-          }
-          setTurns(turns + 1)
-        }}
+        onDoubleClick={flip}
         // Double taps flip it instead of zooming the page
         className={cn(
           "touch-manipulation select-none perspective-[600px]",

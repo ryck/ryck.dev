@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { expect } from "storybook/test"
 import { avatars, QrFlip } from "@/components/qr-flip"
 
 const meta = {
@@ -13,6 +14,17 @@ type Story = StoryObj<typeof meta>
 
 /** Click it for an avatar, and again to flip back. */
 export const Default: Story = {}
+
+/** Q flips it from the keyboard, and Q again flips it back. */
+export const Keyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const qr = canvas.getByAltText("QR code with my contact card")
+    await userEvent.keyboard("q")
+    await expect(qr).toHaveAttribute("aria-hidden", "true")
+    await userEvent.keyboard("q")
+    await expect(qr).not.toHaveAttribute("aria-hidden")
+  },
+}
 
 /** Every avatar style the QR code can flip to, with its alt text. */
 export const Avatars: Story = {

@@ -17,7 +17,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 /**
  * The app hotkeys that work on this page, grouped as in app-hotkeys.ts, so new
  * ones show up here on their own. Page-only ones, like the blog's, appear on
- * the pages that register them.
+ * the pages that register them. Ones with no group are secrets, left out.
  */
 export function ShortcutsDialog({
   open,
@@ -30,8 +30,8 @@ export function ShortcutsDialog({
   const format = useFormatForDisplay()
   const groups = new Map<string, ReturnType<typeof useAppHotkeyList>>()
   for (const item of useAppHotkeyList()) {
-    if (!item.appHotkey.hotkey || item.status === "inactive") continue
-    const group = item.appHotkey.meta?.group ?? "Other"
+    const group = item.appHotkey.meta?.group
+    if (!item.appHotkey.hotkey || item.status === "inactive" || !group) continue
     groups.set(group, [...(groups.get(group) ?? []), item])
   }
 

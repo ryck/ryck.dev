@@ -83,6 +83,12 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["R", "P"],
     meta: { name: "Random post", group: "Blog" },
   },
+  // Only on the resume page, and a secret: with no group, it's left out of
+  // the shortcuts dialog
+  "resume.flip": {
+    hotkey: "Q",
+    meta: { name: "Flip the QR code" },
+  },
   "theme.cycle": {
     hotkey: ["T", "T"],
     meta: { name: "Toggle light and dark", group: "General" },
