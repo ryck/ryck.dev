@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useControllableState } from "@/hooks/use-controllable-state"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import {
   buildHeatmapLayout,
   calculateTooltipPosition,

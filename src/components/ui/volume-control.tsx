@@ -17,7 +17,7 @@ import { useAudioConfig } from "@/hooks/use-audio-config"
 import type { AudioSize } from "@/hooks/use-audio-config"
 import { clamp } from "@/lib/audio/decibels"
 import type { Orientation } from "@/lib/audio/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const PERCENT = 100
 const LOW_LEVEL = 0.34

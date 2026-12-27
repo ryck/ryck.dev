@@ -11,7 +11,7 @@ import { createBarLevels } from "@/lib/audio/bar-levels"
 import type { BarIdle, BarLevelsOptions } from "@/lib/audio/bar-levels"
 import { createFrameTask, createPainterClock } from "@/lib/audio/frame-loop"
 import type { FrameSource, Orientation, VisualFrame } from "@/lib/audio/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const DEFAULT_BAR_COUNT = 24
 const DEFAULT_MIN_LEVEL = 0.08

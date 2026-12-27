@@ -32,7 +32,7 @@ import type {
 import { useFrameSource } from "@/hooks/use-frame-source"
 import { clamp } from "@/lib/audio/decibels"
 import { formatTime } from "@/lib/audio/time"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const DEFAULT_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2]
 const SEEK_STEP = 5

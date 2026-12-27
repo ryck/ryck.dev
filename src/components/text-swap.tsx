@@ -2,7 +2,7 @@ import { Children, useEffect, useState } from "react"
 import type { Transition, Variants } from "motion/react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const defaultTransition: Transition = {
   type: "spring",
