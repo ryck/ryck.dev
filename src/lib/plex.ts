@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { shareFor } from "@/lib/cache"
 
 export type NowWatching = {
@@ -203,9 +203,8 @@ export type Watching = NowWatching & { watchedAt: string | null }
  * The film or episode playing on Plex right now, or else the last one
  * watched, or null when Plex can't be reached.
  */
-export const getWatching = createServerFn({ method: "GET" }).handler(
-  // Shared between visitors for a few seconds
-  shareFor(15, async (): Promise<Watching | null> => {
+export const fetchWatching = createServerOnlyFn(
+  async (): Promise<Watching | null> => {
     try {
       const session = await currentSession()
       if (session) return { ...(await toWatching(session)), watchedAt: null }
@@ -234,7 +233,13 @@ export const getWatching = createServerFn({ method: "GET" }).handler(
     } catch {
       return null
     }
-  })
+  }
+)
+
+/** fetchWatching, for the page; /api/me calls it directly. */
+export const getWatching = createServerFn({ method: "GET" }).handler(
+  // Shared between visitors for a few seconds
+  shareFor(15, () => fetchWatching())
 )
 
 /** A label and how many. */

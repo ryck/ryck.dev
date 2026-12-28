@@ -65,6 +65,11 @@ function llmsTxt() {
       link("RSS feed", `${site.url}/rss`, "every post"),
       link("vCard", `${site.url}/ryck.vcf`, "contact card"),
       link("Stats", `${site.url}/stats`),
+      link(
+        "Me, as JSON",
+        `${site.url}/api/me`,
+        "who I am and what I'm up to now, for code"
+      ),
       link("Uses", `${site.url}/uses`, "hardware and software I use"),
     ].join("\n"),
   ].join("\n\n")

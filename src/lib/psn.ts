@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { shareFor } from "@/lib/cache"
 import {
   exchangeAccessCodeForAuthTokens,
@@ -75,9 +75,8 @@ const consoles: Record<string, string> = {
  * The game being played on the PlayStation, or else the last one played, or
  * null when PSN can't be reached.
  */
-export const getGaming = createServerFn({ method: "GET" }).handler(
-  // Sessions last hours; a minute's caching keeps Sony from noticing
-  shareFor(60, async (): Promise<Game | null> => {
+export const fetchGaming = createServerOnlyFn(
+  async (): Promise<Game | null> => {
     try {
       const auth = await authorize()
       if (!auth) return null
@@ -119,7 +118,13 @@ export const getGaming = createServerFn({ method: "GET" }).handler(
       tokens = null
       return null
     }
-  })
+  }
+)
+
+/** fetchGaming, for the page; /api/me calls it directly. */
+export const getGaming = createServerFn({ method: "GET" }).handler(
+  // Sessions last hours; a minute's caching keeps Sony from noticing
+  shareFor(60, () => fetchGaming())
 )
 
 export type GamingStats = {
@@ -185,9 +190,8 @@ function playedGame(title: PlayedTitle): PlayedGame {
  * Totals across every game played on PlayStation, with trophies, or null when
  * PSN can't be reached.
  */
-export const getGamingStats = createServerFn({ method: "GET" }).handler(
-  // Totals move by hours a day at most
-  shareFor(3600, async (): Promise<GamingStats | null> => {
+export const fetchGamingStats = createServerOnlyFn(
+  async (): Promise<GamingStats | null> => {
     try {
       const auth = await authorize()
       if (!auth) return null
@@ -221,7 +225,13 @@ export const getGamingStats = createServerFn({ method: "GET" }).handler(
       tokens = null
       return null
     }
-  })
+  }
+)
+
+/** fetchGamingStats, for the page; /api/me calls it directly. */
+export const getGamingStats = createServerFn({ method: "GET" }).handler(
+  // Totals move by hours a day at most
+  shareFor(3600, () => fetchGamingStats())
 )
 
 type TrophyType = "bronze" | "silver" | "gold" | "platinum"

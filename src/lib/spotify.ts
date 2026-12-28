@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { shareFor } from "@/lib/cache"
 
 export type NowPlaying = {
@@ -106,9 +106,8 @@ export type Listening = NowPlaying & { playedAt: string | null }
  * The track playing on Spotify right now, or else the last one played, or
  * null when Spotify isn't connected.
  */
-export const getListening = createServerFn({ method: "GET" }).handler(
-  // Shared between visitors for a few seconds
-  shareFor(15, async (): Promise<Listening | null> => {
+export const fetchListening = createServerOnlyFn(
+  async (): Promise<Listening | null> => {
     try {
       const token = await getAccessToken()
       if (!token) return null
@@ -145,7 +144,13 @@ export const getListening = createServerFn({ method: "GET" }).handler(
     } catch {
       return null
     }
-  })
+  }
+)
+
+/** fetchListening, for the page; /api/me calls it directly. */
+export const getListening = createServerFn({ method: "GET" }).handler(
+  // Shared between visitors for a few seconds
+  shareFor(15, () => fetchListening())
 )
 
 export type SpotifyTopArtist = {
@@ -285,7 +290,7 @@ async function getRecent(token: string) {
  * played, or null when Spotify isn't connected or the token lacks the
  * user-top-read scope.
  */
-export const getSpotifyStats = createServerFn({ method: "GET" }).handler(
+export const fetchSpotifyStats = createServerOnlyFn(
   async (): Promise<SpotifyStats | null> => {
     try {
       const token = await getAccessToken()
@@ -304,6 +309,11 @@ export const getSpotifyStats = createServerFn({ method: "GET" }).handler(
       return null
     }
   }
+)
+
+/** fetchSpotifyStats, for the page; /api/me calls it directly. */
+export const getSpotifyStats = createServerFn({ method: "GET" }).handler(() =>
+  fetchSpotifyStats()
 )
 
 type SpotifyTrackItem = {

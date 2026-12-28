@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 
 export type GitHubStats = {
   publicRepos: number
@@ -165,7 +165,7 @@ async function getSiteRepo() {
 }
 
 /** Public GitHub numbers for @ryck, or null if GitHub can't be reached. */
-export const getGitHubStats = createServerFn({ method: "GET" }).handler(
+export const fetchGitHubStats = createServerOnlyFn(
   async (): Promise<GitHubStats | null> => {
     try {
       const [user, repos, commits, contributions, site] = await Promise.all([
@@ -211,6 +211,11 @@ export const getGitHubStats = createServerFn({ method: "GET" }).handler(
       return null
     }
   }
+)
+
+/** fetchGitHubStats, for the page; /api/me calls it directly. */
+export const getGitHubStats = createServerFn({ method: "GET" }).handler(() =>
+  fetchGitHubStats()
 )
 
 /** Packages published on npm. */

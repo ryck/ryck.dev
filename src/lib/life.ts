@@ -1,5 +1,7 @@
 // Rick's birth: 15 October 1979, 07:30 (months count from 0, so October is 9)
 const BIRTH = new Date(Date.UTC(1979, 9, 15, 7, 30))
+/** The same day, as a date: what /api/me shares */
+export const BIRTH_DATE = BIRTH.toISOString().slice(0, 10)
 const DAY = 24 * 60 * 60 * 1000
 const LUNAR_CYCLE_DAYS = 29.5
 const MOON_DRIFT_CM_PER_YEAR = 3.8

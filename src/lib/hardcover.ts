@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { shareFor } from "@/lib/cache"
 
 export type Reading = {
@@ -136,10 +136,8 @@ async function hardcover<T>(graphql: string): Promise<T | null> {
  * The book being read on Hardcover, where KOReader sends the page reached, or
  * else the last one finished, or null when Hardcover can't be reached.
  */
-export const getReading = createServerFn({ method: "GET" }).handler(
-  // Pages turn slowly; a minute's caching keeps well inside Hardcover's rate
-  // limit
-  shareFor(60, async (): Promise<Reading | null> => {
+export const fetchReading = createServerOnlyFn(
+  async (): Promise<Reading | null> => {
     try {
       const data = await hardcover<{
         me: Array<{ reading: Array<UserBook>; read: Array<UserBook> }>
@@ -151,7 +149,14 @@ export const getReading = createServerFn({ method: "GET" }).handler(
     } catch {
       return null
     }
-  })
+  }
+)
+
+/** fetchReading, for the page; /api/me calls it directly. */
+export const getReading = createServerFn({ method: "GET" }).handler(
+  // Pages turn slowly; a minute's caching keeps well inside Hardcover's rate
+  // limit
+  shareFor(60, () => fetchReading())
 )
 
 /** A label and how many. */
@@ -297,8 +302,8 @@ function toShelfBook(entry: ShelfEntry): ShelfBook {
 }
 
 /** My whole shelf on Hardcover, counted up, or null when it can't be reached. */
-export const getBookStats = createServerFn({ method: "GET" }).handler(
-  shareFor(3600, async (): Promise<BookStats | null> => {
+export const fetchBookStats = createServerOnlyFn(
+  async (): Promise<BookStats | null> => {
     try {
       const data = await hardcover<{
         me: Array<{
@@ -445,5 +450,10 @@ export const getBookStats = createServerFn({ method: "GET" }).handler(
       console.error("Hardcover: couldn't read the shelf", error)
       return null
     }
-  })
+  }
+)
+
+/** fetchBookStats, for the page; /api/me calls it directly. */
+export const getBookStats = createServerFn({ method: "GET" }).handler(
+  shareFor(3600, () => fetchBookStats())
 )
