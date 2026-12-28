@@ -74,6 +74,17 @@ export const featuredProjects: Array<Project> = [
     tags: ["TRMNL", "E-ink", "Hono"],
     status: "alpha",
   },
+  {
+    name: "yonks",
+    description:
+      "A web version of Yonks, the day counter: how long since or until each event, with an emoji and a colour. Kept in your browser, and works offline.",
+    url: "https://yonks.ryck.dev/",
+    logo: "https://raw.githubusercontent.com/ryck/yonks.ryck.dev/HEAD/public/favicon.svg",
+    links: [
+      { label: "GitHub", href: "https://github.com/ryck/yonks.ryck.dev" },
+    ],
+    tags: ["PWA", "TanStack Start", "Offline"],
+  },
 ]
 
 export const magicMirrorModules: Array<{ name: string; description: string }> =
