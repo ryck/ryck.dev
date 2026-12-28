@@ -1,0 +1,176 @@
+---
+title: Me, as JSON
+publishedAt: '2026-12-29'
+published: true
+summary: One address that answers "who is this, and what's he up to?" for code. /api/me has my profile, what I'm listening to, reading, watching and playing right now, and the headline numbers from the Stats page, all from what the site already had.
+categories:
+  - Internet
+tags:
+  - web
+  - api
+  - json
+lang: en
+series: Building a website in 2026
+---
+
+This site knows quite a lot about me. The [resume](/resume) has who I am. The [Now](/now) page has what I'm listening to, reading, watching and playing. The [Stats](/stats) page has my health, my flights, my books, my games and my code.
+
+All of it was made for people to read, though. Now there's one address for code too: [`/api/me`](/api/me).
+
+```bash
+curl https://ryck.dev/api/me
+```
+
+## What's in it
+
+The answer is one JSON object, in three parts.
+
+First, who I am. That's the static part: my name, title, where I live, my birth date and age, how to get in touch, my profiles, my current job and the languages I speak:
+
+```json
+{
+  "name": "Ricardo Gonzalez",
+  "title": "Senior Software Engineer / Manager",
+  "location": "London, UK",
+  "timeZone": "Europe/London",
+  "localTime": "2026-12-28T23:35:01+00:00",
+  "birthDate": "1979-10-15",
+  "age": { "years": 47, "daysToBirthday": 291 },
+  "work": {
+    "role": "Senior Engineer",
+    "company": "Engine by Starling",
+    "since": "2025-12-08"
+  }
+}
+```
+
+`localTime` is the time in London right now, with its offset, so it says `+00:00` in winter and `+01:00` in summer. It's the same clock as the one on the resume page's contact card.
+
+Then `now`, the four live cards from the Now page: [Spotify](/blog/spotify-on-my-website), [my Kindle](/blog/kindle-on-my-website), [Plex](/blog/plex-on-my-website) and [PlayStation](/blog/playstation-on-my-website). Each is what's happening right now, or else the last thing that happened:
+
+```json
+{
+  "now": {
+    "listening": {
+      "title": "Run Away With Me",
+      "artists": "Carly Rae Jepsen",
+      "album": "Emotion (Deluxe)",
+      "progressMs": 176938,
+      "durationMs": 251320,
+      "playedAt": null
+    }
+  }
+}
+```
+
+`playedAt` is `null` while it's still playing, and the time it was played once it isn't.
+
+Last, `stats`: the headline numbers from each section of the Stats page. Today's [health](/blog/apple-health-on-my-website), my [flights](/blog/flighty-stats-on-my-website), books, games, GitHub, and my top artist and track for the last four weeks:
+
+```json
+{
+  "stats": {
+    "flights": {
+      "flights": 90,
+      "distanceKm": 129203,
+      "hours": 215,
+      "airports": 15,
+      "countries": 7,
+      "since": 2019
+    }
+  }
+}
+```
+
+Only the totals, not the charts and lists. Those are big, and the Stats page already shows them better than a JSON file could.
+
+## Nothing new to fetch
+
+Every number in it was already on the site. The Now and Stats pages get theirs through [server functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions), one per source, which also tell Vercel's CDN how long to keep the answer:
+
+```ts
+export const getListening = createServerFn({ method: "GET" }).handler(
+  // Shared between visitors for a few seconds
+  shareFor(15, async () => {
+    // Ask Spotify
+  })
+)
+```
+
+`shareFor` sets the response's `Cache-Control` header. That's right for a page asking for one thing, but `/api/me` asks for ten things at once and sends its own response, with its own header.
+
+So I lifted the work out of each server function into a function of its own, and the server function calls it:
+
+```ts
+export const fetchListening = createServerOnlyFn(
+  async (): Promise<Listening | null> => {
+    // Ask Spotify
+  }
+)
+
+export const getListening = createServerFn({ method: "GET" }).handler(
+  shareFor(15, () => fetchListening())
+)
+```
+
+The pages work exactly as before, and `/api/me` calls `fetchListening` directly.
+
+`createServerOnlyFn` matters here. These functions use tokens and server-only packages, and the files they're in are also imported by the pages. Wrapped in `createServerOnlyFn`, they're swapped for a stub in the browser's bundle, a function that only throws, so none of that code ever gets there. I checked a production build to make sure.
+
+Health and flights are simpler still. They're files the site keeps in Vercel Blob, so `/api/me` reads them the same way `/api/health` and `/api/flights` do.
+
+## When one of them is slow
+
+Ten sources means ten chances for something to be slow. Plex is a server in my house, Spotify sometimes says to wait, and none of that should hold up the rest.
+
+So every source gets four seconds, and a source that fails or runs out of time is just `null`:
+
+```ts
+async function settle<T>(source: () => Promise<T | null>): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), TIMEOUT_MS)
+  })
+  try {
+    return await Promise.race([source(), timeout])
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+```
+
+They all run at the same time, so the whole thing takes about as long as the slowest source, and never much more than four seconds. Usually it's well under two.
+
+The same goes for numbers that aren't there yet. Health is `null` until my phone has sent anything for today, rather than a row of zeros.
+
+## The shape, tested
+
+The route only gathers. Turning what it gathered into the answer is a plain function, `buildMe`, which takes the sources and the time:
+
+```ts
+const me = buildMe(sources, new Date())
+```
+
+That makes it easy to test without asking anyone for anything. The tests check that the profile is there even when every source is missing, that my age goes up on my birthday and not the day before, that London's time has the right offset in winter and summer, and that health stays `null` until there are numbers.
+
+## What it leaves out
+
+Plex's poster. The Now page can't link to the poster on my Plex server without putting the server's token in the page, so the site sends the image itself, inlined as a data URL. That's fine for a card, but it was most of the JSON, so `/api/me` leaves it out. Everything else on the Now page's cards is there, links included.
+
+## Fresh, and for anyone
+
+The answer is cached by Vercel's CDN for 15 seconds, the same as the live cards on the Now page, so however many people ask, Spotify and the others hear from the site a few times a minute at most. When my phone sends new health numbers, or my Mac sends new flights, the cached copy is cleared along with the pages that show them.
+
+It also has `Access-Control-Allow-Origin: *`, so any website can fetch it from the browser. If you want my now playing on your own page, go ahead.
+
+And it's in [`llms.txt`](/llms.txt), so AI tools that read it know it's there.
+
+## What I learnt
+
+- **Separate the work from the response.** A server function that also sets headers is hard to reuse. The work on its own can be called from anywhere.
+- **Keep server code on the server.** `createServerOnlyFn` makes sure a function that's only for the server never reaches the browser.
+- **Give every source a deadline.** One slow service shouldn't make the whole answer slow.
+- **`null` is an answer.** Something that isn't there is better than an error, and better than a zero.
+- **Totals for code, charts for people.** The JSON has the numbers, and the pages have everything else.
