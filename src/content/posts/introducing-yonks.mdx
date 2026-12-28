@@ -1,0 +1,55 @@
+---
+title: Introducing yonks.ryck.dev
+publishedAt: '2026-12-28'
+published: true
+summary: A day counter in your browser. Add the dates that matter, and see how long it's been since each one, or how long until it comes round. No account, no server, and it works offline.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - yonks
+  - pwa
+lang: en
+---
+
+I've made a new little thing: [yonks.ryck.dev](https://yonks.ryck.dev), a day counter for your browser.
+
+[![The yonks share card: "How long since, how long until", with three event cards rising in: 362 days until Christmas, 28 weeks until the summer holiday, and 57 years, 5 months since the Moon landing](/images/introducing-yonks/yonks.gif)](https://yonks.ryck.dev)
+
+You add the dates that matter to you, each with an emoji, a title and a colour, and it tells you how long it's been since each one, or how long until it comes round. Past dates count up, future ones count down.
+
+## Where the idea comes from
+
+The idea, and the name, come from [Yonks](https://yonks.app), the day counter for iPhone and Android by Stefan Grund. I like it a lot, and I wanted it in a browser too, so this is an unofficial web version. Thank you, Stefan, for the inspiration.
+
+## What it does
+
+- **Since and until.** A birthday, an anniversary, the day you quit smoking, your next holiday: past dates count up (← since), future ones count down (until →).
+- **Your units.** Minutes, hours, days, weeks, months or years, or all of them together, like "2 years, 3 months, 5 days". Months and years are counted on the calendar, not as 30 or 365 days.
+- **Every year.** Birthdays and anniversaries can repeat, so they count to the next time round, say which one it is (· 70th) and say "Today" on the day.
+- **Milestones.** Hover over a count, or tap it on a phone, to see it in every other unit, and the next three milestones it reaches and when.
+- **Colours.** Nine built in, or any colour you pick, turned into a gradient that keeps the white text readable.
+- **Suggestions.** Christmas, New Year, Easter, the Moon landing and more, each added in one tap, if you don't know where to start.
+
+## Yours, and only yours
+
+There's no account and no server. Your events are kept in your browser, in `localStorage`, and they never leave it.
+
+That means they don't follow you to another browser on their own. So you can export them to a file and import them somewhere else. You can also share a single event as a link: the event goes in the part of the address after the `#`, which browsers never send to a server, and whoever opens it is offered to add it.
+
+An upcoming event, or one that repeats every year, can go in your calendar too: Add to calendar, in its card's menu, saves it as an `.ics` file.
+
+## An app, if you want one
+
+You can install yonks from your browser, and once you've visited it, it works offline. It's a website, but it can sit on your home screen or in your dock like any other app.
+
+## For the keyboard
+
+Like this site, yonks has two-letter shortcuts: <kbd>N</kbd> then <kbd>E</kbd> for a new event, <kbd>T</kbd> then <kbd>T</kbd> to switch between light and dark, and <kbd>⌘</kbd> <kbd>K</kbd> for a command palette with everything else. Press <kbd>?</kbd> to see them all.
+
+## How it's built
+
+The [colophon](https://yonks.ryck.dev/colophon) has the details, and the mistakes I made along the way. The [changelog](https://yonks.ryck.dev/changelog) has what's changed, day by day, and the code is on [GitHub](https://github.com/ryck/yonks.ryck.dev).
+
+Go and count something: [yonks.ryck.dev](https://yonks.ryck.dev).
