@@ -309,6 +309,11 @@
       );
     }
 
+    /* Headings in the accent colour, like the links */
+    & :where(h1, h2, h3, h4, h5, h6) {
+      color: var(--primary);
+    }
+
     /* Linked photos (old Flickr embeds): centred, and tall ones capped so
        they fit on screen */
     & :where(a:has(> img:only-child)) {
