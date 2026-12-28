@@ -86,7 +86,7 @@ Only the totals, not the charts and lists. Those are big, and the Stats page alr
 
 ## Nothing new to fetch
 
-Every number in it was already on the site. The Now and Stats pages get theirs through [server functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions), one per source, which also tell Vercel's CDN how long to keep the answer:
+Every number in it was already on the site, and where each one comes from is in the [colophon](/blog/colophon-v2026#live-data). The Now and Stats pages get theirs through [server functions](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions), one per source, which also tell Vercel's CDN how long to keep the answer:
 
 ```ts
 export const getListening = createServerFn({ method: "GET" }).handler(
