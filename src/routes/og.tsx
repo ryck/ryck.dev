@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Resvg } from "@resvg/resvg-js"
 import satori from "satori"
-import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?inline"
-import interSemiBold from "@fontsource/inter/files/inter-latin-600-normal.woff?inline"
-import monoMedium from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff?inline"
+import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff2?inline"
+import interSemiBold from "@fontsource/inter/files/inter-latin-600-normal.woff2?inline"
+import monoMedium from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2?inline"
 import { site } from "@/content/site"
 
-// Satori needs raw font bytes (and can't read woff2); Vite inlines these as data URLs
+// Satori needs raw font bytes, woff2 included (vercel/satori#892); Vite inlines
+// these as data URLs
 const fontData = (dataUrl: string) =>
   Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64")
 
