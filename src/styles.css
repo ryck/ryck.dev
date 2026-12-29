@@ -285,6 +285,13 @@
   }
 }
 
+@keyframes nav-more-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
 @keyframes terminal-blink {
   0% {
     opacity: 1;
@@ -480,6 +487,28 @@
 
   :not([data-indicator]) > [data-status="active"] > .nav-underline {
     display: block;
+  }
+
+  /* The header's More menu: below its button, lined up with its right edge.
+     Browsers without anchor positioning keep the first top and right */
+  [data-more] {
+    anchor-name: --nav-more;
+  }
+
+  .nav-more {
+    position-anchor: --nav-more;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    top: calc(var(--header-height, 4rem) + 0.25rem);
+    top: calc(anchor(bottom) + 0.5rem);
+    right: 1.5rem;
+    right: anchor(right);
+    transform-origin: top right;
+  }
+
+  [data-motion="full"] .nav-more:popover-open {
+    animation: nav-more-in 150ms ease-out;
   }
 
   .nav-indicator {

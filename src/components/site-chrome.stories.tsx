@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import { expect, waitFor, within } from "storybook/test"
 import { atPath } from "../../.storybook/router"
 import { LocalTime } from "@/components/local-time"
 import { Logo } from "@/components/logo"
@@ -19,6 +20,39 @@ type Story = StoryObj<typeof meta>
 export const Header: Story = {
   parameters: { layout: "fullscreen", ...atPath("/blog") },
   render: () => <SiteHeader />,
+}
+
+/**
+ * On a phone: the links that don't fit are behind the More button, which is
+ * underlined while the current page is one of them.
+ */
+export const HeaderNarrow: Story = {
+  parameters: { layout: "fullscreen", ...atPath("/now") },
+  render: () => (
+    <div className="w-[360px]">
+      <SiteHeader />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const nav = canvas.getByRole("navigation", { name: "Main" })
+    // The header's own link, not the menu's
+    await expect(nav.querySelector(":scope > a[href='/now']")).not.toBeVisible()
+    await userEvent.click(canvas.getByRole("button", { name: "More pages" }))
+    const menu = await waitFor(() => {
+      const open = nav.querySelector<HTMLElement>(":popover-open")
+      if (!open) throw new Error("The menu didn't open")
+      return open
+    })
+    // Once it has faded in
+    await waitFor(async () => {
+      await expect(
+        within(menu).getByRole("link", { name: "Now" })
+      ).toBeVisible()
+      await expect(
+        within(menu).getByRole("link", { name: "Uses" })
+      ).toBeVisible()
+    })
+  },
 }
 
 /** Social links show from medium screens up. */
