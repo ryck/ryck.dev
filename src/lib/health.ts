@@ -247,23 +247,21 @@ export function parseHealthDays(body: unknown): Array<HealthDay> {
   const dates = new Set(
     data.metrics.flatMap((metric) => metric.data_points.map(pointDay))
   )
-  return (
-    [...dates]
-      .filter((date) => date < today)
-      .toSorted()
-      .map((date) => {
-        const { metrics, sleep } = readDay(data, date)
-        const day: HealthDay = { date }
-        for (const key of historyMetrics) {
-          const value = metrics[key]
-          if (value != null) day[key] = Math.round(value)
-        }
-        if (sleep) day.sleepMinutes = sleep.minutes
-        return day
-      })
-      // Days with nothing kept, like one with only a night's breathing rate
-      .filter((day) => Object.keys(day).length > 1)
-  )
+  return [...dates]
+    .filter((date) => date < today)
+    .toSorted()
+    .map((date) => {
+      const { metrics, sleep } = readDay(data, date)
+      const day: HealthDay = { date }
+      for (const key of historyMetrics) {
+        const value = metrics[key]
+        if (value != null) day[key] = Math.round(value)
+      }
+      if (sleep) day.sleepMinutes = sleep.minutes
+      return day
+    })
+    // Days with nothing kept, like one with only a night's breathing rate
+    .filter((day) => Object.keys(day).length > 1)
 }
 
 function parseNight(night: SleepSummary, metrics: Array<ExportMetric>) {
