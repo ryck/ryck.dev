@@ -78,13 +78,14 @@ function Projects() {
               style={revealStyle(index)}
               className="items-start gap-4 rounded-lg bg-card p-4"
             >
-              <ItemMedia className="hidden md:flex">
+              {/* Top right on phones, beside the name; on the left from md */}
+              <ItemMedia className="order-1 md:order-first">
                 <img
                   src={project.logo}
                   alt=""
                   width={64}
                   height={64}
-                  className="size-16"
+                  className="size-10 md:size-16"
                 />
               </ItemMedia>
               <ItemContent className="min-w-0 gap-2">
@@ -115,7 +116,7 @@ function Projects() {
                   ))}
                 </div>
               </ItemContent>
-              <ItemActions className="basis-full flex-wrap gap-1.5 sm:max-w-72 sm:basis-auto sm:justify-end">
+              <ItemActions className="order-2 basis-full flex-wrap gap-1.5 md:order-none md:max-w-72 md:basis-auto md:justify-end">
                 {project.tags.map((tag) => (
                   <Badge key={tag} variant="secondary">
                     {tag}
