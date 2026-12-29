@@ -56,14 +56,13 @@ Then `now`, the four live cards from the Now page: [Spotify](/blog/spotify-on-my
       "artists": "Carly Rae Jepsen",
       "album": "Emotion (Deluxe)",
       "progressMs": 176938,
-      "durationMs": 251320,
-      "playedAt": null
+      "durationMs": 251320
     }
   }
 }
 ```
 
-`playedAt` is `null` while it's still playing, and the time it was played once it isn't.
+The Now page also shows when each thing was played, watched or read. `/api/me` leaves those times out: it says what, not when.
 
 Last, `stats`: the headline numbers from each section of the Stats page. Today's [health](/blog/apple-health-on-my-website), my [flights](/blog/flighty-stats-on-my-website), books, games, GitHub, and my top artist and track for the last four weeks:
 

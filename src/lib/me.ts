@@ -46,6 +46,18 @@ function localTime(now: Date, timeZone: string) {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset}`
 }
 
+/** When something was played, watched or read: left out of /api/me. */
+const TIMES = ["playedAt", "watchedAt", "readAt", "finishedAt"] as const
+type Times = (typeof TIMES)[number]
+
+/** A now card without its times. */
+function withoutTimes<T extends object>(card: T | null) {
+  if (!card) return null
+  return Object.fromEntries(
+    Object.entries(card).filter(([key]) => !TIMES.includes(key as Times))
+  ) as Omit<T, Times>
+}
+
 /** Plex's poster is the image itself, inlined: too big for a JSON answer. */
 function withoutPoster({ poster: _poster, ...watching }: Watching) {
   return watching
@@ -87,10 +99,12 @@ export function buildMe(sources: MeSources, now: Date) {
       : null,
     languages: languages.map(({ name, level }) => ({ name, level })),
     now: {
-      listening: sources.listening,
-      reading: sources.reading,
-      watching: sources.watching && withoutPoster(sources.watching),
-      playing: sources.playing,
+      listening: withoutTimes(sources.listening),
+      reading: withoutTimes(sources.reading),
+      watching: withoutTimes(
+        sources.watching && withoutPoster(sources.watching)
+      ),
+      playing: withoutTimes(sources.playing),
     },
     stats: {
       // Only once the phone has sent something today

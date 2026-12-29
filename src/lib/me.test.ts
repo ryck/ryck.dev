@@ -99,7 +99,49 @@ describe("buildMe", () => {
     }
     const me = buildMe({ ...nothing, watching }, winter)
     expect(me.now.watching).not.toHaveProperty("poster")
+    expect(me.now.watching).not.toHaveProperty("watchedAt")
     expect(me.now.watching).toMatchObject({ title: watching.title })
+  })
+
+  it("leaves out when things were played, watched or read", () => {
+    const listening = {
+      title: "Run Away With Me",
+      artists: "Carly Rae Jepsen",
+      album: "Emotion",
+      albumArt: null,
+      url: "https://open.spotify.com/track/1",
+      progressMs: 1000,
+      durationMs: 2000,
+      playedAt: "2026-12-29T10:00:00Z",
+    }
+    const reading = {
+      title: "Killing Floor",
+      author: "Lee Child",
+      series: "Jack Reacher #1",
+      cover: null,
+      url: "https://hardcover.app/books/killing-floor",
+      page: 217,
+      pages: 532,
+      progress: 0.4,
+      readAt: "2026-12-13T21:20:48Z",
+      finishedAt: null,
+    }
+    const playing = {
+      title: "Grand Theft Auto VI",
+      details: "PS5 · 87h 22m played",
+      cover: null,
+      url: "https://store.playstation.com/concept/1",
+      playedAt: "2026-12-18T16:06:55Z",
+    }
+    const { now } = buildMe({ ...nothing, listening, reading, playing }, winter)
+    for (const card of [now.listening, now.reading, now.playing]) {
+      for (const time of ["playedAt", "watchedAt", "readAt", "finishedAt"]) {
+        expect(card).not.toHaveProperty(time)
+      }
+    }
+    expect(now.listening).toMatchObject({ title: "Run Away With Me" })
+    expect(now.reading).toMatchObject({ page: 217, pages: 532 })
+    expect(now.playing).toMatchObject({ title: "Grand Theft Auto VI" })
   })
 
   it("keeps only the headline totals from the stats", () => {
