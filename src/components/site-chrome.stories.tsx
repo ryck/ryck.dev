@@ -26,6 +26,9 @@ export const Header: Story = {
  * On a phone: the links that don't fit are behind the More button, which is
  * underlined while the current page is one of them.
  */
+/** Shown on the page: laid out, and with nothing around it hiding it. */
+const isVisible = (element: Element) => element.checkVisibility()
+
 export const HeaderNarrow: Story = {
   parameters: { layout: "fullscreen", ...atPath("/now") },
   render: () => (
@@ -38,11 +41,8 @@ export const HeaderNarrow: Story = {
     // The header's own link, not the menu's
     await expect(nav.querySelector(":scope > a[href='/now']")).not.toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "More pages" }))
-    const menu = await waitFor(() => {
-      const open = nav.querySelector<HTMLElement>(":popover-open")
-      if (!open) throw new Error("The menu didn't open")
-      return open
-    })
+    // It renders inside the nav, so the nav's container query picks its links
+    const menu = nav.querySelector<HTMLElement>("[data-slot=popover-content]")!
     // Once it has faded in
     await waitFor(async () => {
       await expect(
@@ -52,6 +52,16 @@ export const HeaderNarrow: Story = {
         within(menu).getByRole("link", { name: "Uses" })
       ).toBeVisible()
     })
+    // Every link is in the header or in the menu, never both, never neither
+    for (const page of ["/blog", "/stats", "/now", "/uses"]) {
+      const inHeader = nav.querySelector(`:scope > a[href='${page}']`)
+      const inMenu = menu.querySelector(`a[href='${page}']`)
+      await expect(
+        [inHeader, inMenu].filter((link) => link && isVisible(link))
+      ).toHaveLength(1)
+    }
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(menu).not.toBeVisible())
   },
 }
 

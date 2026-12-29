@@ -1,7 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
+import type { RefObject } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { EllipsisIcon } from "lucide-react"
 import { cn } from "cn"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { CommandMenu } from "@/components/command-menu"
 import { Logo } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -45,7 +51,7 @@ const moreButton = "@min-[22.5rem]/nav:hidden"
 
 /** A link that's shown, not one moved into the menu. */
 const isShown = (element: HTMLElement) =>
-  element.offsetWidth > 0 && !element.closest("[popover]")
+  element.offsetWidth > 0 && !element.closest("[data-slot=popover-content]")
 
 /**
  * Moves the nav's shared underline to the current page's link, and keeps it
@@ -106,43 +112,42 @@ function useNavIndicator() {
 
 /**
  * The links there's no room for in the header, behind a "More" button. A
- * native popover of plain links, as site navigation is: they stay in the Tab
- * order, and Escape or a click outside closes it.
+ * popover of plain links, as site navigation is, not a menu: they stay in the
+ * Tab order. It renders inside the nav, not at the end of the page, so the
+ * nav's container query picks which links it lists, and it stays in the page
+ * while closed, so the underline knows when the current page is in it.
  */
-function MoreMenu() {
-  const id = useId()
-  const menu = useRef<HTMLDivElement>(null)
+function MoreMenu({ container }: { container: RefObject<HTMLElement | null> }) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-
-  // A link, or a shortcut like G then N, goes to a new page: close it then
-  useEffect(() => {
-    if (menu.current?.matches(":popover-open")) menu.current.hidePopover()
-    // pathname isn't read, but it's when to close
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- see above
-  }, [pathname])
+  // The page it was opened on: a link, or a shortcut like G then N, goes to
+  // another page, and that closes it
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
 
   return (
-    <>
-      <button
-        type="button"
+    <Popover
+      open={open}
+      onOpenChange={(next) => setOpenOn(next ? pathname : null)}
+    >
+      <PopoverTrigger
         data-more
-        popoverTarget={id}
         aria-label="More pages"
         className={cn(
           // A bigger target than the icon, without taking more room
-          "relative rounded-sm text-muted-foreground transition-colors after:absolute after:-inset-2 after:content-[''] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none",
+          "relative rounded-sm text-muted-foreground transition-colors after:absolute after:-inset-2 after:content-[''] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none data-popup-open:text-foreground",
           moreButton
         )}
       >
         <EllipsisIcon aria-hidden="true" className="size-4" />
-      </button>
-      <div
-        ref={menu}
-        id={id}
-        popover="auto"
-        className="nav-more min-w-32 rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+      </PopoverTrigger>
+      <PopoverContent
+        container={container}
+        keepMounted
+        align="end"
+        sideOffset={8}
+        className="w-auto min-w-32 gap-0 p-1 text-sm"
       >
         <ul className="flex flex-col">
           {navItems.map((item) =>
@@ -158,8 +163,8 @@ function MoreMenu() {
             ) : null
           )}
         </ul>
-      </div>
-    </>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -184,7 +189,8 @@ export function SiteHeader() {
         <nav
           ref={nav}
           aria-label="Main"
-          className="@container/nav relative flex items-center justify-end gap-4 text-sm md:gap-6"
+          // The More menu's portal is a div in here: it takes no room in the row
+          className="@container/nav relative flex items-center justify-end gap-4 text-sm md:gap-6 *:[div]:contents"
         >
           {navItems.map((item) => (
             <Link
@@ -199,7 +205,7 @@ export function SiteHeader() {
               <span aria-hidden="true" className="nav-underline" />
             </Link>
           ))}
-          <MoreMenu />
+          <MoreMenu container={nav} />
           <span aria-hidden="true" className="nav-indicator" />
         </nav>
         <div className="flex gap-1.5">
