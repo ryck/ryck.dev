@@ -8,6 +8,8 @@ export const resume = {
   phone: "+44 7783 979481",
   // Built from this file by scripts/cv.ts (pnpm cv), on every build
   pdfUrl: "/ricardo-gonzalez-cv.pdf",
+  /** The short link to it, a redirect in the links.ryck.dev repo */
+  pdfShort: "https://cv.ryck.dev",
   about: [
     "I'm a Senior Software Engineer who has spent more than 20 years building for the web, with a strong focus on the front end: React, TypeScript and CSS. I care about the quality of what I ship: interfaces that are fast, accessible and easy to use, and that still feel right in the small details, like a well-timed transition, a clear focus state or a helpful empty state.",
     "I use AI tools every day to move faster, but carefully. I treat what they produce as a first draft: I read, test and check every change before it goes anywhere, because I'm the one responsible for the result.",

@@ -74,12 +74,13 @@ export function buildMe(sources: MeSources, now: Date) {
       email: resume.email,
       phone: resume.phone,
       website: site.url,
-      cv: `${site.url}${resume.pdfUrl}`,
+      // The short links where there are some, as on the site
+      cv: resume.pdfShort,
     },
     links: Object.fromEntries(
       socialLinks
         .filter(({ href }) => href.startsWith("https://"))
-        .map(({ label, href }) => [label, href])
+        .map((link) => [link.label, "short" in link ? link.short : link.href])
     ),
     work: current
       ? { role: current.title, company: current.company, since: current.start }

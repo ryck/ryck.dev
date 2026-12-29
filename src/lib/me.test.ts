@@ -31,9 +31,13 @@ describe("buildMe", () => {
       contact: {
         email: "info@ryck.dev",
         website: "https://ryck.dev",
-        cv: "https://ryck.dev/ricardo-gonzalez-cv.pdf",
+        cv: "https://cv.ryck.dev",
       },
-      links: { GitHub: "https://github.com/ryck" },
+      links: {
+        GitHub: "https://github.ryck.dev",
+        X: "https://x.ryck.dev",
+        "Last.fm": "https://lastfm.ryck.dev",
+      },
       now: { listening: null, reading: null, watching: null, playing: null },
       updatedAt: "2026-12-29T18:04:05.000Z",
     })
