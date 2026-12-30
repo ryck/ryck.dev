@@ -85,6 +85,15 @@ export const featuredProjects: Array<Project> = [
     ],
     tags: ["PWA", "TanStack Start", "Offline"],
   },
+  {
+    name: "Jinlabs",
+    description:
+      "My company's landing page. Jinlabs Ltd is a UK-based software consultancy, established in 2012, specialising in front-end engineering and React.",
+    url: "https://jinlabs.dev/",
+    logo: "https://raw.githubusercontent.com/ryck/jinlabs.dev/HEAD/public/logo.svg",
+    links: [{ label: "GitHub", href: "https://github.com/ryck/jinlabs.dev" }],
+    tags: ["Consultancy", "React", "TanStack Start"],
+  },
 ]
 
 export const magicMirrorModules: Array<{ name: string; description: string }> =
