@@ -2,6 +2,8 @@
 const BIRTH = new Date(Date.UTC(1979, 9, 15, 7, 30))
 /** The same day, as a date: what /api/me shares */
 export const BIRTH_DATE = BIRTH.toISOString().slice(0, 10)
+/** Rick's blood type, also shared by /api/me */
+export const BLOOD_TYPE = "A-"
 const DAY = 24 * 60 * 60 * 1000
 const LUNAR_CYCLE_DAYS = 29.5
 const MOON_DRIFT_CM_PER_YEAR = 3.8

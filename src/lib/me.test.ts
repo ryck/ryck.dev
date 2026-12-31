@@ -28,6 +28,7 @@ describe("buildMe", () => {
       location: "London, UK",
       timeZone: "Europe/London",
       birthDate: "1979-10-15",
+      bloodType: "A-",
       contact: {
         email: "info@ryck.dev",
         website: "https://ryck.dev",

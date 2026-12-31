@@ -4,7 +4,7 @@ import type { FlightStats } from "@/lib/flights"
 import type { BookStats, Reading } from "@/lib/hardcover"
 import { hasNumbers } from "@/lib/health"
 import type { HealthToday } from "@/lib/health"
-import { BIRTH_DATE, lifeStats } from "@/lib/life"
+import { BIRTH_DATE, BLOOD_TYPE, lifeStats } from "@/lib/life"
 import type { Watching } from "@/lib/plex"
 import type { Game, GamingStats } from "@/lib/psn"
 import type { Listening, SpotifyStats } from "@/lib/spotify"
@@ -82,6 +82,7 @@ export function buildMe(sources: MeSources, now: Date) {
     localTime: localTime(now, site.timeZone),
     birthDate: BIRTH_DATE,
     age: { years, daysToBirthday },
+    bloodType: BLOOD_TYPE,
     contact: {
       email: resume.email,
       phone: resume.phone,
