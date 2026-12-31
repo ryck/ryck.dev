@@ -21,6 +21,15 @@ describe("siteJsonLd", () => {
       true
     )
   })
+
+  it("points to Jinlabs by the id jinlabs.dev gives it", () => {
+    const [, person] = data(siteJsonLd())["@graph"] as Array<{
+      affiliation?: { "@id": string }
+    }>
+    expect(person?.affiliation?.["@id"]).toBe(
+      "https://jinlabs.dev/#organization"
+    )
+  })
 })
 
 const post = {

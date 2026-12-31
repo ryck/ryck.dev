@@ -52,6 +52,15 @@ export function siteJsonLd() {
         },
         // Profiles elsewhere, so search engines can tie them to this site
         sameAs: profileUrls,
+        // Rick's company, by the id jinlabs.dev gives it, so the two sites'
+        // data join up (it names Rick its founder). Not `worksFor`: that is
+        // the current role on the resume
+        affiliation: {
+          "@type": "Organization",
+          "@id": "https://jinlabs.dev/#organization",
+          name: "Jinlabs",
+          url: "https://jinlabs.dev/",
+        },
       },
     ],
   })
