@@ -27,6 +27,10 @@ Flighty has a Mac app, and like most Mac apps it keeps its data in a [SQLite](ht
 ~/Library/Containers/com.flightyapp.flighty/Data/Documents/MainFlightyDatabase.db
 ```
 
+<Warning title="Not meant for other apps">
+  This is Flighty's own database, not an API. Nothing promises its tables will stay the same, and any update to the app can change them. Open it read-only, as below, and expect to fix the queries now and then.
+</Warning>
+
 I found that thanks to [flighty-mcp](https://github.com/LukasHaas/flighty-mcp), an [MCP](https://modelcontextprotocol.io/) server that lets AI assistants read the same database. Its queries showed me which tables matter: `Flight`, `Airport`, `Airline`, and `UserFlight`, which links flights to people.
 
 I didn't use the MCP server itself, though. It's Python and talks to an assistant over stdio, and the site is deployed on Vercel, which can't see a file on my Mac anyway. What I needed was a script that runs on my Mac, works out the totals and sends them to the site. So I borrowed the queries and wrote it in TypeScript.

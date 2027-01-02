@@ -29,7 +29,9 @@ Sony doesn't have a public API for PlayStation Network. What it has is the API i
 - `getBasicPresence`, for whether I'm online and what I'm playing.
 - `getUserPlayedGames`, for every game I've played, with the time spent in each.
 
-Being unofficial, it can break whenever Sony changes the app. That's the price of there being no proper API, and it's why the card fails quietly: if PSN doesn't answer, the section says so and the rest of the page carries on.
+<Warning title="Unofficial">
+  Being unofficial, it can break whenever Sony changes the app. That's the price of there being no proper API, and it's why the card fails quietly: if PSN doesn't answer, the section says so and the rest of the page carries on.
+</Warning>
 
 ## Signing in with a cookie
 
@@ -39,7 +41,11 @@ The API needs a login, and there's no "make an app, get a key" page like Spotify
 2. In the same browser, open `https://ca.account.sony.com/api/v1/ssocookie`.
 3. Copy the `npsso` value it shows.
 
-That goes in an environment variable, `PSN_NPSSO`, locally and on Vercel. It's your account's login, so it's treated like a password: it never goes in the code, or anywhere a visitor can see it.
+That goes in an environment variable, `PSN_NPSSO`, locally and on Vercel.
+
+<Warning title="It's your login">
+  The NPSSO is your PlayStation account's login, so treat it like a password: never put it in the code, or anywhere a visitor can see it.
+</Warning>
 
 It also runs out, after about two months, or when you log out of playstation.com. Then the card says PlayStation isn't answering, and I get a new one, [with one command](#a-new-one-in-one-command).
 
