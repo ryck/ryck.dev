@@ -1,3 +1,4 @@
+import type { CarStats } from "../src/lib/car"
 import type { FlightStats } from "../src/lib/flights"
 import type { BookStats, Reading, ShelfBook } from "../src/lib/hardcover"
 import type { HealthDay, LatestHealth } from "../src/lib/health"
@@ -326,6 +327,58 @@ export const healthToday: LatestHealth = {
       breathingDisturbances: 3.1,
     },
   },
+}
+
+// A year of made-up driving
+const carMonths = [180, 210, 160, 240, 310, 280, 420, 390, 220, 250, 190, 230]
+export const carStats: CarStats = {
+  vehicle: "Volkswagen",
+  since: "Jan 2026",
+  trips: 214,
+  distanceKm: 3080,
+  drivingHours: 96.4,
+  avgTripKm: 14.4,
+  avgTripMinutes: 27,
+  avgSpeedKmh: 32,
+  topSpeedKmh: 128,
+  maxRpm: 4210,
+  maxCoolantC: 96,
+  months: carMonths.map((value, i) => ({
+    label: new Date(Date.UTC(2026, 1 + i, 15)).toLocaleString("en-GB", {
+      month: "short",
+      year: "2-digit",
+      timeZone: "UTC",
+    }),
+    value,
+  })),
+  weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+    (label, i) => ({ label, value: [28, 31, 26, 30, 35, 38, 26][i] })
+  ),
+  hours: Array.from({ length: 24 }, (_, hour) => ({
+    label: String(hour).padStart(2, "0"),
+    value: [
+      0, 0, 0, 0, 0, 0, 2, 9, 24, 14, 10, 12, 15, 11, 12, 16, 22, 28, 18, 9, 6,
+      4, 1, 1,
+    ][hour],
+  })),
+  speedBands: [
+    { label: "Stopped", value: 1120 },
+    { label: "1–30", value: 1890 },
+    { label: "30–50", value: 1610 },
+    { label: "50–80", value: 740 },
+    { label: "80–110", value: 310 },
+    { label: "110+", value: 110 },
+  ],
+  rpmBands: [
+    { label: "Under 1,000", value: 1810 },
+    { label: "1,000–2,000", value: 2960 },
+    { label: "2,000–3,000", value: 870 },
+    { label: "3,000+", value: 140 },
+  ],
+  warmUpMinutes: 7.5,
+  coldStarts: 96,
+  batteryMinV: 11.6,
+  batteryMaxV: 14.6,
 }
 
 export const flightStats: FlightStats = {

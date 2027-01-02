@@ -1,12 +1,16 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { createFileRoute } from "@tanstack/react-router"
 import { get, list, put } from "@vercel/blob"
+import { parseTrip } from "@/lib/car"
+import { clearCarCache, getTrips, saveTrip } from "@/lib/car-store"
 
 /**
- * Temporary: a catch-all for the OpenOBD iOS app's webhook, to learn what it
- * sends before building the car stats. The latest delivery of each payload
- * shape is kept in private Blob, and GET returns them, both with the bearer
- * token set in the app. To be replaced by the real webhook.
+ * Webhook for the OpenOBD iOS app, with the bearer token set in the app. A
+ * trip is kept as a summary, without its GPS route (lib/car). Its test
+ * message is accepted and dropped. Any other kind of message, like live
+ * values or fault codes, keeps its latest sample, with anything about where
+ * the car is removed, so its format can be learnt later. GET, with the same
+ * token, returns the trips kept and those samples, for `pnpm car:pull`.
  */
 export const Route = createFileRoute("/api/car")({
   server: {
@@ -26,45 +30,26 @@ export const Route = createFileRoute("/api/car")({
           return denied
         }
 
-        const text = await request.text()
-        let body: unknown = text
+        let body: unknown
         try {
-          body = JSON.parse(text)
+          body = await request.json()
         } catch {
-          // Not JSON: kept as text, which is worth knowing too
+          return new Response("Expected a JSON body", { status: 400 })
         }
-        const keys = topLevelKeys(body)
-        const shape = shapeOf(body, keys)
-        const contentType = request.headers.get("content-type") ?? "none"
-        // Keys and sizes only: the values include where the car is
-        console.log(
-          `Car: shape ${shape}, ${contentType}, ${text.length} bytes, ` +
-            `keys ${keys.join(",") || "(none)"}`
-        )
+        const type = typeOf(body)
 
-        // Live values may come every few seconds: one write a minute per shape
-        // keeps inside Blob's free tier
-        const now = Date.now()
-        if (now - (savedAt.get(shape) ?? 0) >= SAVE_EVERY) {
-          savedAt.set(shape, now)
-          // Only these: Vercel's `forwarded` header carries the authorization
-          // header, token and all
-          const headers = Object.fromEntries(
-            [...request.headers].filter(([name]) => KEEP_HEADERS.has(name))
-          )
-          const sample = {
-            receivedAt: new Date(now).toISOString(),
-            method: request.method,
-            contentType,
-            headers,
-            body,
-          }
-          await put(`${PREFIX}${shape}.json`, JSON.stringify(sample), {
-            access: "private",
-            addRandomSuffix: false,
-            allowOverwrite: true,
-            contentType: "application/json",
-          })
+        if (type === "trip") {
+          const trip = parseTrip(body)
+          if (!trip) return new Response("Not a trip", { status: 400 })
+          await saveTrip(trip)
+          await clearCarCache()
+          // Its id only: the trip's times and numbers stay out of the logs
+          console.log(`Car: trip ${trip.id} kept`)
+        } else if (type === "test") {
+          console.log("Car: test message")
+        } else {
+          console.log(`Car: ${type} message, keys ${keysOf(body)}`)
+          await keepSample(type, body)
         }
         // 200, as Home Assistant's webhooks answer: the app is made for those
         return new Response(null, { status: 200 })
@@ -75,23 +60,12 @@ export const Route = createFileRoute("/api/car")({
           console.warn(`Car: GET refused (${denied.status})`)
           return denied
         }
-        const { blobs } = await list({ prefix: PREFIX })
-        const samples = await Promise.all(
-          blobs.map(async ({ pathname }) => {
-            const result = await get(pathname, {
-              access: "private",
-              useCache: false,
-            })
-            if (!result || result.statusCode !== 200) return null
-            return {
-              shape: pathname.slice(PREFIX.length, -".json".length),
-              ...(await new Response(result.stream).json()),
-            }
-          })
+        return Response.json(
+          { trips: await getTrips(), samples: await getSamples() },
+          {
+            headers: { "Cache-Control": "no-store" },
+          }
         )
-        return Response.json(samples.filter(Boolean), {
-          headers: { "Cache-Control": "no-store" },
-        })
       },
     },
   },
@@ -99,35 +73,95 @@ export const Route = createFileRoute("/api/car")({
 
 const PREFIX = "car/capture/"
 const SAVE_EVERY = 60_000
-const KEEP_HEADERS = new Set([
-  "accept",
-  "content-encoding",
-  "content-length",
-  "content-type",
-  "user-agent",
-])
-// Per instance, so a few extra writes when there are several: fine for now
+// Per instance, so a few extra writes when there are several: fine
 const savedAt = new Map<string, number>()
+// Anything that says where the car is or has been
+const LOCATION_KEYS = new Set([
+  "route",
+  "route_gpx",
+  "lat",
+  "lon",
+  "lng",
+  "latitude",
+  "longitude",
+  "location",
+  "gps",
+])
+
+/** The message's type, as a safe file name, like "trip". */
+function typeOf(body: unknown) {
+  const type =
+    body && typeof body === "object" && "type" in body ? body.type : null
+  return typeof type === "string" && /^[a-z0-9_-]{1,32}$/i.test(type)
+    ? type.toLowerCase()
+    : "unknown"
+}
+
+const keysOf = (body: unknown) =>
+  body && typeof body === "object" && !Array.isArray(body)
+    ? Object.keys(body).toSorted().join(",")
+    : "(none)"
+
+/** A copy with every location key removed, at any depth. */
+function withoutLocation(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutLocation)
+  if (!value || typeof value !== "object") return value
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => !LOCATION_KEYS.has(key.toLowerCase()))
+      .map(([key, inner]) => [key, withoutLocation(inner)])
+  )
+}
+
+/**
+ * The latest message of a kind, without location. Live values may come every
+ * few seconds: one write a minute per kind keeps inside Blob's free tier.
+ */
+async function keepSample(type: string, body: unknown) {
+  const now = Date.now()
+  if (now - (savedAt.get(type) ?? 0) < SAVE_EVERY) return
+  savedAt.set(type, now)
+  const sample = {
+    receivedAt: new Date(now).toISOString(),
+    body: withoutLocation(body),
+  }
+  try {
+    await put(`${PREFIX}${type}.json`, JSON.stringify(sample), {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+    })
+  } catch (error) {
+    // A lost sample is no reason to make the app send it again
+    console.error(`Car: couldn't keep the ${type} sample`, error)
+  }
+}
+
+/** The samples kept; none in dev without a Blob store. */
+async function getSamples() {
+  try {
+    const { blobs } = await list({ prefix: PREFIX })
+    const samples = await Promise.all(
+      blobs.map(async ({ pathname }) => {
+        const result = await get(pathname, {
+          access: "private",
+          useCache: false,
+        })
+        if (!result || result.statusCode !== 200) return null
+        return await new Response(result.stream).json()
+      })
+    )
+    return samples.filter(Boolean)
+  } catch (error) {
+    console.warn("Car: couldn't list the samples", error)
+    return []
+  }
+}
 
 /** The header's scheme, if it's a known one: never the rest, which is secret. */
 const scheme = (auth: string) =>
   /^(Bearer|Basic) /i.test(auth) ? auth.split(" ")[0] : "none"
-
-const topLevelKeys = (body: unknown) =>
-  body && typeof body === "object" && !Array.isArray(body)
-    ? Object.keys(body).toSorted()
-    : []
-
-/** The same 8 characters for every payload with the same keys and type. */
-function shapeOf(body: unknown, keys: Array<string>) {
-  const record = (keys.length ? body : {}) as Record<string, unknown>
-  const kind = record.type ?? record.event ?? ""
-  const base = Array.isArray(body) ? "array" : keys.join(",") || typeof body
-  return createHash("sha256")
-    .update(`${String(kind)}|${base}`)
-    .digest("hex")
-    .slice(0, 8)
-}
 
 // Hashed first so both sides have the same length, as timingSafeEqual needs
 const digest = (value: string) => createHash("sha256").update(value).digest()

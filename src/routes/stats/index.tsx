@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import {
   CalendarsIcon,
+  CarIcon,
   BookMarkedIcon,
   BriefcaseIcon,
   BuildingIcon,
@@ -105,6 +106,8 @@ import { getFlightStats } from "@/lib/flights"
 import { getBookStats } from "@/lib/hardcover"
 import type { BookStats } from "@/lib/hardcover"
 import type { FlightStats } from "@/lib/flights"
+import { getCarStats } from "@/lib/car"
+import type { CarStats } from "@/lib/car"
 import { getHealthStats, hasNumbers, healthDayCommand } from "@/lib/health"
 import type { LatestHealth } from "@/lib/health"
 import { lifeStats, secondsAlive } from "@/lib/life"
@@ -122,12 +125,12 @@ import { SPOTIFY_RANGES, getSpotifyStats } from "@/lib/spotify"
 import type { SpotifyRange, SpotifyStats } from "@/lib/spotify"
 
 const description =
-  "A few numbers about me: age, career, health, blog, GitHub, npm, music, books, games, flights and my trip through space."
+  "A few numbers about me: age, career, health, blog, GitHub, npm, music, books, games, flights, the car and my trip through space."
 
 export const Route = createFileRoute("/stats/")({
   // Computed in the loader so server and client show the same numbers
   loader: async () => {
-    const [github, spotify, npm, health, flights, gaming, books] =
+    const [github, spotify, npm, health, flights, gaming, books, car] =
       await Promise.all([
         getGitHubStats(),
         getSpotifyStats(),
@@ -136,6 +139,7 @@ export const Route = createFileRoute("/stats/")({
         getFlightStats(),
         getGamingStats(),
         getBookStats(),
+        getCarStats(),
       ])
     const now = new Date()
     return {
@@ -149,6 +153,7 @@ export const Route = createFileRoute("/stats/")({
       flights,
       gaming,
       books,
+      car,
     }
   },
   head: () => ({
@@ -902,6 +907,46 @@ function Flights({ stats }: { stats: FlightStats }) {
   )
 }
 
+function Car({ stats }: { stats: CarStats }) {
+  return (
+    <TerminalSection
+      label="Car"
+      command="obd trips"
+      to="/stats/car"
+      className="pt-12"
+    >
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat index={0} label="Trips" icon={CarIcon} value={stats.trips} />
+        <Stat
+          index={1}
+          label="Distance"
+          icon={RouteIcon}
+          value={stats.distanceKm}
+          // Tenths only while they matter
+          format={{ maximumFractionDigits: stats.distanceKm < 100 ? 1 : 0 }}
+          unit="km"
+        />
+        <Stat
+          index={2}
+          label="Behind the wheel"
+          icon={TimerIcon}
+          value={stats.drivingHours}
+          format={{ maximumFractionDigits: 1 }}
+          unit="h"
+        />
+        <Stat
+          index={3}
+          label="Average trip"
+          icon={RulerIcon}
+          value={stats.avgTripKm}
+          format={{ maximumFractionDigits: 1 }}
+          unit="km"
+        />
+      </div>
+    </TerminalSection>
+  )
+}
+
 function BirthdayBadge({ daysLeft }: { daysLeft: number }) {
   const label =
     daysLeft === 0
@@ -937,6 +982,7 @@ function Stats() {
     flights,
     gaming,
     books,
+    car,
   } = Route.useLoaderData()
   const showHealth = health !== null && hasNumbers(health)
   // The sections in the order they show, leaving out the ones with no data
@@ -954,11 +1000,12 @@ function Stats() {
         books && books.read > 0 && "Books",
         gaming && gaming.games > 0 && "Games",
         flights && flights.flights > 0 && "Flights",
+        car && "Car",
         "Space",
       ]
         .filter((title): title is string => Boolean(title))
         .map((title) => ({ id: slug(title), title })),
-    [showHealth, npm, spotify, books, gaming, flights]
+    [showHealth, npm, spotify, books, gaming, flights, car]
   )
   const contents = usePageContents(sections)
 
@@ -1257,6 +1304,8 @@ function Stats() {
         {gaming && gaming.games > 0 && <Gaming stats={gaming} />}
 
         {flights && flights.flights > 0 && <Flights stats={flights} />}
+
+        {car && <Car stats={car} />}
 
         <TerminalSection label="Space" command="cat ~/space" className="pt-12">
           <div className="grid gap-3 sm:grid-cols-3">

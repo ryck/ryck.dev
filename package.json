@@ -12,6 +12,7 @@
     "dev": "portless run --name ryck vite dev --host",
     "generate-routes": "tsr generate",
     "health:pull": "node --env-file-if-exists=.env.local scripts/health-pull.ts",
+    "car:pull": "node --env-file-if-exists=.env.local scripts/car-pull.ts",
     "build": "node scripts/cv.ts && vite build",
     "cv": "node scripts/cv.ts",
     "preview": "vite preview",

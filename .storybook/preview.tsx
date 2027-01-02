@@ -3,6 +3,7 @@ import { mswLoader } from "msw-storybook-addon/csf3"
 import { mocked } from "storybook/test"
 import {
   bookStats,
+  carStats,
   flightStats,
   game,
   gamingStats,
@@ -21,6 +22,7 @@ import {
 import { pageError, storyRouter } from "./router"
 // oxlint-disable-next-line import/no-unassigned-import -- the site's styles
 import "../src/styles.css"
+import { getCarStats } from "../src/lib/car"
 import { getFlightStats } from "../src/lib/flights"
 import { getBookStats, getReading } from "../src/lib/hardcover"
 import { getHealthHistory, getHealthStats } from "../src/lib/health"
@@ -83,6 +85,7 @@ const preview: Preview = {
     mocked(getHealthStats).mockResolvedValue(healthToday)
     mocked(getHealthHistory).mockResolvedValue(healthHistory)
     mocked(getFlightStats).mockResolvedValue(flightStats)
+    mocked(getCarStats).mockResolvedValue(carStats)
     mocked(getBookStats).mockResolvedValue(bookStats)
     pageError.current = undefined
   },

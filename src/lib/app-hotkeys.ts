@@ -70,6 +70,10 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["S", "H"],
     meta: { name: "Health", group: "Stats" },
   },
+  "stats.car": {
+    hotkey: ["S", "C"],
+    meta: { name: "Car", group: "Stats" },
+  },
   // Only while reading a post. Not the arrow keys: they're part of the Konami code
   "post.older": {
     hotkey: "J",

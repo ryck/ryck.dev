@@ -30,6 +30,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as BlogRandomRouteImport } from './routes/blog/random'
 import { Route as StatsIndexRouteImport } from './routes/stats/index'
 import { Route as StatsBooksRouteImport } from './routes/stats/books'
+import { Route as StatsCarRouteImport } from './routes/stats/car'
 import { Route as StatsFlightsRouteImport } from './routes/stats/flights'
 import { Route as StatsGamesRouteImport } from './routes/stats/games'
 import { Route as StatsHealthRouteImport } from './routes/stats/health'
@@ -144,6 +145,11 @@ const StatsBooksRoute = StatsBooksRouteImport.update({
   path: '/stats/books',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsCarRoute = StatsCarRouteImport.update({
+  id: '/stats/car',
+  path: '/stats/car',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatsFlightsRoute = StatsFlightsRouteImport.update({
   id: '/stats/flights',
   path: '/stats/flights',
@@ -205,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
   '/stats/books': typeof StatsBooksRoute
+  '/stats/car': typeof StatsCarRoute
   '/stats/flights': typeof StatsFlightsRoute
   '/stats/games': typeof StatsGamesRoute
   '/stats/health': typeof StatsHealthRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
   '/stats/books': typeof StatsBooksRoute
+  '/stats/car': typeof StatsCarRoute
   '/stats/flights': typeof StatsFlightsRoute
   '/stats/games': typeof StatsGamesRoute
   '/stats/health': typeof StatsHealthRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/random': typeof BlogRandomRoute
   '/stats/books': typeof StatsBooksRoute
+  '/stats/car': typeof StatsCarRoute
   '/stats/flights': typeof StatsFlightsRoute
   '/stats/games': typeof StatsGamesRoute
   '/stats/health': typeof StatsHealthRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/random'
     | '/stats/books'
+    | '/stats/car'
     | '/stats/flights'
     | '/stats/games'
     | '/stats/health'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/random'
     | '/stats/books'
+    | '/stats/car'
     | '/stats/flights'
     | '/stats/games'
     | '/stats/health'
@@ -363,6 +374,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/random'
     | '/stats/books'
+    | '/stats/car'
     | '/stats/flights'
     | '/stats/games'
     | '/stats/health'
@@ -395,6 +407,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   BlogRandomRoute: typeof BlogRandomRoute
   StatsBooksRoute: typeof StatsBooksRoute
+  StatsCarRoute: typeof StatsCarRoute
   StatsFlightsRoute: typeof StatsFlightsRoute
   StatsGamesRoute: typeof StatsGamesRoute
   StatsHealthRoute: typeof StatsHealthRoute
@@ -556,6 +569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsBooksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats/car': {
+      id: '/stats/car'
+      path: '/stats/car'
+      fullPath: '/stats/car'
+      preLoaderRoute: typeof StatsCarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stats/flights': {
       id: '/stats/flights'
       path: '/stats/flights'
@@ -635,6 +655,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   BlogRandomRoute: BlogRandomRoute,
   StatsBooksRoute: StatsBooksRoute,
+  StatsCarRoute: StatsCarRoute,
   StatsFlightsRoute: StatsFlightsRoute,
   StatsGamesRoute: StatsGamesRoute,
   StatsHealthRoute: StatsHealthRoute,

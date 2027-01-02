@@ -2,6 +2,7 @@ import {
   AudioLinesIcon,
   BookOpenTextIcon,
   BriefcaseIcon,
+  CarIcon,
   ChartColumnIcon,
   FolderIcon,
   Gamepad2Icon,
@@ -72,6 +73,7 @@ export const statsPages = [
     icon: HeartPulseIcon,
     hotkey: "stats.health",
   },
+  { to: "/stats/car", label: "Car", icon: CarIcon, hotkey: "stats.car" },
 ] as const satisfies ReadonlyArray<{
   to: string
   label: string
