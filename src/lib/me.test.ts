@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { CarStats } from "@/lib/car"
 import type { FlightStats } from "@/lib/flights"
 import type { HealthToday } from "@/lib/health"
 import { buildMe } from "@/lib/me"
@@ -12,6 +13,7 @@ const nothing: MeSources = {
   playing: null,
   health: null,
   flights: null,
+  car: null,
   books: null,
   games: null,
   github: null,
@@ -165,7 +167,15 @@ describe("buildMe", () => {
       },
       recent: null,
     } as unknown as SpotifyStats
-    const { stats } = buildMe({ ...nothing, flights, music }, winter)
+    const car = {
+      vehicle: "Volkswagen",
+      since: "Jan 2027",
+      trips: 2,
+      distanceKm: 10.1,
+      drivingHours: 0.6,
+      hours: [{ label: "14", value: 1 }],
+    } as unknown as CarStats
+    const { stats } = buildMe({ ...nothing, flights, car, music }, winter)
     expect(stats.flights).toEqual({
       flights: 120,
       distanceKm: 250_000,
@@ -173,6 +183,13 @@ describe("buildMe", () => {
       airports: 40,
       countries: 18,
       since: 2004,
+    })
+    expect(stats.car).toEqual({
+      vehicle: "Volkswagen Tiguan R-Line (2024)",
+      trips: 2,
+      distanceKm: 10.1,
+      drivingHours: 0.6,
+      since: "Jan 2027",
     })
     expect(stats.music).toEqual({
       topArtist: { name: "Radiohead", url: "https://x", image: null },

@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { carStats } from "@/lib/car"
+import { getTrips, tagCarResponse } from "@/lib/car-store"
 import { getFlights, tagFlightsResponse } from "@/lib/flights-store"
 import { fetchBookStats, fetchReading } from "@/lib/hardcover"
 import { getCurrentToday, tagHealthResponse } from "@/lib/health-store"
@@ -37,8 +39,12 @@ export const Route = createFileRoute("/api/me")({
   server: {
     handlers: {
       GET: async () => {
-        // Cleared with the health and flights pages when new numbers arrive
-        await Promise.all([tagHealthResponse(), tagFlightsResponse()])
+        // Cleared with the health, flights and car pages when new numbers arrive
+        await Promise.all([
+          tagHealthResponse(),
+          tagFlightsResponse(),
+          tagCarResponse(),
+        ])
 
         const [
           listening,
@@ -47,6 +53,7 @@ export const Route = createFileRoute("/api/me")({
           playing,
           health,
           flights,
+          car,
           books,
           games,
           github,
@@ -58,6 +65,7 @@ export const Route = createFileRoute("/api/me")({
           settle(() => fetchGaming()),
           settle(() => getCurrentToday()),
           settle(() => getFlights()),
+          settle(async () => carStats(await getTrips(), new Date())),
           settle(() => fetchBookStats()),
           settle(() => fetchGamingStats()),
           settle(() => fetchGitHubStats()),
@@ -70,6 +78,7 @@ export const Route = createFileRoute("/api/me")({
           playing,
           health,
           flights,
+          car,
           books,
           games,
           github,

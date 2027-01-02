@@ -1,5 +1,7 @@
+import { car } from "@/content/car"
 import { experience, languages, resume } from "@/content/resume"
 import { site, socialLinks } from "@/content/site"
+import type { CarStats } from "@/lib/car"
 import type { FlightStats } from "@/lib/flights"
 import type { BookStats, Reading } from "@/lib/hardcover"
 import { hasNumbers } from "@/lib/health"
@@ -18,6 +20,7 @@ export type MeSources = {
   playing: Game | null
   health: HealthToday | null
   flights: FlightStats | null
+  car: CarStats | null
   books: BookStats | null
   games: GamingStats | null
   github: GitHubStats | null
@@ -120,6 +123,14 @@ export function buildMe(sources: MeSources, now: Date) {
         airports: sources.flights.airports,
         countries: sources.flights.countries,
         since: sources.flights.since,
+      },
+      // Totals only, as on /stats/car: no trip's times, and never a route
+      car: sources.car && {
+        vehicle: `${car.name} (${car.year})`,
+        trips: sources.car.trips,
+        distanceKm: sources.car.distanceKm,
+        drivingHours: sources.car.drivingHours,
+        since: sources.car.since,
       },
       books: sources.books && {
         read: sources.books.read,
