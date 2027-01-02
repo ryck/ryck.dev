@@ -24,6 +24,8 @@ import { Stat } from "@/components/stat-cards"
 import { TerminalSection, slug } from "@/components/terminal"
 import { Unavailable } from "@/components/unavailable"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
+import { car } from "@/content/car"
 import { site } from "@/content/site"
 import { getCarStats } from "@/lib/car"
 import type { CarStats } from "@/lib/car"
@@ -57,6 +59,34 @@ const kilometres = (km: number) => `${grouped.format(km)} km`
 const minutes = (value: number) => `${grouped.format(value)} min`
 // Every third hour, so a day's labels fit on a phone
 const hourTick = (hour: string) => (Number(hour) % 3 === 0 ? hour : "")
+
+function TheCar() {
+  return (
+    <TerminalSection label="The car" command="obd info" className="pt-12">
+      <Card data-reveal className="gap-4 px-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h3 className="text-lg font-semibold">{car.name}</h3>
+          <Badge>{car.year}</Badge>
+          <Badge variant="outline">{car.colour}</Badge>
+          <span className="basis-full text-sm text-muted-foreground">
+            {car.engine}
+          </span>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm md:grid-cols-5">
+          {car.specs.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="flex flex-col gap-0.5">
+              <dt className="flex items-center gap-1.5 text-muted-foreground">
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                {label}
+              </dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+    </TerminalSection>
+  )
+}
 
 function Overview({ stats }: { stats: CarStats }) {
   return (
@@ -258,9 +288,10 @@ function Car() {
   const { stats } = Route.useLoaderData()
   const sections = useMemo(
     () =>
-      (stats ? ["Overview", "When", "How I drive", "Engine"] : []).map(
-        (title) => ({ id: slug(title), title })
-      ),
+      (stats
+        ? ["The car", "Overview", "When", "How I drive", "Engine"]
+        : ["The car"]
+      ).map((title) => ({ id: slug(title), title })),
     [stats]
   )
   const contents = usePageContents(sections)
@@ -270,25 +301,26 @@ function Car() {
       <section className="flex flex-col gap-3 pt-18 pb-4">
         <h1 className="text-4xl font-semibold tracking-tight">Car</h1>
         <p className="text-base text-muted-foreground">
-          How I drive{stats ? ` my ${stats.vehicle}` : ""}, from its own
+          How I drive my {car.name.replace("Volkswagen ", "")}, from its own
           computer, read by the OpenOBD app at the end of each trip. Totals
           only: no routes, and no times for any one trip.
         </p>
       </section>
 
-      {stats ? (
-        <>
-          <PageContentsBar {...contents} />
-          <PageContentsBody {...contents}>
+      <PageContentsBar {...contents} />
+      <PageContentsBody {...contents}>
+        <TheCar />
+        {stats ? (
+          <>
             <Overview stats={stats} />
             <When stats={stats} />
             <Driving stats={stats} />
             <Engine stats={stats} />
-          </PageContentsBody>
-        </>
-      ) : (
-        <Unavailable source="OpenOBD" className="py-16" />
-      )}
+          </>
+        ) : (
+          <Unavailable source="OpenOBD" className="py-16" />
+        )}
+      </PageContentsBody>
     </main>
   )
 }
