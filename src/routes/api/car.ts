@@ -14,7 +14,15 @@ export const Route = createFileRoute("/api/car")({
       POST: async ({ request }) => {
         const denied = checkToken(request)
         if (denied) {
-          console.warn(`Car: delivery refused (${denied.status})`)
+          // The header's form, never its value: the right one is "Bearer "
+          // and 64 hex characters, 71 in all
+          const auth = request.headers.get("authorization")
+          console.warn(
+            `Car: delivery refused (${denied.status}), authorization ` +
+              (auth
+                ? `${auth.split(" ").length} words, starts "${auth.split(" ")[0]}", ${auth.length} chars`
+                : "missing")
+          )
           return denied
         }
 
