@@ -12,3 +12,11 @@ Before editing files for a substantial task:
 - Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
 
 <!-- intent-skills:end -->
+
+## Writing posts
+
+When writing or editing a post in `src/content/posts/`:
+
+- Give it 3–6 `tags` covering what someone would search for: product and service names (`flighty`, `spotify`) and the technique (`api`, `sqlite`).
+- Tags are lowercase kebab-case. Reuse an existing tag before making a new one: `grep -h -A8 '^tags:' src/content/posts/*.mdx`.
+- Put the main search phrase, such as "Flighty API", in the title or the `summary`. Search engines rank on those, not on tags.
