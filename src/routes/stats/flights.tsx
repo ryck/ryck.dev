@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import {
   AlarmClockIcon,
   CalendarDaysIcon,
@@ -44,8 +44,19 @@ import { shareMeta } from "@/lib/og"
 const description =
   "Every flight I've taken, from Flighty: distance, time in the air, when I fly, the planes, delays, and my top routes, airlines and airports."
 
+type FlightsSearch = { year?: number }
+
 export const Route = createFileRoute("/stats/flights")({
-  loader: async () => ({ stats: await getFlightStats() }),
+  // ?year=2026 picks the passport's year; without it, the current year
+  validateSearch: (search: Record<string, unknown>): FlightsSearch => ({
+    year: Number.isInteger(Number(search.year))
+      ? Number(search.year)
+      : undefined,
+  }),
+  loader: async () => ({
+    stats: await getFlightStats(),
+    thisYear: new Date().getFullYear(),
+  }),
   head: () => ({
     meta: [
       ...shareMeta({
@@ -474,7 +485,9 @@ function TopTens({
 }
 
 function Flights() {
-  const { stats } = Route.useLoaderData()
+  const { stats, thisYear } = Route.useLoaderData()
+  const { year = thisYear } = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
   const details = stats?.details
   const sections = useMemo(
     () =>
@@ -512,6 +525,14 @@ function Flights() {
               passport={details.passport}
               airportLocations={stats.airportLocations}
               countries={stats.countryVisits}
+              selected={String(year)}
+              onSelect={(next) =>
+                navigate({
+                  search: { year: Number(next) },
+                  replace: true,
+                  resetScroll: false,
+                })
+              }
             />
             <Overview stats={stats} details={details} />
             <RouteMap stats={stats} />

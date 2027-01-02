@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { Flag } from "@/components/flags/flag"
 import { FlightMap } from "@/components/flight-map"
 import { MeterList, Stat } from "@/components/stat-cards"
@@ -175,8 +175,13 @@ export function FlightPassport({
   passport,
   airportLocations,
   countries,
+  selected,
+  onSelect,
 }: {
   passport: Array<PassportYear>
+  /** The year to show, falling back to the newest with flights */
+  selected: string
+  onSelect: (year: string) => void
   airportLocations: FlightStats["airportLocations"]
   /** For the countries' names in the airports' tooltips */
   countries: FlightStats["countryVisits"]
@@ -192,7 +197,6 @@ export function FlightPassport({
   }, [airportLocations, countries])
   // Only years with flights, newest first
   const years = passport.filter(({ flights }) => flights > 0).toReversed()
-  const [selected, setSelected] = useState(years[0]?.year)
   const year = years.find((each) => each.year === selected) ?? years[0]
   if (!year) return null
   const around = {
@@ -212,7 +216,7 @@ export function FlightPassport({
       action={
         <Select
           value={year.year}
-          onValueChange={(value) => value && setSelected(value)}
+          onValueChange={(value) => value && onSelect(value)}
         >
           <SelectTrigger aria-label="Year">
             <SelectValue />
