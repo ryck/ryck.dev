@@ -19,7 +19,6 @@ import {
   PageContentsBody,
   usePageContents,
 } from "@/components/page-contents"
-import { PostHero } from "@/components/post-hero"
 import { TerminalSection } from "@/components/terminal"
 import {
   Alert,
@@ -245,11 +244,6 @@ function Post() {
                 />
               </span>
             </div>
-            <PostHero
-              title={post.title}
-              url={`${site.url}/blog/${post.slug}`}
-              className="mt-4"
-            />
           </header>
           {/* The contents bar, where it shows, is the divider instead */}
           <Separator
