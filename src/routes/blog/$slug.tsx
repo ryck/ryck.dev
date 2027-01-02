@@ -11,6 +11,7 @@ import { ChevronDownIcon, HistoryIcon, ShuffleIcon } from "lucide-react"
 import type { MDXContent } from "mdx/types"
 import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
+import { PostHero } from "@/components/post-hero"
 import { PostList } from "@/components/post-list"
 import { ShareMenu } from "@/components/share-menu"
 import {
@@ -246,6 +247,7 @@ function Post() {
                 />
               </span>
             </div>
+            <PostHero post={post} className="mt-4" />
           </header>
           {/* The contents bar, where it shows, is the divider instead */}
           <Separator

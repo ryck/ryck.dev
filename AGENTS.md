@@ -20,3 +20,4 @@ When writing or editing a post in `src/content/posts/`:
 - Give it 3–6 `tags` covering what someone would search for: product and service names (`flighty`, `spotify`) and the technique (`api`, `sqlite`).
 - Tags are lowercase kebab-case. Reuse an existing tag before making a new one: `grep -h -A8 '^tags:' src/content/posts/*.mdx`.
 - Put the main search phrase, such as "Flighty API", in the title or the `summary`. Search engines rank on those, not on tags.
+- The hero icon comes from the tags through the map in `src/lib/post-icon.ts`. When the post's subject would get the wrong icon, or only the fallback newspaper, set `icon:` in the frontmatter to one of the names in `postIcons` there, adding the Lucide icon to that list if it's missing.

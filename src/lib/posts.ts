@@ -19,6 +19,8 @@ type Frontmatter = {
   bluesky?: string
   /** Name of the series it's part of; parts go in date order */
   series?: string
+  /** A Lucide icon for the hero, by name (lib/post-icon); from its topics without one */
+  icon?: string
   published?: boolean
   readingTime: number
   wordCount: number
@@ -36,6 +38,7 @@ export type PostMeta = {
   summary?: string
   bluesky?: string
   series?: string
+  icon?: string
   readingTime: number
   wordCount: number
   /** Its h2s and h3s, for a table of contents */
@@ -80,6 +83,7 @@ const allPosts = Object.entries(frontmatters)
     summary: frontmatter.summary,
     bluesky: frontmatter.bluesky,
     series: frontmatter.series,
+    icon: frontmatter.icon,
     readingTime: frontmatter.readingTime,
     wordCount: frontmatter.wordCount,
     headings: frontmatter.headings,
