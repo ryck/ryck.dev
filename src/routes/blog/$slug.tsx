@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react"
+import { Suspense, lazy, useEffect, useId, useRef, useState } from "react"
 import {
   Link,
   createFileRoute,
@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-router"
 import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys"
 import { cn } from "cn"
-import { HistoryIcon, ShuffleIcon } from "lucide-react"
+import { ChevronDownIcon, HistoryIcon, ShuffleIcon } from "lucide-react"
 import type { MDXContent } from "mdx/types"
 import { BlueskyComments } from "@/components/bluesky-comments"
 import { mdxComponents } from "@/components/mdx/mdx-components"
@@ -27,11 +27,13 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import {
   Card,
   CardAction,
   CardContent,
+  CardFooter,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -341,7 +343,14 @@ function Post() {
   )
 }
 
-/** The series the post is part of: its name, and every part, this one marked. */
+// Longer series show only the parts around this one until expanded
+const SERIES_SHOWN = 3
+
+/**
+ * The series the post is part of: its name, and its parts, this one marked.
+ * A long series shows the parts either side of this one, and the rest on
+ * request.
+ */
 function PostSeries({
   name,
   parts,
@@ -352,6 +361,18 @@ function PostSeries({
   index: number
 }) {
   const position = `Part ${index + 1} of ${parts.length} in a series`
+  const [expanded, setExpanded] = useState(false)
+  const listId = useId()
+  const long = parts.length > SERIES_SHOWN + 1
+  // The one before and the one after, or the first or last three at the ends
+  const first = Math.min(
+    Math.max(index - 1, 0),
+    Math.max(parts.length - SERIES_SHOWN, 0)
+  )
+  const shown = (partIndex: number) =>
+    !long ||
+    expanded ||
+    (partIndex >= first && partIndex < first + SERIES_SHOWN)
   return (
     <nav aria-label="Series" lang="en" className="mt-8 mb-4">
       <Card size="sm">
@@ -373,11 +394,23 @@ function PostSeries({
           </CardAction>
         </CardHeader>
         <CardContent>
-          <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm marker:font-mono marker:text-muted-foreground">
+          {/* The numbers are drawn, not markers, so they line up inside the
+              card and stay right when some parts are hidden */}
+          <ol id={listId} className="flex flex-col gap-1 text-sm">
             {parts.map((part, partIndex) => (
-              <li key={part.slug} lang={part.lang}>
-                {/* Inside the item, so the list keeps its numbers */}
-                <div className="flex items-baseline justify-between gap-3">
+              <li
+                key={part.slug}
+                lang={part.lang}
+                hidden={!shown(partIndex)}
+                className="flex items-baseline gap-2"
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-[3ch] shrink-0 text-end font-mono text-xs text-muted-foreground"
+                >
+                  {partIndex + 1}.
+                </span>
+                <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
                   {partIndex === index ? (
                     <span aria-current="page" className="font-medium">
                       {part.title}
@@ -405,6 +438,24 @@ function PostSeries({
             ))}
           </ol>
         </CardContent>
+        {long && (
+          <CardFooter className="justify-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() => setExpanded((open) => !open)}
+              className="text-muted-foreground"
+            >
+              {expanded ? "Show fewer" : `Show all ${parts.length} parts`}
+              <ChevronDownIcon
+                aria-hidden="true"
+                className={cn("transition-transform", expanded && "rotate-180")}
+              />
+            </Button>
+          </CardFooter>
+        )}
       </Card>
     </nav>
   )

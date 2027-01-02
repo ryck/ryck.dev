@@ -309,6 +309,16 @@
       );
     }
 
+    /* Links in tables: Typeset leaves components alone, and the tables are
+       shadcn's, so they'd be coloured but not underlined */
+    & :where([data-slot="table"] a) {
+      font-weight: 500;
+      text-decoration-line: underline;
+    }
+    & :where([data-slot="table"] a:hover) {
+      text-decoration-color: var(--primary);
+    }
+
     /* Headings in the accent colour, like the links */
     & :where(h1, h2, h3, h4, h5, h6) {
       color: var(--primary);
