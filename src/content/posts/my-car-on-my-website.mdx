@@ -1,0 +1,206 @@
+---
+title: My car on my website
+publishedAt: '2027-01-02'
+published: true
+summary: How my car's trips get from a Carista EVO adapter and the OpenOBD app to a Car page on this site, what OpenOBD's webhook sends (documented, since nobody else has), and how the route never gets stored.
+categories:
+  - Internet
+  - Personal
+tags:
+  - web
+  - openobd
+  - obd2
+  - webhook
+  - api
+lang: en
+series: Building a website in 2026
+---
+
+The [Stats](/stats) page has a Car section now, and the car has [a page of its own](/stats/car): how many trips, how far, how long behind the wheel, when I drive, how fast, how hard the engine works, and how long it takes to warm up. It's all read from the car's own computer by [OpenOBD](https://apps.apple.com/app/id6780283561), an iPhone app.
+
+It works like the [Apple Health](/blog/apple-health-on-my-website) and [Flighty](/blog/flighty-stats-on-my-website) numbers: an app sends a token-protected POST, the site keeps a small summary in private [Vercel Blob](https://vercel.com/docs/vercel-blob), and a cache tag is cleared. What's different is that the app's webhook isn't documented anywhere, so most of this post is what it sends, worked out by catching it.
+
+## The chain
+
+Every car sold since the early 2000s has an [OBD-II](https://en.wikipedia.org/wiki/On-board_diagnostics) port, usually under the steering wheel. It's there for mechanics, but anything that speaks its language can ask the car for its speed, engine speed, coolant temperature, battery voltage and fault codes.
+
+- **The adapter:** a [Carista EVO](https://caristaapp.com/), which plugs into that port and talks to the phone over Bluetooth. OpenOBD only promises to work with "any ELM327 OBD2 adapter", and doesn't name Carista's, but the two work together.
+- **The app:** [OpenOBD](https://apps.apple.com/app/id6780283561), a small iPhone app by Osman Cengeri. It shows live gauges, reads fault codes, and records each trip on its own, in the background.
+- **The webhook:** OpenOBD can send what it records to "a webhook address". It's meant for [Home Assistant](https://www.home-assistant.io/), but any address that answers will do.
+- **The site:** [`/api/car`](https://github.com/ryck/new.ryck.dev/blob/main/src/routes/api/car.ts) keeps each trip as a summary, and the pages add them up.
+
+## What the webhook sends
+
+The app's settings have a field for the address and one for an `Authorization` header, and that's all. Its [privacy policy](https://vs-57.github.io/openobd-legal/privacy.html) says what goes out: live values while it's connected, a summary when a trip ends, the fault codes when they change, and the vehicle's name, but never the VIN. The GPS route only goes if you turn on "Trip route". Nothing says what any of it looks like.
+
+So the first version of `/api/car` was a catch-all. It checked the token, logged each message's keys and size (never its values, in case they said where the car was), and kept the latest message of each kind in private Blob, so I could read them afterwards. Then I pressed "Send test", and drove.
+
+### Every message
+
+Each one is a POST with a JSON body:
+
+```http
+POST /api/car HTTP/1.1
+Content-Type: application/json
+User-Agent: OpenOBD/45 CFNetwork/3896.200.61 Darwin/27.2.0
+Authorization: Bearer …
+```
+
+And each one starts the same way:
+
+| Field | Type | What it is |
+|---|---|---|
+| `source` | string | Always `"openobd"` |
+| `type` | string | What kind of message: `"test"` and `"trip"` so far |
+| `created_at` | ISO 8601 string | When the app sent it, in UTC |
+| `vehicle.name` | string | The car's name in the app, `"Volkswagen"` for mine |
+
+The `Authorization` header is sent exactly as it's typed, so the field needs the whole thing: `Bearer `, then the token. The app doesn't add `Bearer ` itself.
+
+### The test
+
+"Send test" in the app's settings sends the smallest message there is:
+
+```json
+{
+  "source": "openobd",
+  "type": "test",
+  "created_at": "2027-01-02T17:29:21.902Z",
+  "vehicle": { "name": "Volkswagen" },
+  "message": "OpenOBD test"
+}
+```
+
+### A trip
+
+When a trip ends, the app sends everything it recorded in one message. Here's one with its readings and route cut short, and made-up times, so it doesn't say when I was out:
+
+```json
+{
+  "source": "openobd",
+  "type": "trip",
+  "created_at": "2027-01-01T12:20:01.512Z",
+  "vehicle": { "name": "Volkswagen" },
+  "id": 4,
+  "started_at": "2027-01-01T12:00:00.000Z",
+  "ended_at": "2027-01-01T12:16:25.000Z",
+  "started_at_unix": 1798804800,
+  "ended_at_unix": 1798805785,
+  "duration_s": 985,
+  "distance_km": 4.914,
+  "avg_speed_kmh": 18.294,
+  "max_speed_kmh": 255,
+  "avg_rpm": 962.242,
+  "max_rpm": 3647,
+  "max_coolant_c": 88,
+  "fuel_l": null,
+  "electric_kwh": null,
+  "electric_distance_km": null,
+  "battery_start_pct": null,
+  "battery_end_pct": null,
+  "sample_count": 14747,
+  "samples_truncated": true,
+  "samples": [
+    { "t": 1798804802.089, "pid_key": "speed", "value": 0 },
+    { "t": 1798804802.495, "pid_key": "rpm", "value": 0 },
+    { "t": 1798804803.1, "pid_key": "coolantTemp", "value": 54 },
+    { "t": 1798804810.2, "pid_key": "batteryVoltage", "value": 12.4 }
+  ],
+  "route_truncated": false,
+  "route": [{ "lat": 0, "lon": 0, "t": 1798804802 }],
+  "route_gpx": "<?xml version=\"1.0\"?><gpx …>…</gpx>"
+}
+```
+
+What each part is:
+
+| Field | Type | What it is |
+|---|---|---|
+| `id` | integer | The app's own number for the trip, counting up |
+| `started_at`, `ended_at` | ISO 8601 string | When the trip started and ended, in UTC |
+| `started_at_unix`, `ended_at_unix` | integer | The same, in seconds since 1970 |
+| `duration_s` | integer | Seconds from start to end |
+| `distance_km` | number | How far, in kilometres |
+| `avg_speed_kmh`, `max_speed_kmh` | number | Average and top speed. The top one can be a misread, below |
+| `avg_rpm`, `max_rpm` | number | Average and highest engine speed |
+| `max_coolant_c` | number | The hottest the engine coolant got, in °C |
+| `fuel_l`, `electric_kwh`, `electric_distance_km`, `battery_start_pct`, `battery_end_pct` | number or null | Fuel used and the electric side, for cars that report them. Mine, a mild hybrid, reports none |
+| `sample_count` | integer | How many readings the app took |
+| `samples_truncated` | boolean | Whether `samples` has fewer than that |
+| `samples` | array | The readings: `t` in Unix seconds with milliseconds, `pid_key` for what was read, and its `value` |
+| `route` | array | GPS points: `lat`, `lon` and `t`. Only with "Trip route" on |
+| `route_gpx` | string | The same route as a [GPX](https://www.topografix.com/gpx.asp) file |
+| `route_truncated` | boolean | Whether the route was cut short |
+
+The readings are the interesting part. My car gives four kinds, each about every 0.6 seconds, except the battery:
+
+| `pid_key` | Unit | In a 16-minute trip |
+|---|---|---|
+| `speed` | km/h | 1,617 readings |
+| `rpm` | revolutions a minute | 1,617 |
+| `coolantTemp` | °C | 1,617 |
+| `batteryVoltage` | volts | 65 |
+
+### The size, and what gets cut
+
+That 16-minute trip was 292 KB. The app took 14,747 readings and sent 4,916 of them, with `samples_truncated: true`, but the ones it sent still cover the whole trip, start to end. The route was 261 points, plus a 24 KB GPX copy of it.
+
+Vercel Functions take [bodies of up to 4.5 MB](https://vercel.com/docs/functions/limitations#request-body-size), and since the app caps its readings, even a long drive should fit.
+
+### The quirks
+
+- **255 km/h.** My car has never done 255 km/h, but the trip said so. OBD-II speeds are a single byte, and 255 (`0xFF`) is what comes back when the car doesn't answer. It was one reading out of 1,617, but it's the one `max_speed_kmh` picked. So the site ignores speed readings of 255 and works out the top speed from the rest.
+- **Not right away.** If a message doesn't get through, the app keeps it and tries again later. When I resent two trips by hand, one arrived straight away and the other a few minutes later, with the first one again.
+- **Sent again, with the same `id`.** Resending a trip, by hand or on a retry, sends the same `id`. So the site keeps trips by `id`, and one sent twice replaces itself.
+- **Live values and fault codes:** I haven't seen either yet. Live values presumably only go out while the app is open and connected, and fault codes only when they change. `/api/car` still keeps the latest of any `type` it doesn't know, with anything about location stripped out, so I can add them when they turn up.
+
+## What's kept
+
+The route is the one thing the site never keeps. It shows where I drive, where I live included, so it's dropped as soon as a trip arrives, before anything is stored. Turning "Trip route" off in the app would do the same, but this way it doesn't matter if I forget.
+
+The readings are too many to keep, and the pages don't need them one by one, so each trip is boiled down to a few numbers when it arrives:
+
+- **Minutes at each speed:** stopped, 1–30, 30–50, 50–80, 80–110 and over 110 km/h.
+- **Minutes at each engine speed:** under 1,000, 1,000–2,000, 2,000–3,000 and over 3,000 rpm.
+- **Warm-up:** minutes from a cold start to 80°C. A cold start is one where the first coolant reading is under 60°C, so a second trip on a warm engine doesn't count as a fast warm-up.
+- **Battery:** the lowest and highest voltage, leaving out the zeros the car sends when it doesn't answer.
+
+Each reading counts until the next reading of its kind, up to five seconds, so a gap in the data isn't counted as minutes at whatever speed came before it:
+
+```ts
+export function bandMinutes(
+  series: Array<Sample>,
+  bands: ReadonlyArray<{ from: number }>
+) {
+  const seconds = bands.map(() => 0)
+  series.forEach((sample, i) => {
+    const next = series[i + 1]
+    if (!next) return
+    const band = bandOf(bands, sample.value)
+    if (band >= 0) seconds[band] += Math.min(next.t - sample.t, MAX_GAP_S)
+  })
+  return seconds.map((s) => round(s / 60))
+}
+```
+
+All the trips go in one private file in Blob: one write per trip, well inside the free tier. It's all in [`src/lib/car.ts`](https://github.com/ryck/new.ryck.dev/blob/main/src/lib/car.ts), with tests that check the route never survives, the 255s are left out, and a trip sent twice is counted once.
+
+## Only totals leave the server
+
+The pages never get a trip, only totals across all of them: trips, distance, hours, average trip, speeds, revs, warm-up and battery. The charts are by month, by weekday and by the hour trips start, and no trip has a time of its own anywhere. With only a few trips, the hours chart does say roughly when I drove, but that fades as the trips add up.
+
+[`/api/me`](/blog/me-as-json) has the headline numbers too: the car, how many trips, how far, how long, and since when.
+
+On top of the page there's a card with the car itself, a 2024 Volkswagen Tiguan R-Line. That part is typed in by hand: the car knows its speed, but not its name.
+
+## Working on it offline
+
+The phone can't reach my laptop, so `pnpm car:pull` copies the trips from the live site into a file the dev server reads instead, like [`pnpm health:pull`](/blog/apple-health-on-my-website#working-on-it-locally) does for health. The trips are private, so it needs the same token as the app. And since they're kept without the route, there's no route to copy.
+
+## What I learnt
+
+- **Catch it first.** With no documentation, a catch-all that keeps one of each kind of message told me more in one drive than guessing would have.
+- **Log the shape, not the values.** Keys and sizes are enough to see what's arriving, and they can't leak where the car was.
+- **Check every header you keep.** My catch-all kept the request's headers for context, minus `Authorization`. But Vercel's `forwarded` header carries the `Authorization` header too, and the sample had the token in it. Now a sample is the message and nothing else, and I changed the token.
+- **Don't trust the summary.** `max_speed_kmh` was a misread. The readings said so.
+- **Drop what you don't need as early as you can.** The route never reaches storage, so there's nothing to leak, delete or forget about later.
