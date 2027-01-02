@@ -35,6 +35,10 @@ The app's settings have a field for the address and one for an `Authorization` h
 
 So the first version of `/api/car` was a catch-all. It checked the token, logged each message's keys and size (never its values, in case they said where the car was), and kept the latest message of each kind in private Blob, so I could read them afterwards. Then I pressed "Send test", and drove.
 
+<Warning title="From one car and one adapter">
+  Everything below is what it sent for my car, a 2024 Tiguan, through my Carista EVO, with OpenOBD 1.4.7. Cars report different things, adapters read them differently, and the app may change what it sends, so yours may not match.
+</Warning>
+
 ### Every message
 
 Each one is a POST with a JSON body:

@@ -8,6 +8,7 @@ import {
   ImageIcon,
   PauseIcon,
   PlayIcon,
+  TriangleAlertIcon,
 } from "lucide-react"
 import { cn } from "cn"
 import type { MDXComponents } from "mdx/types"
@@ -19,6 +20,7 @@ import {
   AudioPlayerTime,
   AudioPlayerTitle,
 } from "@/components/ui/audio-player"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Item,
@@ -165,6 +167,31 @@ function Rating({ rating = 0 }: { rating?: number }) {
 }
 
 /**
+ * A caveat to read before what follows: `<Warning title="…">…</Warning>`. A
+ * note, not an alert, so screen readers don't announce it as the page loads.
+ */
+export function Warning({
+  title,
+  children,
+}: {
+  title?: string
+  children: ReactNode
+}) {
+  return (
+    <Alert
+      role="note"
+      className="mt-(--typeset-flow) border-primary/40 bg-primary/5 px-4 py-3 text-sm/relaxed *:[svg]:size-4 *:[svg]:text-primary"
+    >
+      <TriangleAlertIcon aria-hidden="true" />
+      {title && <AlertTitle>{title}</AlertTitle>}
+      <AlertDescription className="text-sm/relaxed">
+        {children}
+      </AlertDescription>
+    </Alert>
+  )
+}
+
+/**
  * Third-party embeds (video players, maps). Posts use `<Embed>` rather than a
  * raw `<iframe>`, because MDX only swaps in components for Markdown syntax and
  * capitalised tags.
@@ -272,4 +299,5 @@ export const mdxComponents: MDXComponents = {
   Image: PostImage,
   Rating,
   Video: PostVideo,
+  Warning,
 }

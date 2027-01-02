@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react"
 import type { MDXContent } from "mdx/types"
-import { mdxComponents } from "@/components/mdx/mdx-components"
+import {
+  Warning as PostWarning,
+  mdxComponents,
+} from "@/components/mdx/mdx-components"
 import { PostVideo } from "@/components/mdx/post-video"
 import { loadPostContent } from "@/lib/posts"
 
-// How posts render: a real post through the site's MDX components, and the
-// video embed old posts use
+// How posts render: a real post through the site's MDX components, the
+// video embed old posts use, and a warning
 
 const meta = {
   title: "Components/Post content",
@@ -37,4 +40,18 @@ export const Post: Story = {
 
 export const Video: Story = {
   render: () => <PostVideo title="Big Buck Bunny" youtube="aqz-KE-bpKQ" />,
+}
+
+/** A caveat before what follows, as `<Warning title="…">` in a post. */
+export const Warning: Story = {
+  render: () => (
+    <div className="typeset typeset-post">
+      <p>Some text before it.</p>
+      <PostWarning title="From one car and one adapter">
+        <p>
+          Everything below is what it sent for my car, so yours may not match.
+        </p>
+      </PostWarning>
+    </div>
+  ),
 }
