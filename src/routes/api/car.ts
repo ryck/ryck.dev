@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/car")({
           console.warn(
             `Car: delivery refused (${denied.status}), authorization ` +
               (auth
-                ? `${auth.split(" ").length} words, starts "${auth.split(" ")[0]}", ${auth.length} chars`
+                ? `${auth.split(" ").length} words, scheme ${scheme(auth)}, ${auth.length} chars`
                 : "missing")
           )
           return denied
@@ -47,8 +47,10 @@ export const Route = createFileRoute("/api/car")({
         const now = Date.now()
         if (now - (savedAt.get(shape) ?? 0) >= SAVE_EVERY) {
           savedAt.set(shape, now)
+          // Only these: Vercel's `forwarded` header carries the authorization
+          // header, token and all
           const headers = Object.fromEntries(
-            [...request.headers].filter(([name]) => name !== "authorization")
+            [...request.headers].filter(([name]) => KEEP_HEADERS.has(name))
           )
           const sample = {
             receivedAt: new Date(now).toISOString(),
@@ -64,11 +66,15 @@ export const Route = createFileRoute("/api/car")({
             contentType: "application/json",
           })
         }
-        return new Response(null, { status: 204 })
+        // 200, as Home Assistant's webhooks answer: the app is made for those
+        return new Response(null, { status: 200 })
       },
       GET: async ({ request }) => {
         const denied = checkToken(request)
-        if (denied) return denied
+        if (denied) {
+          console.warn(`Car: GET refused (${denied.status})`)
+          return denied
+        }
         const { blobs } = await list({ prefix: PREFIX })
         const samples = await Promise.all(
           blobs.map(async ({ pathname }) => {
@@ -93,8 +99,19 @@ export const Route = createFileRoute("/api/car")({
 
 const PREFIX = "car/capture/"
 const SAVE_EVERY = 60_000
+const KEEP_HEADERS = new Set([
+  "accept",
+  "content-encoding",
+  "content-length",
+  "content-type",
+  "user-agent",
+])
 // Per instance, so a few extra writes when there are several: fine for now
 const savedAt = new Map<string, number>()
+
+/** The header's scheme, if it's a known one: never the rest, which is secret. */
+const scheme = (auth: string) =>
+  /^(Bearer|Basic) /i.test(auth) ? auth.split(" ")[0] : "none"
 
 const topLevelKeys = (body: unknown) =>
   body && typeof body === "object" && !Array.isArray(body)
