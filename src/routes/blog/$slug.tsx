@@ -147,10 +147,6 @@ export const Route = createFileRoute("/blog/$slug")({
         ...(updatedAt
           ? [{ property: "article:modified_time", content: updatedAt }]
           : []),
-        ...post.categories.map((category) => ({
-          property: "article:tag",
-          content: category,
-        })),
         postJsonLd({ ...post, summary: description }, share[0].content, series),
         postBreadcrumbJsonLd(post),
       ],
