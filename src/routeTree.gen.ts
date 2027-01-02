@@ -21,6 +21,7 @@ import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as RssRouteImport } from './routes/rss'
 import { Route as SnowfallRouteImport } from './routes/snowfall'
 import { Route as UsesRouteImport } from './routes/uses'
+import { Route as ApiCarRouteImport } from './routes/api/car'
 import { Route as ApiFlightsRouteImport } from './routes/api/flights'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiMeRouteImport } from './routes/api/me'
@@ -96,6 +97,11 @@ const SnowfallRoute = SnowfallRouteImport.update({
 const UsesRoute = UsesRouteImport.update({
   id: '/uses',
   path: '/uses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCarRoute = ApiCarRouteImport.update({
+  id: '/api/car',
+  path: '/api/car',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFlightsRoute = ApiFlightsRouteImport.update({
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/uses': typeof UsesRoute
+  '/api/car': typeof ApiCarRoute
   '/api/flights': typeof ApiFlightsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/me': typeof ApiMeRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/uses': typeof UsesRoute
+  '/api/car': typeof ApiCarRoute
   '/api/flights': typeof ApiFlightsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/me': typeof ApiMeRoute
@@ -253,6 +261,7 @@ export interface FileRoutesById {
   '/rss': typeof RssRoute
   '/snowfall': typeof SnowfallRoute
   '/uses': typeof UsesRoute
+  '/api/car': typeof ApiCarRoute
   '/api/flights': typeof ApiFlightsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/me': typeof ApiMeRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/uses'
+    | '/api/car'
     | '/api/flights'
     | '/api/health'
     | '/api/me'
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/uses'
+    | '/api/car'
     | '/api/flights'
     | '/api/health'
     | '/api/me'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/rss'
     | '/snowfall'
     | '/uses'
+    | '/api/car'
     | '/api/flights'
     | '/api/health'
     | '/api/me'
@@ -376,6 +388,7 @@ export interface RootRouteChildren {
   RssRoute: typeof RssRoute
   SnowfallRoute: typeof SnowfallRoute
   UsesRoute: typeof UsesRoute
+  ApiCarRoute: typeof ApiCarRoute
   ApiFlightsRoute: typeof ApiFlightsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiMeRoute: typeof ApiMeRoute
@@ -478,6 +491,13 @@ declare module '@tanstack/react-router' {
       path: '/uses'
       fullPath: '/uses'
       preLoaderRoute: typeof UsesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/car': {
+      id: '/api/car'
+      path: '/api/car'
+      fullPath: '/api/car'
+      preLoaderRoute: typeof ApiCarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/flights': {
@@ -608,6 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   RssRoute: RssRoute,
   SnowfallRoute: SnowfallRoute,
   UsesRoute: UsesRoute,
+  ApiCarRoute: ApiCarRoute,
   ApiFlightsRoute: ApiFlightsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiMeRoute: ApiMeRoute,
